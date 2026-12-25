@@ -7,7 +7,7 @@ export const ZONE = larkmere.timeZone;
 export const TUESDAY = moment(ZONE, 2027, 1, 5, 10);
 export const PHONE = '555-0142';
 
-export const want = (items: Record<string, number | null>, flags: Record<string, boolean> = {}, other: string[] = []): Want => ({ items: Object.entries(items).map(([id, qty]) => ({ id, qty })), flags, other, vague: false });
+export const want = (items: Record<string, number | null>, flags: Record<string, boolean> = {}, other: string[] = []): Want => ({ items: Object.entries(items).map(([id, qty]) => ({ id, qty })), flags, other: other.map((text) => ({ en: text, es: text })), vague: false });
 /** The AI of these tests understands only what is written for it: the reading itself. */
 export const says = (reading: Partial<Reading>): string => JSON.stringify({ asks: [], ...reading });
 export const asks = (...list: Ask[]): string => says({ asks: list });

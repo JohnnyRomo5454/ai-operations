@@ -14,7 +14,7 @@ export const larkmere: Company = {
   crews: 2,
   quoteDays: 30,
 
-  rules: { quoteLimit: 100_000, discountLimit: 0, followUps: 2, followUpHours: 24, remindOwnerHours: 2, quietFrom: 20, quietTo: 8 },
+  rules: { waitSeconds: 1, quoteLimit: 100_000, discountLimit: 0, followUps: 2, followUpHours: 24, remindOwnerHours: 2, quietFrom: 20, quietTo: 8 },
 
   items: [
     { id: 'bedroom', name: { en: ['bedroom', 'bedrooms'], es: ['cuarto', 'cuartos'] }, line: { en: 'Bedroom, walls', es: 'Cuarto, paredes' }, unit: 'each', cents: 42_000, hours: 3, asks: ['ceilings'], takes: ['trim'] },

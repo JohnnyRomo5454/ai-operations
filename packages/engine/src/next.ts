@@ -1,4 +1,4 @@
-import { awake, followUpAt, GIVE_UP, hours, INVOICE_WAIT, may, needsOwner, SETTLE, type Act } from './rules.ts';
+import { awake, followUpAt, GIVE_UP, hours, INVOICE_WAIT, may, needsOwner, type Act } from './rules.ts';
 import { missing } from './trade.ts';
 import { dayAt } from './zone.ts';
 import type { AgentId, Company, Job, Ms, ServiceId, State } from './types.ts';
@@ -63,7 +63,8 @@ export function next(job: Job, state: State, now: Ms): Step {
   if (job.hold || job.open.some(({ kind }) => kind === 'person')) return { wait: 'owner' };
 
   if (job.unread.length > 0) {
-    const ready = job.heard + SETTLE;
+    // They may write three messages in a row: all of them get one answer.
+    const ready = job.heard + rules.waitSeconds * 1_000;
     return now < ready ? { wait: 'customer', until: ready } : step('read', 'desk', 'ai');
   }
   if (job.asks.length > 0) return step('respond', 'desk');

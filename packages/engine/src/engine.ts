@@ -21,6 +21,8 @@ export type Options = {
   together?: number;
   /** How long a service may take. After this, it did not answer. */
   patience?: Ms;
+  /** Writes every message in both languages: the sample data can be read in the one of whoever looks. */
+  both?: boolean;
   /** A pause before each step, so that a person can follow it with their eyes. */
   pace?: (step: { act: Act; by: AgentId }, job: Job) => Promise<void>;
   /** Failures that nobody expected. */
@@ -526,9 +528,10 @@ export class Engine {
   /* ---------- writing ---------- */
 
   #said(job: Job, by: AgentId, lines: Line[], card?: Card): Draft {
-    const { company, voice, now, id } = this.#options;
+    const { company, now, id, both } = this.#options;
     const all: Line[] = job.met || lines.some(({ say }) => say === 'stopped') ? lines : [{ say: 'hello' }, ...lines];
-    return { job: job.id, by, fact: { type: 'said', id: id(), text: voice(all, { job, company, topics: this.state.topics, now: now() }), lines: all, card } };
+    const words = (lang: Lang): string => this.#options.voice(all, { job: { ...job, lang }, company, topics: this.state.topics, now: now() });
+    return { job: job.id, by, fact: { type: 'said', id: id(), text: words(job.lang), alt: both ? { en: words('en'), es: words('es') } : undefined, lines: all, card } };
   }
 
   #ask(job: string, asked: Asked): Draft {

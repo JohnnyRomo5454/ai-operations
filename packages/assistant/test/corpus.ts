@@ -47,7 +47,7 @@ export function short({ name, address, want, asks }: Reading): string {
   if (want) {
     for (const { id, qty } of want.items) parts.push(`${id}:${qty ?? '?'}`);
     for (const [flag, yes] of Object.entries(want.flags)) parts.push(`${flag}${yes ? '+' : '-'}`);
-    for (const other of want.other) parts.push(`(${other})`);
+    for (const other of want.other) parts.push(`(${other.en})`);
     if (want.vague) parts.push('whole');
   }
   if (name) parts.push(`name=${name}`);

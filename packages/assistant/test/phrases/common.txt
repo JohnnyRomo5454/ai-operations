@@ -23,7 +23,7 @@ new | 300 sq ft deck | deck:300
 new | necesito pintar una cerca de 40 metros | fence:132
 new | I have a fence, about 120 feet | fence:120
 new | paint the outside of my house | (Outside of the house)
-new | pintar la fachada | (Exterior de la casa)
+new | pintar la fachada | (Outside of the house)
 new | do you remove wallpaper? | (Remove the wallpaper)
 new | I need drywall repair and painting in one bedroom | bedroom:1 (Repair of the walls)
 new | need the garage painted | (Garage)
@@ -90,7 +90,7 @@ new | do I need to move the furniture? | ?furniture
 new | my dog is always home, is the paint safe? | ?pets
 new | 2 bedrooms, not the ceilings | bedroom:2 ceilings-
 new | two bedrooms and the trim | bedroom:2 trim+
-new | zócalos de 3 cuartos | (Solo zócalos y molduras)
+new | zócalos de 3 cuartos | (Baseboards and trim only)
 new | paint 1 bedroom blue | bedroom:1
 new | thanks | thanks
 new | gracias | thanks
@@ -100,7 +100,7 @@ new | can you paint my car? | not_ours
 new | pintura para 1 habitación | bedroom:1
 new | 1 cuarto | bedroom:1
 new | cuánto me cobran por pintar 3 cuartos y 2 baños? | bedroom:3 bathroom:2
-new | Hola, buenas tardes, quisiera saber si pintan casas por fuera | (Exterior de la casa)
+new | Hola, buenas tardes, quisiera saber si pintan casas por fuera | (Outside of the house)
 new | una habitación, un baño y la cocina, solo paredes | bedroom:1 kitchen:1 bathroom:1 ceilings-
 ceilings | yes | ceilings+
 ceilings | Yes please | ceilings+

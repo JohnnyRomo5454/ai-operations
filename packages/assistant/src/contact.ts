@@ -42,12 +42,14 @@ const NEVER = new Set(('a an the my your our his her their this that these those
   'doy paso mando envio digo dije despues luego ahora dame te le les nos lo es son esta estan era fui ser soy tengo tiene necesito necesita quiero quiere quisiera busco buscando interesado interesada alergico alergica cliente dueno duena pintar pintura pinten cuarto cuartos bano banos cocina sala comedor pasillo pared paredes techo techos puerta puertas casa departamento apartamento direccion nombre calle avenida telefono numero listo lista solo tambien ya nuevo nueva vecino vecina ' +
   'monday tuesday wednesday thursday friday saturday sunday lunes martes miercoles jueves viernes sabado domingo ai robot bot human person persona humano').split(' '));
 
-export function nameIn(text: string, asked: boolean): string | undefined {
+/** `beside` is for who gives the name with the address without being asked: "Ben Walsh, 77 Mill Street". */
+export function nameIn(text: string, asked: boolean, beside = false): string | undefined {
   const said = SAID.exec(text)?.[1] ?? /\b[Nn]ame ((?:\p{Lu}[\p{L}'’-]+ ?){1,3})/u.exec(text)?.[1];
   const named = said && nameFrom(said, false);
   if (named) return named;
-  if (!asked) return undefined;
+  if (!asked && !beside) return undefined;
   for (const part of text.split(/[\n,;.!?()]+|\s[-–—]\s|\b(?:at|en|address(?: is)?|direcci[oó]n(?: es)?)\b/iu)) {
+    if (!asked && !/^\s*(?:\p{Lu}[\p{L}'’-]+\s*){2,4}$/u.test(part)) continue;
     const found = nameFrom(part.replace(/^\s*(?:hi|hello|hola|yes|sure|ok|okay|sí|si|claro|and|y|it's|name is|nombre es)\b[\s,:]*/iu, ''), true);
     if (found) return found;
   }

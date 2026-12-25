@@ -121,12 +121,13 @@ describe('the words', () => {
   });
 
   it('counts well', () => {
-    const say = (items: Record<string, number>, flags = {}, other: string[] = []): string[] => (['en', 'es'] as const).map((lang) => describeWork({ ...nothing(), items: Object.entries(items).map(([id, qty]) => ({ id, qty })), flags, other }, larkmere, lang));
+    const say = (items: Record<string, number>, flags = {}, other: { en: string; es: string }[] = []): string[] => (['en', 'es'] as const).map((lang) => describeWork({ ...nothing(), items: Object.entries(items).map(([id, qty]) => ({ id, qty })), flags, other }, larkmere, lang));
     expect(say({ bedroom: 1 })).toEqual(['1 bedroom', '1 cuarto']);
     expect(say({ bedroom: 3, kitchen: 1 }, { ceilings: true })).toEqual(['3 bedrooms and 1 kitchen, with ceilings', '3 cuartos y 1 cocina, con techos']);
     expect(say({ deck: 240 })).toEqual(['240 sq ft of deck', '240 pies² de terraza de madera']);
     expect(say({ door: 2 }, { ceilings: true })).toEqual(['2 doors', '2 puertas']);
-    expect(say({ bedroom: 1 }, {}, ['Garage'])).toEqual(['1 bedroom and Garage', '1 cuarto y Garage']);
+    expect(say({ bedroom: 1 }, {}, [{ en: 'Garage', es: 'Garaje' }])).toEqual(['1 bedroom and garage', '1 cuarto y garaje']);
+    expect(say({}, {}, [{ en: 'Garage', es: 'Garaje' }])).toEqual(['Garage', 'Garaje']);
   });
 });
 

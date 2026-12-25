@@ -18,6 +18,7 @@ type Phrases = { [K in Line['say']]: Say<K> };
 const list = (parts: readonly string[], or: string): string => (parts.length < 2 ? (parts[0] ?? '') : `${parts.slice(0, -1).join(', ')} ${or} ${parts.at(-1)}`);
 const first = (name: string | undefined): string => name?.split(' ')[0] ?? '';
 const named = (job: Job): string => (job.name ? `, ${first(job.name)}` : '');
+const hi = (word: string, { name }: Job): string => (name ? `${word} ${first(name)}` : word);
 const upper = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 const nothingYet = (want: Want): boolean => want.items.length === 0 && want.other.length === 0;
 
@@ -40,7 +41,7 @@ const days = (slots: readonly Slot[], { company, lang }: About): string => list(
 const hour = (slots: readonly Slot[], { company, lang }: About): string => clock(slots[0]?.start ?? 0, company.timeZone, lang);
 
 const EN: Phrases = {
-  hello: (_line, { job, company }, all) => (all.some(({ say }) => say === 'robot') ? `Hi${named(job)}!` : `Hi${named(job)}! I’m the AI assistant at ${company.name}.`),
+  hello: (_line, { job, company }, all) => (all.some(({ say }) => say === 'robot') ? `${hi('Hi', job)}!` : `${hi('Hi', job)}! I’m the AI assistant at ${company.name}.`),
   ask: ({ what, want, again }, about) => {
     const ask = questionText(what, about);
     if (again || nothingYet(want)) return ask;
@@ -58,16 +59,16 @@ const EN: Phrases = {
   booked: ({ slot }, { job, company, now }) => `You’re booked${named(job)}: ${longDate(slot.start, company.timeZone, 'en')}, at ${clock(slot.start, company.timeZone, 'en')}${job.address ? `, at ${job.address}` : ''}.${slot.start - now > 30 * HOUR ? ' I’ll write to you the day before.' : ''}`,
   moving: () => 'Of course, let’s find another day.',
   which_day: () => 'Which day would you like? Tell me a day of the week, or a date, and I’ll look.',
-  visit_soon: ({ slot }, { job, company }) => `Hi${named(job)}. A reminder: the crew arrives tomorrow, ${weekdayName(slot.start, company.timeZone, 'en')}, at ${clock(slot.start, company.timeZone, 'en')}. If something changes, tell me here.`,
+  visit_soon: ({ slot }, { job, company }) => `${hi('Hi', job)}. A reminder: the crew arrives tomorrow, ${weekdayName(slot.start, company.timeZone, 'en')}, at ${clock(slot.start, company.timeZone, 'en')}. If something changes, tell me here.`,
   invoice: ({ number, total }, { job }) => `The work is done${named(job)}. This is invoice ${invoiceName(number)}, for ${money(total)}. You can pay it right here.`,
   paid: ({ total }, { job }) => `We got your payment of ${money(total)}. Thank you${named(job)}!`,
   nudge: ({ about, last, number }, context) => {
     const { job, company } = context;
-    const hi = `Hi${named(job)}`;
-    if (about === 'question') return last ? `${hi}, I won’t insist after this one. If you still want the quote, just answer here: ${lower(questionText(job.asked ?? 'work', context))}` : `${hi}, I only need one thing to write your quote. ${questionText(job.asked ?? 'work', context)}`;
-    if (about === 'quote') return last ? `${hi}, I won’t insist after this one. Your quote is good until ${dayAndMonth(job.quote?.until ?? 0, company.timeZone, 'en')}: if you want to go ahead, just answer here.` : `${hi}, did you have a chance to look at the quote? If you have a question, ask me here.`;
-    if (about === 'times') return last ? `${hi}, I won’t insist after this one. When you know which day is good for you, write it here and I’ll book it.` : `${hi}, we only need a day to start. Which one works for you?`;
-    return last ? `${hi}, invoice ${invoiceName(number ?? 0)} is still open. If something is wrong with it, tell me and a person will look at it.` : `${hi}, a reminder: invoice ${invoiceName(number ?? 0)}, for ${money(job.invoice?.total ?? 0)}, is still open. You can pay it here.`;
+    const dear = hi('Hi', job);
+    if (about === 'question') return last ? `${dear}, I won’t insist after this one. If you still want the quote, just answer here: ${lower(questionText(job.asked ?? 'work', context))}` : `${dear}, I only need one thing to write your quote. ${questionText(job.asked ?? 'work', context)}`;
+    if (about === 'quote') return last ? `${dear}, I won’t insist after this one. Your quote is good until ${dayAndMonth(job.quote?.until ?? 0, company.timeZone, 'en')}: if you want to go ahead, just answer here.` : `${dear}, did you have a chance to look at the quote? If you have a question, ask me here.`;
+    if (about === 'times') return last ? `${dear}, I won’t insist after this one. When you know which day is good for you, write it here and I’ll book it.` : `${dear}, we only need a day to start. Which one works for you?`;
+    return last ? `${dear}, invoice ${invoiceName(number ?? 0)} is still open. If something is wrong with it, tell me and a person will look at it.` : `${dear}, a reminder: invoice ${invoiceName(number ?? 0)}, for ${money(job.invoice?.total ?? 0)}, is still open. You can pay it here.`;
   },
   person: ({ why }, { job, company }) => {
     const here = 'They’ll write to you here.';
@@ -102,7 +103,7 @@ const EN: Phrases = {
 const lower = (text: string): string => text.charAt(0).toLowerCase() + text.slice(1);
 
 const ES: Phrases = {
-  hello: (_line, { job, company }, all) => (all.some(({ say }) => say === 'robot') ? `¡Hola${named(job)}!` : `¡Hola${named(job)}! Soy el asistente de IA de ${company.name}.`),
+  hello: (_line, { job, company }, all) => (all.some(({ say }) => say === 'robot') ? `¡${hi('Hola', job)}!` : `¡${hi('Hola', job)}! Soy el asistente de IA de ${company.name}.`),
   ask: ({ what, want, again }, about) => {
     const ask = questionText(what, about);
     if (again || nothingYet(want)) return ask;
@@ -120,16 +121,16 @@ const ES: Phrases = {
   booked: ({ slot }, { job, company, now }) => `Quedó agendado${named(job)}: ${longDate(slot.start, company.timeZone, 'es')} a las ${clock(slot.start, company.timeZone, 'es')}${job.address ? `, en ${job.address}.` : ''}${slot.start - now > 30 * HOUR ? ' Te escribo el día antes.' : ''}`,
   moving: () => 'Claro, busquemos otro día.',
   which_day: () => '¿Qué día te gustaría? Dime un día de la semana o una fecha, y lo busco.',
-  visit_soon: ({ slot }, { job, company }) => `Hola${named(job)}. Te recuerdo que el equipo llega mañana, ${weekdayName(slot.start, company.timeZone, 'es')}, a las ${clock(slot.start, company.timeZone, 'es')} Si algo cambia, dímelo por aquí.`,
+  visit_soon: ({ slot }, { job, company }) => `${hi('Hola', job)}. Te recuerdo que el equipo llega mañana, ${weekdayName(slot.start, company.timeZone, 'es')}, a las ${clock(slot.start, company.timeZone, 'es')} Si algo cambia, dímelo por aquí.`,
   invoice: ({ number, total }, { job }) => `El trabajo está terminado${named(job)}. Esta es la factura ${invoiceName(number)}, por ${money(total)}. La puedes pagar aquí mismo.`,
   paid: ({ total }, { job }) => `Recibimos tu pago de ${money(total)}. ¡Gracias${named(job)}!`,
   nudge: ({ about, last, number }, context) => {
     const { job, company } = context;
-    const hi = `Hola${named(job)}`;
-    if (about === 'question') return last ? `${hi}, este es mi último mensaje. Si todavía quieres la cotización, respóndeme por aquí. ${questionText(job.asked ?? 'work', context)}` : `${hi}, solo me falta un dato para hacer tu cotización. ${questionText(job.asked ?? 'work', context)}`;
-    if (about === 'quote') return last ? `${hi}, este es mi último mensaje. Tu cotización vale hasta el ${dayAndMonth(job.quote?.until ?? 0, company.timeZone, 'es')}: si quieres seguir, respóndeme por aquí.` : `${hi}, ¿pudiste ver la cotización? Si tienes alguna duda, pregúntame por aquí.`;
-    if (about === 'times') return last ? `${hi}, este es mi último mensaje. Cuando sepas qué día te queda bien, escríbelo aquí y lo agendo.` : `${hi}, solo falta elegir el día para empezar. ¿Cuál te queda bien?`;
-    return last ? `${hi}, la factura ${invoiceName(number ?? 0)} sigue pendiente. Si hay algún problema, dímelo y una persona la revisa.` : `${hi}, te recuerdo la factura ${invoiceName(number ?? 0)}, por ${money(job.invoice?.total ?? 0)}. La puedes pagar por aquí.`;
+    const dear = hi('Hola', job);
+    if (about === 'question') return last ? `${dear}, este es mi último mensaje. Si todavía quieres la cotización, respóndeme por aquí. ${questionText(job.asked ?? 'work', context)}` : `${dear}, solo me falta un dato para hacer tu cotización. ${questionText(job.asked ?? 'work', context)}`;
+    if (about === 'quote') return last ? `${dear}, este es mi último mensaje. Tu cotización vale hasta el ${dayAndMonth(job.quote?.until ?? 0, company.timeZone, 'es')}: si quieres seguir, respóndeme por aquí.` : `${dear}, ¿pudiste ver la cotización? Si tienes alguna duda, pregúntame por aquí.`;
+    if (about === 'times') return last ? `${dear}, este es mi último mensaje. Cuando sepas qué día te queda bien, escríbelo aquí y lo agendo.` : `${dear}, solo falta elegir el día para empezar. ¿Cuál te queda bien?`;
+    return last ? `${dear}, la factura ${invoiceName(number ?? 0)} sigue pendiente. Si hay algún problema, dímelo y una persona la revisa.` : `${dear}, te recuerdo la factura ${invoiceName(number ?? 0)}, por ${money(job.invoice?.total ?? 0)}. La puedes pagar por aquí.`;
   },
   person: ({ why }, { job, company }) => {
     const here = 'Te va a escribir por aquí.';

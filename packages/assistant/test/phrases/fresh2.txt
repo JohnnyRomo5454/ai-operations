@@ -39,7 +39,7 @@ new | atienden en Santa Elena? | ?area
 new | quien me atiende? | robot
 new | quiero reclamar por un trabajo mal hecho | person:complaint
 new | puedo pagar en partes? | ?payment
-new | pintan muebles? | (Muebles)
+new | pintan muebles? | (Furniture)
 new | para cuándo tendrían espacio? | ?dates
 new | baño y medio | bathroom:2
 new | tengo 3 cuartos, 2 baños, sala, comedor y cocina | bedroom:3 living:1 dining:1 kitchen:1 bathroom:2

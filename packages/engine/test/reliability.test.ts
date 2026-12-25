@@ -244,7 +244,7 @@ const anAsk: fc.Arbitrary<Ask> = fc.oneof(
 );
 const aReading = fc.record({
   asks: fc.array(anAsk, { maxLength: 2 }),
-  want: fc.option(fc.record({ items: fc.array(fc.record({ id: fc.constantFrom('bedroom', 'kitchen', 'cabinet', 'door'), qty: fc.option(fc.integer({ min: 0, max: 5 })) }), { maxLength: 2 }), flags: fc.constantFrom({}, { ceilings: true }, { ceilings: false }), other: fc.constantFrom([], ['garage floor']), vague: fc.boolean() }), { nil: undefined }),
+  want: fc.option(fc.record({ items: fc.array(fc.record({ id: fc.constantFrom('bedroom', 'kitchen', 'cabinet', 'door'), qty: fc.option(fc.integer({ min: 0, max: 5 })) }), { maxLength: 2 }), flags: fc.constantFrom({}, { ceilings: true }, { ceilings: false }), other: fc.constantFrom([], [{ en: 'garage floor', es: 'piso del garaje' }]), vague: fc.boolean() }), { nil: undefined }),
   name: fc.option(fc.constant('Dana Whitfield'), { nil: undefined }),
   address: fc.option(fc.constant('48 Alder Street'), { nil: undefined }),
 });

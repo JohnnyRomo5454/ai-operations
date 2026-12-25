@@ -26,8 +26,6 @@ export const AGENTS = Object.keys(MAY) as AgentId[];
 export const needsOwner = (quote: Quote, rules: Rules): boolean =>
   !quote.approved && (quote.total === null || quote.total > rules.quoteLimit || quote.off > rules.discountLimit);
 
-/** They may write three messages in a row: the assistant waits a moment, and answers all of them once. */
-export const SETTLE: Ms = 1_500;
 /** A step that fails is tried again after these waits. Then the service is given for lost, and only one step at a time tries it. */
 export const RETRY: readonly Ms[] = [2_000, 8_000];
 export const PROBE: readonly Ms[] = [30_000, 60_000, 120_000, 300_000];

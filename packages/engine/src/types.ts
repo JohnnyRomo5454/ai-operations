@@ -43,6 +43,8 @@ export type Topic = { id: string; name: Both; answer: Both; /** Learned from an 
 
 /** What the owner can change at any time. Every one of these is applied by the code, and never by the AI. */
 export type Rules = {
+  /** Seconds to wait before answering, in case they are still writing. */
+  waitSeconds: number;
   /** Above this amount, a quote waits for a person. */
   quoteLimit: Cents;
   /** Up to this percent, Sales can give a discount without asking. */
@@ -83,8 +85,8 @@ export type Want = {
   items: { id: string; qty: number | null }[];
   /** Questions with a yes or a no: `{ ceilings: true }`. */
   flags: Record<string, boolean>;
-  /** Work that is not in the price list, in the words of the customer. */
-  other: string[];
+  /** Work that is not in the price list, told in both languages: the customer and the owner may not speak the same one. */
+  other: Both[];
   /** "The whole house": it says a lot, and nothing that has a price. */
   vague: boolean;
 };

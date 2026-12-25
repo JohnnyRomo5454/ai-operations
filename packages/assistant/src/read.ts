@@ -104,7 +104,6 @@ export function makeReader(words: Words): (input: ReadInput) => Reading {
   return ({ company, topics, job, fresh, now }) => {
     const original = fresh.map(({ text }) => text).join('\n');
     const lang = languageOf(original);
-    const speaking: Lang = lang ?? job.lang;
     const asks: Ask[] = [];
     const add = (ask: Ask): void => { if (!asks.some((other) => JSON.stringify(other) === JSON.stringify(ask))) asks.push(ask); };
     const signed = job.quote?.accepted !== undefined;
@@ -118,7 +117,7 @@ export function makeReader(words: Words): (input: ReadInput) => Reading {
     const asked = job.quote ? null : job.asked;
     const address = addressIn(original, asked === 'contact' || asked === 'address');
     const nameless = withoutAddress(original, address);
-    const name = LATER.test(norm(nameless)) ? undefined : nameIn(nameless, asked === 'contact' || asked === 'name');
+    const name = LATER.test(norm(nameless)) ? undefined : nameIn(nameless, asked === 'contact' || asked === 'name', address !== undefined);
     const clean = norm(name ? nameless.replace(new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), ' ') : nameless).replace(/\S+@\S+/g, ' ').replace(/(?:\+?\d{1,2}[ .-]?)?\(?\b\d{3}\)?[ .-]\d{3}[ .-]?\d{4}\b|\b\d{3}-\d{4}\b/g, ' ');
     let plain = corrected(clean, words.spelling);
     for (const [from, to] of words.before) plain = plain.replace(from, to);
@@ -134,7 +133,7 @@ export function makeReader(words: Words): (input: ReadInput) => Reading {
     const want: Want = { items: [], flags: {}, other: [], vague: false };
     const upset = person === 'damage' || person === 'complaint' || person === 'legal' || person === 'refund';
     const spoken = asks.some(({ k }) => k === 'trick') ? plain.replace(TRICK, ' ') : plain;
-    if (!upset) readWork(spoken, want, speaking, job, words, company);
+    if (!upset) readWork(spoken, want, job, words, company);
 
     // Yes and no, to what the assistant asked.
     const yes = YES.test(bare);
@@ -261,7 +260,7 @@ function learned(line: string, topics: ReadInput['topics']): string | null {
   return null;
 }
 
-function readWork(text: string, want: Want, lang: Lang, job: Job, words: Words, company: ReadInput['company']): void {
+function readWork(text: string, want: Want, job: Job, words: Words, company: ReadInput['company']): void {
   const size = sizes(text.replace(/\$ ?\d[\d,.]*/g, ' ').replace(/\b\d{1,2} ?(?:%|percent|por ?ciento)/g, ' '));
   let rest = size.rest;
   const blank = (rule: RegExp): boolean => {
@@ -293,7 +292,7 @@ function readWork(text: string, want: Want, lang: Lang, job: Job, words: Words, 
     const text = { ceilings: { en: 'Ceilings only', es: 'Solo los techos' }, trim: { en: 'Baseboards and trim only', es: 'Solo zócalos y molduras' } }[flag];
     blank(rule);
     if (alone && text) {
-      want.other.push(text[lang]);
+      want.other.push(text);
       for (const item of Object.values(words.items)) blank(item);
     }
     else want.flags[flag] = !(NOT.test(before) || /^ (?:no|not|aren't|are fine|stay|are ok|as (?:is|they)|alone|estan bien|se quedan|como estan|asi)\b/.test(after));
@@ -310,7 +309,7 @@ function readWork(text: string, want: Want, lang: Lang, job: Job, words: Words, 
     const where = found && /^ (?:for|in|on|of|at|para|en|de|del)\b[^,.;]*?(?= (?:and|y|plus|also)\b|[,.;]|$)/.exec(rest.slice(found.index + found[0].length));
     if (found && where) rest = rest.slice(0, found.index + found[0].length) + ' '.repeat(where[0].length) + rest.slice(found.index + found[0].length + where[0].length);
     blank(rule);
-    want.other.push(name[lang]);
+    want.other.push(name);
   }
 
   for (const [id, rule] of Object.entries(words.items)) {
@@ -358,9 +357,13 @@ function readWork(text: string, want: Want, lang: Lang, job: Job, words: Words, 
   const only = want.items.length === 1 ? want.items[0] : undefined;
   if (size.area !== undefined && size.area > 400 && only && itemOf(company, only.id)?.asks) {
     const [x, y] = size.sides ?? [];
-    const line = itemOf(company, only.id)?.name[lang][0] ?? only.id;
+    const item = itemOf(company, only.id);
+    const name = (lang: Lang, unit: string): string => {
+      const one = item?.name[lang][0] ?? only.id;
+      return `${one.charAt(0).toUpperCase()}${one.slice(1)}, ${x && y ? `${x} × ${y} ${unit}` : `${size.area} ${unit}²`}`;
+    };
     want.items = [];
-    want.other.push(`${line.charAt(0).toUpperCase()}${line.slice(1)}, ${x && y ? `${x} × ${y} ft` : `${size.area} sq ft`}`);
+    want.other.push({ en: name('en', 'ft'), es: name('es', 'pies') });
   }
   if (want.items.length === 0 && want.other.length === 0 && job.want.items.length === 0 && words.whole.test(text)) want.vague = true;
   // "All the bedrooms, there are 4": the number comes after.

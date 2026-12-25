@@ -14,7 +14,7 @@ export function add(before: Want, more: Want): Want {
     else if (qty !== null) same.qty = qty;
   }
   const kept = items.filter((item) => item.qty !== 0);
-  const other = [...before.other, ...more.other.filter((text) => !before.other.some((known) => known.toLowerCase() === text.toLowerCase()))];
+  const other = [...before.other, ...more.other.filter((text) => !before.other.some((known) => known.en.toLowerCase() === text.en.toLowerCase()))];
   return { items: kept, flags: { ...before.flags, ...more.flags }, other, vague: (before.vague || more.vague) && kept.length === 0 && other.length === 0 };
 }
 
@@ -46,7 +46,7 @@ export function quoteLines(want: Want, company: Company): QuoteLine[] {
     const qty = item.extra ? (want.flags[item.extra] ? having(want, company, item.extra) : 0) : (want.items.find(({ id }) => id === item.id)?.qty ?? 0);
     if (qty > 0) lines.push({ item: item.id, name: item.line, qty, unit: item.unit, cents: qty > MOST[item.unit] ? null : item.cents });
   }
-  for (const text of want.other) lines.push({ item: null, name: { en: text, es: text }, qty: 1, unit: 'each', cents: null });
+  for (const name of want.other) lines.push({ item: null, name, qty: 1, unit: 'each', cents: null });
   return lines;
 }
 
@@ -56,6 +56,8 @@ export function workDays(want: Want, company: Company): number {
   for (const line of quoteLines({ ...want, other: [] }, company)) hours += line.qty * (itemOf(company, line.item ?? '')?.hours ?? 0);
   return Math.min(60, Math.max(1, Math.ceil(hours / (company.close - company.open))));
 }
+
+const lower = (text: string): string => text.charAt(0).toLowerCase() + text.slice(1);
 
 const joined = (parts: string[], lang: Lang): string => {
   const last = parts.at(-1) ?? '';
@@ -73,7 +75,7 @@ export function describe(want: Want, company: Company, lang: Lang): string {
     const [one, many] = item.name[lang];
     return qty === null ? many : `${qty} ${item.unit === 'each' ? '' : item.unit === 'sqft' ? (lang === 'en' ? 'sq ft of ' : 'pies² de ') : lang === 'en' ? 'ft of ' : 'pies de '}${qty === 1 ? one : many}`;
   });
-  const what = joined([...parts, ...want.other], lang);
+  const what = joined([...parts, ...want.other.map((name) => (parts.length > 0 ? lower(name[lang]) : name[lang]))], lang);
   const extras = Object.entries(want.flags).flatMap(([flag, yes]) => (yes && having(want, company, flag) > 0 ? [company.questions[flag]?.yes?.[lang] ?? ''] : []));
   return [what, ...extras.filter(Boolean)].join(', ');
 }
