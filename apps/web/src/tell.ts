@@ -1,4 +1,4 @@
-import { clock, invoiceName, longDate, shortDate, topicText } from '@operations/assistant';
+import { atHour, clock, invoiceName, longDate, shortDate, topicText } from '@operations/assistant';
 import { DAY, daysBetween, describe, HOUR, MINUTE, money, next, type AgentId, type Ask, type Decision, type Event, type Job, type Lang, type Line, type Message, type Ms, type PersonWhy, type ServiceId, type State, type Step, type Who } from '@operations/engine';
 import type { Cause } from './record.ts';
 
@@ -105,7 +105,7 @@ function nextFor(job: Job, state: State, now: Ms, zone: string, lang: Lang): str
   if (ball.with === 'you') return l('Waiting for you. Nothing goes out until you decide.', 'Te espera a ti. No sale nada hasta que decidas.');
   if ('act' in step) return null;
   if (step.wait === 'agent') return l(`${agentName(step.agent, lang)} is paused. This job continues when you turn it back on.`, `${agentName(step.agent, lang)} está en pausa. Sigue cuando lo actives otra vez.`);
-  if (step.wait === 'service') return l(`Waiting for ${serviceIn(step.service, lang)}. It tries again on its own${step.until ? ` at ${clock(step.until, zone, lang)}` : ''}.`, `Espera a ${serviceIn(step.service, lang)}. Se vuelve a intentar solo${step.until ? `, a las ${clock(step.until, zone, lang)}` : ''}.`);
+  if (step.wait === 'service') return l(`Waiting for ${serviceIn(step.service, lang)}. It tries again on its own${step.until ? ` ${atHour(step.until, zone, lang)}` : ''}.`, `Espera a ${serviceIn(step.service, lang)}. Se vuelve a intentar solo${step.until ? `, ${atHour(step.until, zone, lang)}` : ''}.`);
   if (step.until === undefined) return null;
   const at = whenTo(step.until, now, zone, lang);
   if (step.wait === 'customer') {
@@ -124,9 +124,8 @@ function nextFor(job: Job, state: State, now: Ms, zone: string, lang: Lang): str
 export function whenTo(at: Ms, now: Ms, zone: string, lang: Lang): string {
   const l = pick(lang);
   const days = daysBetween(now, at, zone);
-  const hour = clock(at, zone, lang);
   const day = days === 0 ? l('today', 'hoy') : days === 1 ? l('tomorrow', 'mañana') : l(`on ${shortDate(at, zone, lang)}`, `el ${shortDate(at, zone, lang)}`);
-  return l(`${day} at ${hour}`, `${day} a las ${hour}`);
+  return `${day} ${atHour(at, zone, lang)}`;
 }
 
 /* ---------- decisions ---------- */

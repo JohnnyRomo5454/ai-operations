@@ -1,5 +1,5 @@
 export { makeReader, type Words } from './read.ts';
-export { clock, dateIn, dayAndMonth, longDate, shortDate, weekdayName } from './dates.ts';
+export { atHour, clock, dateIn, dayAndMonth, longDate, shortDate, weekdayName } from './dates.ts';
 export { addressIn, nameIn } from './contact.ts';
 export { corrected, languageOf, norm, number } from './text.ts';
 export { invoiceName, topicText, voice } from './voice.ts';

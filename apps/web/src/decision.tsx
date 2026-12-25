@@ -38,16 +38,19 @@ export function QuoteTable({ lines, off, total, prices, onPrice, wrong }: { line
 }
 
 /** Something that only the owner can decide, with everything that is needed to do it. */
-export function DecisionCard({ decision, job, onDone }: { decision: Decision; job: Job; onDone?: () => void }): ReactNode {
+export function DecisionCard({ decision, job }: { decision: Decision; job: Job }): ReactNode {
   const desk = useDesk();
   const { lang, t } = useText();
   const [editing, setEditing] = useState(false);
   const { title, why } = decisionText(decision, job, desk.state, lang);
-  const answer = (settlement: Settlement): void => { void desk.settle(decision.id, settlement).then(onDone); };
+  const answer = (settlement: Settlement): void => {
+    // The button that was pressed goes away with the card: without this, who uses the keyboard would be left nowhere.
+    void desk.settle(decision.id, settlement).then(() => document.getElementById('main')?.focus({ preventScroll: true }));
+  };
 
   return (
     <section className="decision" aria-label={title}>
-      <header><h3>{title}</h3><p>{why}</p></header>
+      <header><h2>{title}</h2><p>{why}</p></header>
       {decision.kind === 'quote' && (editing ? <Edit job={job} onSend={answer} onBack={() => setEditing(false)} /> : (
         <>
           {job.quote && <QuoteTable lines={job.quote.lines} off={job.quote.off} total={job.quote.total} />}

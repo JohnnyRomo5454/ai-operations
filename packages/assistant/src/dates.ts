@@ -34,6 +34,12 @@ export function clock(at: Ms, zone: string, lang: Lang): string {
   return `${h % 12 || 12}:${String(mi).padStart(2, '0')}\u00a0${half}`;
 }
 
+/** "at 1:00 PM" and "a la 1:00 p. m.": in Spanish, one o'clock is singular. */
+export function atHour(at: Ms, zone: string, lang: Lang): string {
+  if (lang === 'en') return `at ${clock(at, zone, lang)}`;
+  return `${local(at, zone).h % 12 === 1 ? 'a la' : 'a las'} ${clock(at, zone, lang)}`;
+}
+
 const DAY_WORDS: readonly RegExp[] = [/\bsun(?:day)?s?\b|\bdomingos?\b/, /\bmon(?:day)?s?\b|\blunes\b/, /\btues?(?:day)?s?\b|\bmartes\b/, /\bweds?\b|\bwednesdays?\b|\bmiercoles\b/, /\bthu(?:rs?)?(?:day)?s?\b|\bjueves\b/, /\bfri(?:day)?s?\b|\bviernes\b/, /\bsat(?:urday)?s?\b|\bsabados?\b/];
 const MONTH_WORDS = /\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|enero|febrero|marzo|abril|mayo|junio|julio|agosto|sep?tiembre|octubre|noviembre|diciembre)\b/;
 const MONTH_KEYS = ['jan|ene', 'feb', 'mar', 'apr|abr', 'may', 'jun', 'jul', 'aug|ago', 'sep|set', 'oct', 'nov', 'dec|dic'];

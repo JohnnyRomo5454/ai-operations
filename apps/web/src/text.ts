@@ -12,6 +12,7 @@ const WORDS = {
   connections: ['Connections', 'Conexiones'],
   log: ['Log', 'Registro'],
   menu: ['Menu', 'Menú'],
+  whichSide: ['Side to see', 'Lado que se ve'],
   language: ['Language', 'Idioma'],
   skipToContent: ['Skip to the content', 'Ir al contenido'],
 
@@ -36,6 +37,7 @@ const WORDS = {
   more: ['Show more', 'Mostrar más'],
 
   // One job
+  story: ['The record of this job', 'El registro de este trabajo'],
   happened: ['What happened', 'Qué pasó'],
   didAndWhy: ['What the agents did, and why', 'Qué hicieron los agentes, y por qué'],
   beforeTax: ['before tax', 'antes de impuestos'],

@@ -35,7 +35,7 @@ export default tseslint.config(
   { files: ['apps/web/src/**/*.{ts,tsx}'], plugins: { 'react-hooks': hooks }, rules: { ...hooks.configs.recommended.rules } },
   {
     // A promise that nobody waits for makes a test pass without testing.
-    files: ['packages/*/{src,test}/**/*.ts', 'apps/server/**/*.ts', 'apps/web/src/**/*.{ts,tsx}'],
+    files: ['packages/*/{src,test}/**/*.ts', 'apps/server/**/*.ts', 'apps/web/{src,test}/**/*.{ts,tsx}'],
     languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
     rules: { '@typescript-eslint/no-floating-promises': 'error', '@typescript-eslint/no-misused-promises': ['error', { checksVoidReturn: false }] },
   },

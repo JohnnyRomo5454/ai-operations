@@ -35,7 +35,7 @@ export function BenchPanel({ seen, onShow }: { seen: boolean; onShow: () => void
           return (
             <li key={trial.id} data-trial={trial.id}>
               <div className="trial">
-                <div><h3>{trial.title[lang]}</h3><p>{trial.what[lang]}</p></div>
+                <div><h2>{trial.title[lang]}</h2><p>{trial.what[lang]}</p></div>
                 {now
                   ? <span className="running"><Dots /><span className="hidden">{t('working')}</span></span>
                   : <Button disabled={bench.running !== null || demo.off || demo.hurry !== 'no'} aria-label={L(`Try: ${trial.title.en}`, `Probar: ${trial.title.es}`)} onClick={() => { onShow(); void bench.run(trial, { lang, show: (job) => go(lang, job ? { screen: 'job', id: job } : { screen: 'jobs' }) }); }}>{checks ? L('Again', 'Otra vez') : L('Try', 'Probar')}</Button>}

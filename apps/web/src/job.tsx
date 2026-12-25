@@ -13,7 +13,7 @@ export function JobScreen({ id }: { id: string }): ReactNode {
   const desk = useDesk();
   const { lang, t } = useText();
   const job = desk.state.jobs.get(id);
-  if (!job) return <div className="screen"><Empty title={t('notFound')}><p>{t('notFoundHint')}</p><Button onClick={() => go(lang, { screen: 'jobs' })}>{t('seeAll')}</Button></Empty></div>;
+  if (!job) return <div className="screen"><Empty whole title={t('notFound')}><p>{t('notFoundHint')}</p><Button onClick={() => go(lang, { screen: 'jobs' })}>{t('seeAll')}</Button></Empty></div>;
   return <Record key={id} job={job} />;
 }
 
@@ -52,7 +52,7 @@ function Record({ job }: { job: Job }): ReactNode {
         </ol>
         {job.closed && <p className="closed-note">{stageName(job, lang)}</p>}
       </header>
-      <div className="story">
+      <div className="story" role="region" tabIndex={0} aria-label={t('story')}>
       <div className="cols"><h2>{t('happened')}</h2><h2>{t('didAndWhy')}</h2></div>
       <ol className="turns">
         {turns.map((turn, index) => <TurnRow key={turn.key} turn={turn} before={turns[index - 1]} job={job} last={index === turns.length - 1} />)}

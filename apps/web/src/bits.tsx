@@ -1,4 +1,4 @@
-import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useState, useSyncExternalStore, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { clock } from '@operations/assistant';
 import type { Ms } from '@operations/engine';
 import { useDesk } from './desk.ts';
@@ -51,9 +51,19 @@ export function Switch({ on, onChange, label }: { on: boolean; onChange: (on: bo
   return <button type="button" role="switch" aria-checked={on} aria-label={label} className="switch" onClick={() => onChange(!on)}><i /></button>;
 }
 
-export function Empty({ title, children }: { title: string; children?: ReactNode }): ReactNode {
-  return <div className="empty"><h2>{title}</h2>{children}</div>;
+/** Nothing to show, and what can be done about it. `whole` is when it is all that the screen has. */
+export function Empty({ title, whole = false, children }: { title: string; whole?: boolean; children?: ReactNode }): ReactNode {
+  return <div className="empty">{whole ? <h1>{title}</h1> : <h2>{title}</h2>}{children}</div>;
 }
+
+const NARROW = '(max-width: 1139px)';
+const onNarrow = (listener: () => void): (() => void) => {
+  const query = matchMedia(NARROW);
+  query.addEventListener('change', listener);
+  return () => query.removeEventListener('change', listener);
+};
+/** The window has room for one side at a time. The same measure is in the style. */
+export const useNarrow = (): boolean => useSyncExternalStore(onNarrow, () => matchMedia(NARROW).matches);
 
 /** Three points that say that somebody is at work. */
 export const Dots = (): ReactNode => <span className="dots" aria-hidden="true"><i /><i /><i /></span>;

@@ -1,5 +1,5 @@
 import { describe, HOUR, itemOf, money, type Company, type Job, type Lang, type Line, type Ms, type Slot, type Topic, type Voice, type Want } from '@operations/engine';
-import { clock, dayAndMonth, longDate, weekdayName } from './dates.ts';
+import { atHour, dayAndMonth, longDate, weekdayName } from './dates.ts';
 
 export const invoiceName = (number: number): string => `#${number}`;
 
@@ -38,7 +38,7 @@ function questionText(what: string, { job, company, lang }: About): string {
 
 /** Without the comma of the English dates: in a list, it would separate the day from its number. */
 const days = (slots: readonly Slot[], { company, lang }: About): string => list(slots.map(({ start }) => (lang === 'en' ? longDate(start, company.timeZone, lang).replace(',', '') : `el ${longDate(start, company.timeZone, lang)}`)), lang === 'en' ? 'or' : 'o');
-const hour = (slots: readonly Slot[], { company, lang }: About): string => clock(slots[0]?.start ?? 0, company.timeZone, lang);
+const hour = (slots: readonly Slot[], { company, lang }: About): string => atHour(slots[0]?.start ?? 0, company.timeZone, lang);
 
 const EN: Phrases = {
   hello: (_line, { job, company }, all) => (all.some(({ say }) => say === 'robot') ? `${hi('Hi', job)}!` : `${hi('Hi', job)}! I’m the AI assistant at ${company.name}.`),
@@ -54,12 +54,12 @@ const EN: Phrases = {
   quote: ({ total, want, until, changed }, { job, company }) => `${changed ? 'Here is your new quote' : 'Here is your quote'}${named(job)}: ${describe(want, company, 'en')}, ${money(total)} before tax. It’s good until ${dayAndMonth(until, company.timeZone, 'en')}. Shall we go ahead?`,
   quote_again: () => 'That was an older version of your quote. This is the current one.',
   expired: ({}, { company }) => `That quote is more than ${company.quoteDays} days old, so I’m writing you a new one with today’s prices.`,
-  times: ({ days: n, slots, full, first: isFirst }, about) => `${full ? 'That day is full. The closest ones are' : isFirst ? `Great${named(about.job)}! It takes ${n === 1 ? 'one day' : `${n} days`} of work. The crew can start on` : 'The crew can also start on'} ${days(slots, about)}, at ${hour(slots, about)}. Which day works for you?`,
-  taken: ({ slots }, about) => `Somebody just took that day, sorry. The crew can start on ${days(slots, about)}, at ${hour(slots, about)}. Which one works for you?`,
-  booked: ({ slot }, { job, company, now }) => `You’re booked${named(job)}: ${longDate(slot.start, company.timeZone, 'en')}, at ${clock(slot.start, company.timeZone, 'en')}${job.address ? `, at ${job.address}` : ''}.${slot.start - now > 30 * HOUR ? ' I’ll write to you the day before.' : ''}`,
+  times: ({ days: n, slots, full, first: isFirst }, about) => `${full ? 'That day is full. The closest ones are' : isFirst ? `Great${named(about.job)}! It takes ${n === 1 ? 'one day' : `${n} days`} of work. The crew can start on` : 'The crew can also start on'} ${days(slots, about)}, ${hour(slots, about)}. Which day works for you?`,
+  taken: ({ slots }, about) => `Somebody just took that day, sorry. The crew can start on ${days(slots, about)}, ${hour(slots, about)}. Which one works for you?`,
+  booked: ({ slot }, { job, company, now }) => `You’re booked${named(job)}: ${longDate(slot.start, company.timeZone, 'en')}, ${atHour(slot.start, company.timeZone, 'en')}${job.address ? `, at ${job.address}` : ''}.${slot.start - now > 30 * HOUR ? ' I’ll write to you the day before.' : ''}`,
   moving: () => 'Of course, let’s find another day.',
   which_day: () => 'Which day would you like? Tell me a day of the week, or a date, and I’ll look.',
-  visit_soon: ({ slot }, { job, company }) => `${hi('Hi', job)}. A reminder: the crew arrives tomorrow, ${weekdayName(slot.start, company.timeZone, 'en')}, at ${clock(slot.start, company.timeZone, 'en')}. If something changes, tell me here.`,
+  visit_soon: ({ slot }, { job, company }) => `${hi('Hi', job)}. A reminder: the crew arrives tomorrow, ${weekdayName(slot.start, company.timeZone, 'en')}, ${atHour(slot.start, company.timeZone, 'en')}. If something changes, tell me here.`,
   invoice: ({ number, total }, { job }) => `The work is done${named(job)}. This is invoice ${invoiceName(number)}, for ${money(total)}. You can pay it right here.`,
   paid: ({ total }, { job }) => `We got your payment of ${money(total)}. Thank you${named(job)}!`,
   nudge: ({ about, last, number }, context) => {
@@ -116,12 +116,12 @@ const ES: Phrases = {
   quote: ({ total, want, until, changed }, { job, company }) => `${changed ? 'Aquí está tu nueva cotización' : 'Aquí está tu cotización'}${named(job)}: ${describe(want, company, 'es')}, ${money(total)} antes de impuestos. Vale hasta el ${dayAndMonth(until, company.timeZone, 'es')}. ¿Seguimos?`,
   quote_again: () => 'Esa era una versión anterior de tu cotización. Esta es la que vale ahora.',
   expired: ({}, { company }) => `Esa cotización tiene más de ${company.quoteDays} días, así que te hago una nueva con los precios de hoy.`,
-  times: ({ days: n, slots, full, first: isFirst }, about) => `${full ? 'Ese día está lleno. Los más cercanos son' : isFirst ? `¡Perfecto${named(about.job)}! ${n === 1 ? 'Es un día' : `Son ${n} días`} de trabajo. El equipo puede empezar` : 'El equipo también puede empezar'} ${days(slots, about)}, a las ${hour(slots, about)} ¿Qué día te queda bien?`,
-  taken: ({ slots }, about) => `Ese día se acaba de ocupar, disculpa. El equipo puede empezar ${days(slots, about)}, a las ${hour(slots, about)} ¿Cuál te queda bien?`,
-  booked: ({ slot }, { job, company, now }) => `Quedó agendado${named(job)}: ${longDate(slot.start, company.timeZone, 'es')} a las ${clock(slot.start, company.timeZone, 'es')}${job.address ? `, en ${job.address}.` : ''}${slot.start - now > 30 * HOUR ? ' Te escribo el día antes.' : ''}`,
+  times: ({ days: n, slots, full, first: isFirst }, about) => `${full ? 'Ese día está lleno. Los más cercanos son' : isFirst ? `¡Perfecto${named(about.job)}! ${n === 1 ? 'Es un día' : `Son ${n} días`} de trabajo. El equipo puede empezar` : 'El equipo también puede empezar'} ${days(slots, about)}, ${hour(slots, about)} ¿Qué día te queda bien?`,
+  taken: ({ slots }, about) => `Ese día se acaba de ocupar, disculpa. El equipo puede empezar ${days(slots, about)}, ${hour(slots, about)} ¿Cuál te queda bien?`,
+  booked: ({ slot }, { job, company, now }) => `Quedó agendado${named(job)}: ${longDate(slot.start, company.timeZone, 'es')} ${atHour(slot.start, company.timeZone, 'es')}${job.address ? `, en ${job.address}.` : ''}${slot.start - now > 30 * HOUR ? ' Te escribo el día antes.' : ''}`,
   moving: () => 'Claro, busquemos otro día.',
   which_day: () => '¿Qué día te gustaría? Dime un día de la semana o una fecha, y lo busco.',
-  visit_soon: ({ slot }, { job, company }) => `${hi('Hola', job)}. Te recuerdo que el equipo llega mañana, ${weekdayName(slot.start, company.timeZone, 'es')}, a las ${clock(slot.start, company.timeZone, 'es')} Si algo cambia, dímelo por aquí.`,
+  visit_soon: ({ slot }, { job, company }) => `${hi('Hola', job)}. Te recuerdo que el equipo llega mañana, ${weekdayName(slot.start, company.timeZone, 'es')}, ${atHour(slot.start, company.timeZone, 'es')} Si algo cambia, dímelo por aquí.`,
   invoice: ({ number, total }, { job }) => `El trabajo está terminado${named(job)}. Esta es la factura ${invoiceName(number)}, por ${money(total)}. La puedes pagar aquí mismo.`,
   paid: ({ total }, { job }) => `Recibimos tu pago de ${money(total)}. ¡Gracias${named(job)}!`,
   nudge: ({ about, last, number }, context) => {

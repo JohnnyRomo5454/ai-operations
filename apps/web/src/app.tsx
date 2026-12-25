@@ -76,7 +76,7 @@ export function App(): ReactNode {
       {demo && side === 'company' && !demo.touched && <button type="button" className="strip" onClick={() => { setTab('customer'); setSide('outside'); }}><span>{word('startHere', lang)}</span><b>{word('startNow', lang)}</b></button>}
       {demo && side === 'company' && <TestStrip demo={demo} lang={lang} onOpen={() => { setTab('tests'); setSide('outside'); }} />}
       {demo && (
-        <nav className="sides" aria-label={word('menu', lang)}>
+        <nav className="sides" aria-label={word('whichSide', lang)}>
           <button type="button" aria-pressed={side === 'company'} onClick={() => setSide('company')}>{word('yourSide', lang)}{waiting > 0 && <b className="badge">{waiting}</b>}</button>
           <button type="button" aria-pressed={side === 'outside'} onClick={() => setSide('outside')}>{tab === 'customer' ? word('theirSide', lang) : word('testIt', lang)}</button>
         </nav>
