@@ -169,6 +169,12 @@ export function decisionText(decision: Decision, job: Job, state: State, lang: L
   }
 }
 
+/** What it is waiting for from the owner, beside "You". */
+export function neededText(decision: Decision, lang: Lang): string {
+  const l = pick(lang);
+  return { quote: l('Your approval', 'Tu aprobación'), price: l('A price', 'Un precio'), discount: l('A discount', 'Un descuento'), answer: l('An answer', 'Una respuesta'), person: l('A person', 'Una persona'), done: l('Is it done?', '¿Terminó?') }[decision.kind];
+}
+
 /** In a list, in a few words. */
 export function decisionShort(decision: Decision, job: Job, lang: Lang): string {
   const l = pick(lang);

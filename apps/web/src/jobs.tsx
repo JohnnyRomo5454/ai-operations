@@ -3,7 +3,7 @@ import { money, type Job } from '@operations/engine';
 import { Dots, Empty, Icon, Since, Button } from './bits.tsx';
 import { useDesk, type Desk } from './desk.ts';
 import { go, link } from './router.ts';
-import { ballName, ballOf, customerName, decisionShort, doingText, stageName, whatIsIt, agentName, type Ball } from './tell.ts';
+import { ballName, ballOf, customerName, doingText, neededText, stageName, whatIsIt, agentName, type Ball } from './tell.ts';
 import { useText, type Word } from './text.ts';
 
 const GROUPS = ['all', 'you', 'working', 'customer', 'date', 'closed'] as const;
@@ -62,7 +62,7 @@ export function Jobs(): ReactNode {
                   <td className="stage">{stageName(job, lang)}</td>
                   <td className="ball">
                     {doing ? <span className="doing"><Dots />{agentName(doing.by, lang)} {doingText(doing.act, lang)}</span>
-                      : ball.with === 'you' ? <><b className="you-tag">{t('you')}</b><span>{first ? decisionShort(first, job, lang) : L('You have the conversation', 'Tienes la conversación')}</span></>
+                      : ball.with === 'you' ? <><b className="you-tag">{t('you')}</b><span>{first ? neededText(first, lang) : L('You have the conversation', 'Tienes la conversación')}</span></>
                       : ball.with === 'service' ? <span className="bad">{ballName(ball, desk.state, job, desk.zone, lang)}</span>
                       : <span>{ballName(ball, desk.state, job, desk.zone, lang)}</span>}
                   </td>

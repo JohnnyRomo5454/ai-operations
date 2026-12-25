@@ -140,7 +140,7 @@ main { min-height: 0; height: 100%; container: main / inline-size; }
 .title { display: flex; flex-wrap: wrap; align-items: center; gap: 0.625rem 1rem; min-height: 2.5rem; }
 .title h1 { font-size: 1.5rem; line-height: 1.2; letter-spacing: -0.012em; margin-right: auto; }
 .lead { max-width: 46rem; color: var(--soft); margin-top: 0.5rem; }
-.filters { display: flex; flex-wrap: wrap; gap: 0.25rem 1.375rem; margin-top: 0.75rem; border-bottom: 1px solid var(--line); }
+.filters { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin-top: 0.75rem; border-bottom: 1px solid var(--line); }
 .filters button { position: relative; padding: 0.5rem 0 0.625rem; color: var(--soft); white-space: nowrap; }
 .filters button b { font-weight: 500; }
 .filters button:hover { color: var(--ink); }
@@ -162,7 +162,8 @@ main { min-height: 0; height: 100%; container: main / inline-size; }
 .who span, .ball span, .state span { display: block; font-size: 0.875rem; color: var(--soft); }
 .jobs .who { width: 38%; }
 .jobs .stage { white-space: nowrap; }
-.ball > span:only-child { color: var(--ink); font-size: inherit; }
+.jobs .ball span { white-space: nowrap; }
+.ball > span:only-child { color: var(--ink); font-size: inherit; white-space: nowrap; }
 .ball .doing { color: var(--ink); }
 .ball .bad { color: var(--bad) !important; }
 .you-tag { display: inline-block; padding: 0 0.4375rem; border-radius: 0.3125rem; background: var(--you); color: #fff; font-size: 0.8125rem; line-height: 1.375rem; }
@@ -244,6 +245,7 @@ tr.closed .who a { font-weight: 500; }
 .decision .lines th, .decision .lines td { border-color: #d3daf8; }
 .decision .each, .decision tfoot small { color: #3d4666; }
 .decision .actions { margin-top: 0.875rem; }
+.decision .actions .btn { padding-inline: 0.75rem; }
 .decision .btn:not(.main) { border-color: #c5cdf0; }
 .decision blockquote { margin-top: 0.75rem; padding: 0.625rem 0.875rem; background: var(--paper); border-radius: var(--round); overflow-wrap: anywhere; }
 .decision .field, .decision .check, .decision .inline-field { margin-top: 0.75rem; }
@@ -421,6 +423,8 @@ tr.closed .who a { font-weight: 500; }
   .causes, .deeds { padding-inline: 1.25rem; }
   .cols h2 { padding-inline: 1.25rem; }
   .powers { grid-template-columns: 1fr 1fr; }
+  .filters { gap: 0.25rem 1rem; }
+  .jobs .who { width: 32%; }
   .queue > li { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
   .queue-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.75rem; padding: 0; }
   .topics dl > div { grid-template-columns: minmax(0, 1fr); }

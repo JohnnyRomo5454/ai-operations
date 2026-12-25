@@ -19,8 +19,8 @@ const WORDS = {
   // Jobs
   all: ['All', 'Todos'],
   withYou: ['Needs you', 'Te esperan'],
-  withCustomer: ['With the customer', 'Espera al cliente'],
-  scheduled: ['On the calendar', 'En la agenda'],
+  withCustomer: ['With the customer', 'Con el cliente'],
+  scheduled: ['Booked', 'Agendados'],
   closed: ['Closed', 'Cerrados'],
   working: ['Moving now', 'En marcha'],
   search: ['Search a name, a phone or a job', 'Busca un nombre, teléfono o trabajo'],
