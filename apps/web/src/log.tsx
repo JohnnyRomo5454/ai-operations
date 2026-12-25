@@ -15,21 +15,21 @@ export function rowsOf(state: State, zone: string, lang: Lang): Row[] {
   for (const event of state.log) {
     let what: string | null = null;
     let why: string | undefined;
-    if (event.type === 'agent') what = event.on ? L(`Started ${agentName(event.agent, 'en')} again`, `Activó otra vez a ${agentName(event.agent, 'es')}`) : L(`Paused ${agentName(event.agent, 'en')}`, `Puso en pausa a ${agentName(event.agent, 'es')}`);
+    if (event.type === 'agent') what = event.on ? L(`Turned ${agentName(event.agent, 'en')} back on`, `Activó otra vez a ${agentName(event.agent, 'es')}`) : L(`Paused ${agentName(event.agent, 'en')}`, `Puso en pausa a ${agentName(event.agent, 'es')}`);
     if (event.type === 'rule') {
       const show = (n: number): string => (event.rule === 'quoteLimit' ? money(n) : String(n));
-      const name = ({ quoteLimit: L('the limit of the quotes', 'el límite de las cotizaciones'), discountLimit: L('the percent of discount', 'el porcentaje de descuento'), followUps: L('how many times to write again', 'cuántas veces volver a escribir'), followUpHours: L('the hours between messages', 'las horas entre mensajes'), waitSeconds: L('the wait before answering', 'la espera antes de responder'), remindOwnerHours: L('the reminders', 'los recordatorios'), quietFrom: L('the quiet hours', 'las horas de silencio'), quietTo: L('the quiet hours', 'las horas de silencio') })[event.rule];
+      const name = ({ quoteLimit: L('the quote limit', 'el límite de las cotizaciones'), discountLimit: L('the discount limit', 'el límite de descuento'), followUps: L('how many times to write again', 'cuántas veces volver a escribir'), followUpHours: L('the hours between messages', 'las horas entre mensajes'), waitSeconds: L('the wait before answering', 'la espera antes de responder'), remindOwnerHours: L('the reminders', 'los recordatorios'), quietFrom: L('the quiet hours', 'las horas de silencio'), quietTo: L('the quiet hours', 'las horas de silencio') })[event.rule];
       what = L(`Changed ${name}: from ${show(event.from)} to ${show(event.to)}`, `Cambió ${name}: de ${show(event.from)} a ${show(event.to)}`);
     }
     if (event.type === 'service') {
       const known = rows.findLast((row) => row.event.type === 'service' && row.event.service === event.service)?.event;
-      if (event.ok) what = L(`${serviceName(event.service, 'en')}: it answers again`, `${serviceName(event.service, 'es')}: vuelve a responder`);
-      else if (!(known?.type === 'service' && !known.ok)) { what = L(`${serviceName(event.service, 'en')}: it does not answer`, `${serviceName(event.service, 'es')}: no responde`); why = L('Three tries without an answer. Its jobs wait.', 'Tres intentos sin respuesta. Sus trabajos esperan.'); }
+      if (event.ok) what = L(`${serviceName(event.service, 'en')}: answering again`, `${serviceName(event.service, 'es')}: vuelve a responder`);
+      else if (!(known?.type === 'service' && !known.ok)) { what = L(`${serviceName(event.service, 'en')}: not answering`, `${serviceName(event.service, 'es')}: no responde`); why = L('Three tries, no answer. Its jobs are waiting.', 'Tres intentos sin respuesta. Sus trabajos esperan.'); }
     }
     if (event.type === 'learned') { what = L(`Taught an answer: ${event.topic.name.en}`, `Enseñó una respuesta: ${event.topic.name.es}`); why = event.topic.answer[lang]; }
     if (event.type === 'forgot') what = L('Removed an answer', 'Quitó una respuesta');
     if (event.type === 'alerted' && event.key.startsWith('day/')) what = L('Sent you the summary of the day', 'Te envió el resumen del día');
-    if (event.type === 'alerted' && event.key.startsWith('service/')) what = L('Told you that a service does not answer', 'Te avisó que un servicio no responde');
+    if (event.type === 'alerted' && event.key.startsWith('service/')) what = L('Told you a service isn’t answering', 'Te avisó que un servicio no responde');
     if (what) rows.push({ event, what, why });
   }
   for (const job of state.jobs.values()) {
@@ -39,7 +39,7 @@ export function rowsOf(state: State, zone: string, lang: Lang): Row[] {
       else if (event.type === 'said' && event.by === 'owner') rows.push({ event, job, what: L('Wrote', 'Escribió'), why: event.text });
       else if (event.type === 'settled') rows.push({ event, job, what: settledText(event, decisions.get(event.decision), lang) });
       else if (event.type === 'paid') rows.push({ event, job, what: L(`Paid ${money(event.amount)}`, `Pagó ${money(event.amount)}`) });
-      else if (event.type === 'hold') { if (!event.on) rows.push({ event, job, what: L('Gave the conversation back', 'Devolvió la conversación') }); else if (job.log.find(({ seq }) => seq === event.seq - 1)?.type !== 'settled') rows.push({ event, job, what: L('Took the conversation', 'Tomó la conversación') }); }
+      else if (event.type === 'hold') { if (!event.on) rows.push({ event, job, what: L('Handed it back to the agents', 'Devolvió la conversación a los agentes') }); else if (job.log.find(({ seq }) => seq === event.seq - 1)?.type !== 'settled') rows.push({ event, job, what: L('Took over', 'Tomó la conversación') }); }
       else if (event.type === 'alerted') { const decision = decisions.get(event.decision ?? ''); if (decision) rows.push({ event, job, what: event.key.endsWith('/0') ? L(`Told you: ${decisionShort(decision, job, 'en').toLowerCase()}`, `Te avisó: ${decisionShort(decision, job, 'es').toLowerCase()}`) : L('Reminded you', 'Te lo recordó') }); }
       else if (['read', 'said', 'asked_owner', 'times', 'booked', 'taken', 'unbooked', 'invoice_ready', 'heard_again', 'paid_again', 'failed', 'refused', 'closed'].includes(event.type) || (event.type === 'quoted' && event.by !== 'owner') || (event.type === 'delivered' && event.repeated)) {
         const told = deedText(event, job, state, zone, lang, event.type === 'asked_owner' ? decisions.get(event.decision.id) : undefined);

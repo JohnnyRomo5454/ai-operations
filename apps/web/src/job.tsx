@@ -135,8 +135,8 @@ function CauseRow({ cause, job }: { cause: Cause; job: Job }): ReactNode {
     <article className={`message ${theirs ? 'theirs' : message.from === 'owner' ? 'owner' : 'ours'}`}>
       <header><b>{name}</b><Hour at={message.at} /></header>
       <p>{wordsOf(message, lang, !message.alt)}</p>
-      {!theirs && message.dropped && <small className="state">{L('Not sent: a person took the conversation', 'No se envió: una persona tomó la conversación')}</small>}
-      {!theirs && !message.dropped && message.sent === undefined && <small className="state">{L('Going out', 'Saliendo')}</small>}
+      {!theirs && message.dropped && <small className="state">{L('Not sent: you took over', 'No se envió: tomaste la conversación')}</small>}
+      {!theirs && !message.dropped && message.sent === undefined && <small className="state">{L('Sending', 'Enviando')}</small>}
     </article>
   );
 }
@@ -149,7 +149,7 @@ function DeedRow({ deed, job }: { deed: Deed; job: Job }): ReactNode {
   const told = deedText(event, job, desk.state, desk.zone, lang, decision);
   const attempts = tries?.map((_one, index) => {
     const wait = RETRY[index];
-    return wait === undefined ? L(`Try ${index + 1}: no answer. It stops trying one by one, and looks from time to time.`, `Intento ${index + 1}: sin respuesta. Deja de insistir, y mira de vez en cuando.`) : L(`Try ${index + 1}: no answer. Again in ${wait / 1000} seconds.`, `Intento ${index + 1}: sin respuesta. Otra vez en ${wait / 1000} segundos.`);
+    return wait === undefined ? L(`Try ${index + 1}: no answer. It stops insisting and checks now and then.`, `Intento ${index + 1}: sin respuesta. Deja de insistir y revisa cada tanto.`) : L(`Try ${index + 1}: no answer. Next try in ${wait / 1000} seconds.`, `Intento ${index + 1}: sin respuesta. El siguiente, en ${wait / 1000} segundos.`);
   });
   return (
     <li className={`deed ${told.tone}`}>

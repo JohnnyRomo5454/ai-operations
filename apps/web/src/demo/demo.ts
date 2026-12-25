@@ -5,13 +5,14 @@ import { larkmere } from '../../../../companies/larkmere.ts';
 import { larkmereSample } from '../../../../companies/larkmere.sample.ts';
 import { larkmereWords } from '../../../../companies/larkmere.words.ts';
 import type { Desk } from '../desk.ts';
+import { Bench } from './trials.ts';
 
 /** How long each step is seen. Fast enough not to wait, slow enough to follow it. */
 const PACE: Partial<Record<Act, number>> = { read: 420, respond: 320, ask: 320, write_quote: 620, ask_quote: 380, ask_price: 380, send_quote: 420, find_times: 380, book: 420, unbook: 320, make_invoice: 380, create_invoice: 320, receipt: 420, deliver: 60 };
 const TAKES: Record<ServiceId, number> = { ai: 380, messages: 160, calendar: 420, payments: 380, alerts: 180 };
 
 const KEY = 'operations-demo-1';
-type Kept = { offset: number; phones: string[]; events: Event[]; box: Saved; outbox: Outgoing[]; ids: number };
+type Kept = { offset: number; phones: string[]; events: Event[]; box: Saved; outbox: Outgoing[]; ids: number; begun: number };
 export type Outgoing = { phone: string; key: string; at: Ms; text: string; tap?: Tap };
 
 const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
@@ -35,9 +36,12 @@ export class Demo implements Desk {
   hurry: 'no' | 'crowd' | 'jump' = 'no';
   /** The machine is off, in the test of the power cut. */
   off = false;
+  bench = new Bench(this);
 
   #offset = 0;
   #ids = 0;
+  /** How many events the history of the company had when the visitor arrived. */
+  #begun = 0;
   readonly #listeners = new Set<() => void>();
   #scheduled = false;
   #timer: ReturnType<typeof setTimeout> | undefined;
@@ -61,6 +65,8 @@ export class Demo implements Desk {
   get state(): State { return this.engine.state; }
   get busy(): ReadonlyMap<string, { act: Act; by: AgentId }> { return this.engine.busy; }
   get zone(): string { return this.company.timeZone; }
+  /** Something has happened since the page was opened. */
+  get touched(): boolean { return this.store.events.length !== this.#begun; }
   now = (): Ms => Date.now() + this.#offset;
   subscribe = (listener: () => void): (() => void) => {
     this.#listeners.add(listener);
@@ -162,6 +168,8 @@ export class Demo implements Desk {
   }
 
   async restart(): Promise<void> {
+    this.bench.stop();
+    this.bench = new Bench(this);
     this.engine.halt();
     clearTimeout(this.#timer);
     forget();
@@ -238,14 +246,16 @@ export class Demo implements Desk {
     past.halt();
     this.box = this.#sandbox(undefined, this.box.save());
     this.engine = await this.#engine();
+    this.#begun = this.store.events.length;
   }
 
-  async #restore({ offset, phones, events, box, outbox, ids }: Kept): Promise<boolean> {
+  async #restore({ offset, phones, events, box, outbox, ids, begun }: Kept): Promise<boolean> {
     try {
       this.#offset = offset;
       this.phones = phones;
       this.outbox = outbox;
       this.#ids = ids;
+      this.#begun = begun;
       this.store = new MemoryStore(events);
       this.box = this.#sandbox(undefined, box);
       this.engine = await this.#engine();
@@ -265,7 +275,7 @@ export class Demo implements Desk {
   #save(): void {
     if (this.hurry !== 'no') return;
     try {
-      const kept: Kept = { offset: this.#offset, phones: this.phones, events: this.store.events, box: this.box.save(), outbox: this.outbox, ids: this.#ids };
+      const kept: Kept = { offset: this.#offset, phones: this.phones, events: this.store.events, box: this.box.save(), outbox: this.outbox, ids: this.#ids, begun: this.#begun };
       sessionStorage.setItem(KEY, JSON.stringify(kept));
     } catch {
       // Without room, or with the storage closed, the demo works the same: it only forgets when the page closes.

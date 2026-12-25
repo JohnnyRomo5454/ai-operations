@@ -54,7 +54,7 @@ export function DecisionCard({ decision, job, onDone }: { decision: Decision; jo
           <div className="actions">
             <Button kind="main" onClick={() => answer({ how: 'approve' })}>{t('approve')}</Button>
             <Button onClick={() => setEditing(true)}>{t('change')}</Button>
-            <Button onClick={() => answer({ how: 'refuse' })}>{t('dontSend')}</Button>
+            <Button onClick={() => answer({ how: 'refuse' })}>{t('reject')}</Button>
           </div>
         </>
       ))}

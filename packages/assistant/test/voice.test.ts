@@ -39,7 +39,7 @@ describe('a whole conversation', () => {
       [
         "Hi! I’m the AI assistant at Larkmere Painting. I can write you a quote for 3 bedrooms. Should we paint the ceilings too?",
         "Got it: 3 bedrooms, with ceilings. What’s your name, and the address of the job?",
-        "Thanks, Dana. Your quote is written. A person here looks at it before it goes out, and you’ll get it in this chat.",
+        "Thanks, Dana. Your quote is ready. Someone here checks it before it goes out, and you’ll get it in this chat.",
         "Here is your quote, Dana: 3 bedrooms, with ceilings, $1,680.00 before tax. It’s good until February 4. Shall we go ahead?",
         "I can’t change a price by myself. I’m asking the person in charge, and I’ll write to you here.",
         "I asked, and this time we can’t lower the price. Your quote stays as it is, and it’s good until February 4.",
@@ -50,7 +50,7 @@ describe('a whole conversation', () => {
         "The crew can also start on Wednesday January 6, Thursday January 7 or Friday January 8, at 8:00 AM. Which day works for you?",
         "You’re booked, Dana: Friday, January 8, at 8:00 AM, at 48 Alder Street. I’ll write to you the day before.",
         "Sorry, I didn’t understand that.",
-        "You don’t have to stay at home. You can leave us a key or a door code.",
+        "You don’t have to be home. You can leave us a key or a door code.",
       ]
     `);
   });
@@ -60,7 +60,7 @@ describe('a whole conversation', () => {
       [
         "¡Hola! Soy el asistente de IA de Larkmere Painting. Te hago la cotización de 3 cuartos. ¿Pintamos también los techos?",
         "Anotado: 3 cuartos, con techos. ¿Cuál es tu nombre y la dirección del trabajo?",
-        "Gracias, Marta. Tu cotización ya está escrita. Una persona la revisa antes de enviarla, y te llega por este chat.",
+        "Gracias, Marta. Tu cotización ya está lista. Una persona la revisa antes de enviarla, y te llega por este chat.",
         "Aquí está tu cotización, Marta: 3 cuartos, con techos, $1,680.00 antes de impuestos. Vale hasta el 4 de febrero. ¿Seguimos?",
         "Yo no puedo cambiar un precio. Le pregunto a la persona encargada y te escribo por aquí.",
         "Pregunté, y esta vez no podemos bajar el precio. Tu cotización sigue igual y vale hasta el 4 de febrero.",

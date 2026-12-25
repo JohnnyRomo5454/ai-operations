@@ -37,7 +37,11 @@ export function App(): ReactNode {
     const job = demo?.jobOf();
     if (job) go(lang, { screen: 'job', id: job.id });
     setSide('company');
-    setTimeout(() => document.querySelector<HTMLElement>('.decision .btn.main')?.focus({ preventScroll: false }), 80);
+    setTimeout(() => {
+      const card = document.querySelector('.decision');
+      card?.scrollIntoView({ block: 'center' });
+      card?.querySelector<HTMLElement>('.btn.main')?.focus({ preventScroll: true });
+    }, 80);
   };
   /** The first message opens its job, so that nobody has to look for it. After that, the visitor goes where they want. */
   const followed = useRef<string | null>(null);
@@ -54,7 +58,7 @@ export function App(): ReactNode {
     <LangContext value={lang}>
       <a className="skip" href="#main" onClick={(event) => { event.preventDefault(); main.current?.focus(); }}>{word('skipToContent', lang)}</a>
       <Top lang={lang} />
-      <div className={`frame ${side} ${demo ? '' : 'alone'}`}>
+      <div className={`frame see-${side} ${demo ? '' : 'alone'}`}>
         <div className="app">
           <Nav lang={lang} at={place.screen} waiting={waiting} />
           <main ref={main} id="main" tabIndex={-1}>
@@ -67,8 +71,10 @@ export function App(): ReactNode {
           </main>
           {demo?.off && <div className="blackout" role="alert"><div><h2>{word('machineOff', lang)}</h2><p>{word('machineOffHint', lang)}</p></div></div>}
         </div>
-        {demo && <Outside tab={tab} onTab={setTab} onDecide={decide} onShow={() => setSide('company')} />}
+        {demo && <Outside seen={side === 'outside'} tab={tab} onTab={setTab} onDecide={decide} onShow={() => setSide('company')} onJob={() => { const job = demo.jobOf(); if (job) go(lang, { screen: 'job', id: job.id }); setSide('company'); }} />}
       </div>
+      {demo && side === 'company' && !demo.touched && <button type="button" className="strip" onClick={() => { setTab('customer'); setSide('outside'); }}><span>{word('startHere', lang)}</span><b>{word('startNow', lang)}</b></button>}
+      {demo && side === 'company' && <TestStrip demo={demo} lang={lang} onOpen={() => { setTab('tests'); setSide('outside'); }} />}
       {demo && (
         <nav className="sides" aria-label={word('menu', lang)}>
           <button type="button" aria-pressed={side === 'company'} onClick={() => setSide('company')}>{word('yourSide', lang)}{waiting > 0 && <b className="badge">{waiting}</b>}</button>
@@ -77,6 +83,18 @@ export function App(): ReactNode {
       )}
     </LangContext>
   );
+}
+
+/** With one side at a time, what a test says would be out of sight. This line says it, and takes to the result. */
+function TestStrip({ demo, lang, onOpen }: { demo: Demo; lang: Lang; onOpen: () => void }): ReactNode {
+  const [seen, setSeen] = useState<unknown>(null);
+  const { running, ended, results } = demo.bench;
+  const note = running?.notes.at(-1);
+  const checks = ended ? results[ended] : undefined;
+  if (note) return <p className="strip" role="status"><Dots />{note[lang]}</p>;
+  if (running || !checks || checks === seen) return null;
+  const good = checks.filter(({ ok }) => ok).length;
+  return <button type="button" className="strip" onClick={() => { setSeen(checks); onOpen(); }}><Icon name={good === checks.length ? 'check' : 'cross'} /><span>{lang === 'en' ? `The test ended: ${good} of ${checks.length} as expected` : `La prueba terminó: ${good} de ${checks.length} como se esperaba`}</span><b>{word('seeResult', lang)}</b></button>;
 }
 
 function Top({ lang }: { lang: Lang }): ReactNode {
@@ -104,7 +122,7 @@ function DemoClock({ demo, lang }: { demo: Demo; lang: Lang }): ReactNode {
   const own = job && !job.closed ? demo.nextMoment(job.id) : null;
   const next = own !== null && own - now > 60_000 ? own : demo.nextMoment();
   const far = next !== null && next - now > 60_000 ? next : null;
-  const busy = demo.hurry !== 'no' || demo.off || demo.busy.size > 0;
+  const busy = demo.hurry !== 'no' || demo.off || demo.busy.size > 0 || demo.bench.running !== null;
   return (
     <div className="clock">
       <time dateTime={new Date(now).toISOString()}><span>{shortDate(now, demo.zone, lang)}</span> <b>{clock(now, demo.zone, lang)}</b></time>
@@ -115,10 +133,16 @@ function DemoClock({ demo, lang }: { demo: Demo; lang: Lang }): ReactNode {
 
 function Nav({ lang, at, waiting }: { lang: Lang; at: Screen; waiting: number }): ReactNode {
   const desk = useDesk();
+  const row = useRef<HTMLElement>(null);
+  // On a phone the menu is a row that can be longer than the screen: the place where one is has to be seen.
+  useEffect(() => {
+    const here = row.current?.querySelector<HTMLElement>('[aria-current]');
+    if (here && row.current) row.current.scrollLeft = here.offsetLeft - (row.current.clientWidth - here.offsetWidth) / 2;
+  }, [at, lang]);
   const items: Exclude<Screen, 'job'>[] = ['jobs', 'needs', 'agents', 'connections', 'log'];
   const lost = Object.values(desk.state.services).some(({ ok }) => !ok);
   return (
-    <nav className="nav" aria-label={word('menu', lang)}>
+    <nav className="nav" ref={row} aria-label={word('menu', lang)}>
       <p className="company-name"><i aria-hidden="true">{desk.state.company.name.charAt(0)}</i>{desk.state.company.name}</p>
       <ul>
         {items.map((screen) => (

@@ -14,18 +14,18 @@ export function Connections(): ReactNode {
   const demo = useDemo();
   const { lang, t, L } = useText();
   const use: Record<ServiceId, string> = {
-    messages: L('What the customers write, and what is sent to them', 'Lo que escriben los clientes, y lo que se les envía'),
-    ai: L('Understands each message. It does not decide, and does not do sums', 'Entiende cada mensaje. No decide, ni hace sumas'),
-    calendar: L('The free days of the crews', 'Los días libres de los equipos'),
-    payments: L('Makes the invoices, and says when they are paid', 'Hace las facturas, y avisa cuando se pagan'),
-    alerts: L('Tells you what needs you, wherever you are', 'Te avisa lo que te necesita, estés donde estés'),
+    messages: L('What customers write, and what is sent to them', 'Lo que escriben los clientes y lo que se les envía'),
+    ai: L('Understands each message. It doesn’t decide, and it doesn’t do math', 'Entiende cada mensaje. No decide ni hace sumas'),
+    calendar: L('When each crew is free', 'Cuándo está libre cada equipo'),
+    payments: L('Creates the invoices, and says when they are paid', 'Hace las facturas y avisa cuando se pagan'),
+    alerts: L('Tell you what needs you, wherever you are', 'Te avisan lo que te necesita, estés donde estés'),
   };
   const waiting = (service: ServiceId): number => [...desk.state.jobs.values()].filter((job) => { const ball = ballOf(job, desk.state, desk.now()); return ball.with === 'service' && ball.service === service; }).length;
 
   return (
     <div className="screen connections">
       <header className="title"><h1>{t('connections')}</h1></header>
-      <p className="lead">{L('Everything here belongs to somebody else, and one day it fails. The agents try three times, then they wait, tell the customer the truth, and go on by themselves when it is back.', 'Todo esto es de otras empresas, y un día falla. Los agentes intentan tres veces, luego esperan, le dicen la verdad al cliente, y siguen solos cuando vuelve.')}</p>
+      <p className="lead">{L('These services belong to other companies, and one day they fail. The agents try three times, then wait, tell the customer the truth, and carry on by themselves when the service is back. Cut one off and see.', 'Estos servicios son de otras empresas, y algún día fallan. Los agentes intentan tres veces, luego esperan, le dicen la verdad al cliente y siguen solos cuando el servicio vuelve. Corta uno y míralo.')}</p>
       <table className="list services">
         <thead><tr><th scope="col">{t('usedFor')}</th><th scope="col">{t('state')}</th><th scope="col" className="number">{t('callsToday')}</th><th scope="col" className="number">{t('failed')}</th><th scope="col" className="number">{t('repeated')}</th>{demo && <th scope="col"><span className="hidden">{t('cutOff')}</span></th>}</tr></thead>
         <tbody>
@@ -38,7 +38,7 @@ export function Connections(): ReactNode {
               <tr key={service} className={known.ok && !cut ? undefined : 'down'}>
                 <td className="who"><b>{serviceName(service, lang)}</b><span>{use[service]}</span></td>
                 <td className="state">
-                  {known.ok ? (cut ? <><b className="bad">{L('Cut off', 'Cortado')}</b><span>{L('Nobody has needed it yet', 'Nadie lo ha necesitado todavía')}</span></> : <b className="good">{t('working2')}</b>)
+                  {known.ok ? (cut ? <><b className="bad">{L('Cut off', 'Cortado')}</b><span>{L('No agent has needed it yet', 'Ningún agente lo ha necesitado todavía')}</span></> : <b className="good">{t('working2')}</b>)
                     : <><b className="bad">{t('notAnswering')}</b><span>{known.since && <><Since at={known.since} />. </>}{n > 0 ? L(`${n} ${n === 1 ? 'job waits' : 'jobs wait'}`, `${n} ${n === 1 ? 'trabajo espera' : 'trabajos esperan'}`) : null}</span></>}
                 </td>
                 <td className="number" data-label={t('callsToday')}>{meter?.calls ?? 0}</td>

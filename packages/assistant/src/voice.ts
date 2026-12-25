@@ -1,7 +1,7 @@
 import { describe, HOUR, itemOf, money, type Company, type Job, type Lang, type Line, type Ms, type Slot, type Topic, type Voice, type Want } from '@operations/engine';
 import { clock, dayAndMonth, longDate, weekdayName } from './dates.ts';
 
-export const invoiceName = (number: number): string => `INV-${number}`;
+export const invoiceName = (number: number): string => `#${number}`;
 
 /** The answer of the company to a topic, with the prices of its list. */
 export function topicText(topic: Topic, company: Company, lang: Lang): string {
@@ -49,10 +49,10 @@ const EN: Phrases = {
     return what === 'contact' || what === 'name' || what === 'address' ? (about.job.name || about.job.address ? ask : `Got it: ${it}. ${ask}`) : what.startsWith('many:') ? ask : `I can write you a quote for ${it}. ${ask}`;
   },
   topic: ({ id }, { topics, company }) => { const topic = topics.find((one) => one.id === id); return topic ? topicText(topic, company, 'en') : ''; },
-  checking: (_line, { job }) => `Thanks${named(job)}. Your quote is written. A person here looks at it before it goes out, and you’ll get it in this chat.`,
-  still_checking: () => 'A person is still looking at your quote. I’ll send it here as soon as it’s ready.',
+  checking: (_line, { job }) => `Thanks${named(job)}. Your quote is ready. Someone here checks it before it goes out, and you’ll get it in this chat.`,
+  still_checking: () => 'Someone is still checking your quote. I’ll send it here as soon as it’s approved.',
   quote: ({ total, want, until, changed }, { job, company }) => `${changed ? 'Here is your new quote' : 'Here is your quote'}${named(job)}: ${describe(want, company, 'en')}, ${money(total)} before tax. It’s good until ${dayAndMonth(until, company.timeZone, 'en')}. Shall we go ahead?`,
-  quote_again: () => 'That was an older version of your quote. This is the one that counts now.',
+  quote_again: () => 'That was an older version of your quote. This is the current one.',
   expired: ({}, { company }) => `That quote is more than ${company.quoteDays} days old, so I’m writing you a new one with today’s prices.`,
   times: ({ days: n, slots, full, first: isFirst }, about) => `${full ? 'That day is full. The closest ones are' : isFirst ? `Great${named(about.job)}! It takes ${n === 1 ? 'one day' : `${n} days`} of work. The crew can start on` : 'The crew can also start on'} ${days(slots, about)}, at ${hour(slots, about)}. Which day works for you?`,
   taken: ({ slots }, about) => `Somebody just took that day, sorry. The crew can start on ${days(slots, about)}, at ${hour(slots, about)}. Which one works for you?`,
@@ -65,17 +65,17 @@ const EN: Phrases = {
   nudge: ({ about, last, number }, context) => {
     const { job, company } = context;
     const dear = hi('Hi', job);
-    if (about === 'question') return last ? `${dear}, I won’t insist after this one. If you still want the quote, just answer here: ${lower(questionText(job.asked ?? 'work', context))}` : `${dear}, I only need one thing to write your quote. ${questionText(job.asked ?? 'work', context)}`;
-    if (about === 'quote') return last ? `${dear}, I won’t insist after this one. Your quote is good until ${dayAndMonth(job.quote?.until ?? 0, company.timeZone, 'en')}: if you want to go ahead, just answer here.` : `${dear}, did you have a chance to look at the quote? If you have a question, ask me here.`;
-    if (about === 'times') return last ? `${dear}, I won’t insist after this one. When you know which day is good for you, write it here and I’ll book it.` : `${dear}, we only need a day to start. Which one works for you?`;
-    return last ? `${dear}, invoice ${invoiceName(number ?? 0)} is still open. If something is wrong with it, tell me and a person will look at it.` : `${dear}, a reminder: invoice ${invoiceName(number ?? 0)}, for ${money(job.invoice?.total ?? 0)}, is still open. You can pay it here.`;
+    if (about === 'question') return last ? `${dear}, this is the last time I’ll ask. If you still want the quote, just answer here: ${lower(questionText(job.asked ?? 'work', context))}` : `${dear}, I only need one thing to write your quote. ${questionText(job.asked ?? 'work', context)}`;
+    if (about === 'quote') return last ? `${dear}, this is the last time I’ll ask. Your quote is good until ${dayAndMonth(job.quote?.until ?? 0, company.timeZone, 'en')}: if you want to go ahead, just answer here.` : `${dear}, did you have a chance to look at the quote? If you have a question, ask me here.`;
+    if (about === 'times') return last ? `${dear}, this is the last time I’ll ask. When you know which day works for you, write it here and I’ll book it.` : `${dear}, we only need a day to start. Which one works for you?`;
+    return last ? `${dear}, invoice ${invoiceName(number ?? 0)} is still open. If something is wrong with it, tell me and someone will look at it.` : `${dear}, a reminder: invoice ${invoiceName(number ?? 0)}, for ${money(job.invoice?.total ?? 0)}, is still open. You can pay it here.`;
   },
   person: ({ why }, { job, company }) => {
     const here = 'They’ll write to you here.';
-    if (why === 'complaint' || why === 'damage' || why === 'refund') return `I’m very sorry${named(job)}. This is for a person and not for me: somebody at ${company.name} will write to you here.`;
+    if (why === 'complaint' || why === 'damage' || why === 'refund') return `I’m very sorry${named(job)}. A person needs to handle this, not me: someone at ${company.name} will write to you here.`;
     if (why === 'unclear') return `I’m not understanding you well, so I’m passing you to a person. ${here}`;
     if (why === 'says_paid') return `Thanks for telling me. I don’t see the payment yet, so a person will check it. ${here}`;
-    if (why === 'late_change') return `Your date is less than a day away, so a person has to make that change. ${here}`;
+    if (why === 'late_change') return `Your visit is less than a day away, so a person has to make that change. ${here}`;
     if (why === 'more_work') return `Good idea. You already accepted the quote, so a person will see how to add it. ${here}`;
     if (why === 'no_times') return `I can’t find a free day, so a person will look for one with you. ${here}`;
     return `Of course. I’m passing you to a person. ${here}`;
@@ -93,9 +93,9 @@ const EN: Phrases = {
   welcome: (_line, { job }) => `You’re welcome${named(job)}!`,
   how_can_i_help: (_line, about) => questionText('work', about),
   later: ({ until }, { job, company }) => `Take your time${named(job)}.${until ? ` The quote is good until ${dayAndMonth(until, company.timeZone, 'en')}.` : ''} I’m here when you’re ready.`,
-  declined: () => 'No problem, and thanks for telling me. If you need us one day, just write here.',
-  cancelled: () => 'Done, it’s cancelled. If you need us one day, just write here.',
-  stopped: () => 'Done. You won’t get more messages from us.',
+  declined: () => 'No problem, and thanks for telling me. If you ever need us, just write here.',
+  cancelled: () => 'Done, it’s cancelled. If you ever need us, just write here.',
+  stopped: () => 'Done. You won’t get any more messages from us.',
   unclear: () => 'Sorry, I didn’t understand that.',
   service_down: ({ service }, { job }) => (service === 'ai' ? 'We got your message. We have a technical problem right now, so the answer will take a little longer.' : `Our calendar isn’t answering right now. ${job.visit ? 'I’ll confirm your day' : 'I’ll send you the free days'} as soon as it’s back.`),
 };
@@ -111,7 +111,7 @@ const ES: Phrases = {
     return what === 'contact' || what === 'name' || what === 'address' ? (about.job.name || about.job.address ? ask : `Anotado: ${it}. ${ask}`) : what.startsWith('many:') ? ask : `Te hago la cotización de ${it}. ${ask}`;
   },
   topic: ({ id }, { topics, company }) => { const topic = topics.find((one) => one.id === id); return topic ? topicText(topic, company, 'es') : ''; },
-  checking: (_line, { job }) => `Gracias${named(job)}. Tu cotización ya está escrita. Una persona la revisa antes de enviarla, y te llega por este chat.`,
+  checking: (_line, { job }) => `Gracias${named(job)}. Tu cotización ya está lista. Una persona la revisa antes de enviarla, y te llega por este chat.`,
   still_checking: () => 'Una persona todavía está revisando tu cotización. Te la mando por aquí en cuanto esté lista.',
   quote: ({ total, want, until, changed }, { job, company }) => `${changed ? 'Aquí está tu nueva cotización' : 'Aquí está tu cotización'}${named(job)}: ${describe(want, company, 'es')}, ${money(total)} antes de impuestos. Vale hasta el ${dayAndMonth(until, company.timeZone, 'es')}. ¿Seguimos?`,
   quote_again: () => 'Esa era una versión anterior de tu cotización. Esta es la que vale ahora.',

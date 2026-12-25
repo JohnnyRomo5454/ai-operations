@@ -1,19 +1,21 @@
 import type { ReactNode } from 'react';
-import { Bench } from './bench.tsx';
+import { BenchPanel } from './bench.tsx';
 import { useDemo } from './demo/context.ts';
 import { Phone } from './phone.tsx';
 import { useDesk } from './desk.ts';
 import { NO_CONTACT, WHATSAPP } from './links.ts';
+import { go } from './router.ts';
 import { useText } from './text.ts';
 
 export type Tab = 'customer' | 'tests';
 
 /** What is not the company: the phone of a customer, and the ways to put the system in trouble. */
-export function Outside({ tab, onTab, onDecide, onShow }: { tab: Tab; onTab: (tab: Tab) => void; onDecide: () => void; onShow: () => void }): ReactNode {
+export function Outside({ seen, tab, onTab, onDecide, onShow, onJob }: { seen: boolean; tab: Tab; onTab: (tab: Tab) => void; onDecide: () => void; onShow: () => void; onJob: () => void }): ReactNode {
   useDesk();
   const demo = useDemo();
-  const { t, L } = useText();
+  const { lang, t, L } = useText();
   const job = demo?.jobOf();
+  const touched = demo?.touched ?? false;
   const paid = job?.closed?.as === 'paid';
   const decided = job?.settled.filter(({ settled }) => settled && settled.how !== 'replaced').length ?? 0;
   return (
@@ -27,13 +29,19 @@ export function Outside({ tab, onTab, onDecide, onShow }: { tab: Tab; onTab: (ta
           <Phone onDecide={onDecide} />
           {paid && (
             <div className="whole">
-              <p><b>{L('That was a whole job.', 'Ese fue un trabajo completo.')}</b> {L(`The owner decided ${decided} ${decided === 1 ? 'time' : 'times'}. The agents did the rest.`, `El dueño decidió ${decided} ${decided === 1 ? 'vez' : 'veces'}. Los agentes hicieron lo demás.`)}</p>
+              <p><b>{L('That was a whole job.', 'Ese fue un trabajo completo.')}</b> {L(`You decided ${decided === 1 ? 'once' : decided === 2 ? 'twice' : `${decided} times`}. The agents did the rest.`, `Decidiste ${decided} ${decided === 1 ? 'vez' : 'veces'}. Los agentes hicieron lo demás.`)}</p>
               {!NO_CONTACT && <a className="btn main" href={WHATSAPP(L('Hi Johnny, I tried the operations center.', 'Hola Johnny, probé el centro de operaciones.'))} target="_blank" rel="noopener noreferrer">{L('I want one for my company', 'Quiero uno para mi empresa')}</a>}
             </div>
           )}
-          {job && <button type="button" className="another" onClick={() => demo?.newCustomer()}>{t('anotherCustomer')}</button>}
         </>
-      ) : <Bench onShow={onShow} />}
+      ) : <BenchPanel seen={seen} onShow={onShow} />}
+      {touched && (
+        <p className="under">
+          {tab === 'customer' && job && <button type="button" className="see-work" onClick={onJob}>{t('seeWork')}</button>}
+          {tab === 'customer' && job && <button type="button" onClick={() => demo?.newCustomer()}>{t('anotherCustomer')}</button>}
+          <button type="button" disabled={demo?.off} onClick={() => void demo?.restart().then(() => go(lang, { screen: 'jobs' }))}>{t('startAgain')}</button>
+        </p>
+      )}
     </aside>
   );
 }

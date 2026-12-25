@@ -55,8 +55,9 @@ export function Phone({ onDecide }: { onDecide?: () => void }): ReactNode {
   const doing = job ? desk.busy.get(job.id) : undefined;
   const waiting = demo?.outbox.filter(({ phone }) => phone === demo.phone) ?? [];
   const typing = doing !== undefined && doing.act !== 'deliver' && !job?.hold;
-  const ideas = demo && !typing && waiting.length === 0 && thread.at(-1)?.mine !== true ? ideasFor(job, demo.phones.length - 1, lang) : [];
   const mine = job ? ballOf(job, desk.state, desk.now()).with === 'you' && !typing : false;
+  // With the owner thinking, there is one thing to do, and it is not here.
+  const ideas = demo && !typing && !mine && waiting.length === 0 && thread.at(-1)?.mine !== true ? ideasFor(job, demo.phones.length - 1, lang) : [];
 
   useLayoutEffect(() => {
     const element = list.current;
