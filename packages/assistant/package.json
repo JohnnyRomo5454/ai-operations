@@ -1,0 +1,9 @@
+{
+  "name": "@operations/assistant",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "What the assistant understands and what it says. The one of the demo works with rules; the real one asks a model.",
+  "license": "UNLICENSED",
+  "exports": "./src/index.ts"
+}

@@ -1,0 +1,9 @@
+{
+  "name": "@operations/sandbox",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Services that are not real: they answer, repeat, take their time and fail when asked to.",
+  "license": "UNLICENSED",
+  "exports": "./src/index.ts"
+}

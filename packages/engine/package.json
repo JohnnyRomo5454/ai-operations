@@ -1,0 +1,9 @@
+{
+  "name": "@operations/engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The jobs, the rules of the owner and the loop that moves the work. It knows no screen, no database and no AI.",
+  "license": "UNLICENSED",
+  "exports": "./src/index.ts"
+}
