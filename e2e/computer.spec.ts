@@ -162,7 +162,7 @@ test('the back button of the browser goes back, and a job that does not exist sa
   await page.goBack();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Jobs');
   await page.goto('./#es/job/J-9999');
-  await expect(page.getByRole('heading', { level: 2, name: 'Este trabajo no está aquí' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Este trabajo no está aquí' })).toBeVisible();
   await page.getByRole('button', { name: 'Ver todos los trabajos' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Trabajos');
 });
