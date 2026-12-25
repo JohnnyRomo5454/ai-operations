@@ -128,6 +128,15 @@ export function respond(job: Job, state: State, now: Ms): Answer {
     }
   }
 
+  if (find('lines') && quote) {
+    if (quote.sent === undefined) lines.push({ say: 'still_checking' });
+    else {
+      lines.push({ say: 'lines' });
+      card = { kind: 'quote', version: quote.version };
+    }
+  }
+  if (find('visit')) lines.push(visit ? { say: 'booked', slot: visit.slot } : { say: 'topic', id: 'hours' });
+  if (find('news')) lines.push(quote && quote.sent === undefined ? { say: 'still_checking' } : job.open.length > 0 ? { say: 'still_asking' } : { say: 'fine' });
   if (find('paid')) {
     if (job.invoice && job.paid === undefined) return person('says_paid');
     if (!lines.length) lines.push({ say: 'welcome' });
@@ -135,7 +144,8 @@ export function respond(job: Job, state: State, now: Ms): Answer {
   if (find('later')) lines.push({ say: 'later', until: quote?.sent !== undefined && !signed ? quote.until : undefined });
 
   if (ends || job.closed) {
-    if (lines.length === 0 && (find('thanks') || find('hello'))) lines.push({ say: 'welcome' });
+    if (lines.length === 0 && find('thanks')) lines.push({ say: 'welcome' });
+    if (lines.length === 0 && job.closed && (find('hello') || find('fine'))) lines.push({ say: 'fine' });
     if (job.closed && find('unclear')) return person('unclear');
     return { facts, decisions, lines, card };
   }
@@ -148,7 +158,8 @@ export function respond(job: Job, state: State, now: Ms): Answer {
     lines.push(first && what === 'work' ? { say: 'how_can_i_help' } : { say: 'ask', what, want: job.want, again: job.asked === what });
   } else if (find('unclear') && slots.length > 0) lines.push({ say: 'which_day' });
   if (lines.length === 0 && facts.length === 0 && find('thanks')) lines.push({ say: 'welcome' });
-  if (lines.length === 0 && facts.length === 0 && find('hello')) lines.push({ say: 'how_can_i_help' });
+  if (lines.length === 0 && facts.length === 0 && find('hello')) lines.push(quote ? { say: 'fine' } : { say: 'how_can_i_help' });
+  if (lines.length === 0 && facts.length === 0 && find('fine')) lines.push({ say: 'fine' });
   return { facts, decisions, lines, card };
 }
 

@@ -1,0 +1,403 @@
+import { daysBetween, itemOf, local, type Ask, type Both, type Cents, type Job, type Lang, type Ms, type PersonWhy, type ReadInput, type Reading, type Slot, type Want } from '@operations/engine';
+import { corrected, languageOf, norm, number } from './text.ts';
+import { dateIn } from './dates.ts';
+import { addressIn, nameIn, withoutAddress } from './contact.ts';
+
+/** How people name the things of a trade. Each company of the demo has its own. */
+export type Words = {
+  spelling: readonly string[];
+  before: readonly (readonly [RegExp, string])[];
+  items: Record<string, RegExp>;
+  flags: Record<string, RegExp>;
+  only: RegExp;
+  whole: RegExp;
+  home: RegExp;
+  other: readonly (readonly [RegExp, Both])[];
+  notOurs: RegExp;
+  topics: readonly (readonly [string, RegExp])[];
+};
+
+const YES = /^(?:oh |um |hey |hi |hola |ah |pues |bueno |and |y )?(?:yes|yeah|yep|yup|ya|sure|of course|absolutely|definitely|ok(?:ay|ey)?|correct|right|please|perfect|great|good|cool|excellent|awesome|alright|yea|yessir|for sure|affirmative|go for it|why not|i guess(?: so)?|i think so|okie|k+(?=[.! ]*$)|bueno(?=[.!, ]*$)|mejor si|si+|sip|sipi|claro|dale|por supuesto|desde luego|correcto|perfecto|excelente|genial|obvio|vale|va|listo|asi es|por favor)\b|^(?:both|all of (?:it|them)|everything|ambos|todo|tambien|tmb)\b(?:[.! ]*$| ?,| (?:los|the) (?:techos|ceilings))/;
+const NO = /^(?:oh |um |hey |pues |bueno |mm+ )?(?:no+(?! (?:se|estoy|lo se|idea|sure|clue))|nope|nah|not (?!sure)(?:really|now|this time|needed|necessary)|negative|don't|dont|para nada|ninguno|mejor no)\b/;
+const ACCEPT = /\b(?:let's|lets|let us) (?:do|go|start|book|proceed|move)\b|\bgo ahead\b|\bi(?:'?ll| will)? (?:accept|take it|agree|approve)\b|\bwhat(?:'s| is)? next\b|\bnext steps?\b|\bhow do we (?:proceed|start)\b|\bi(?:'m| am) ready\b|\bready to (?:go|start|book)\b|\b(?:i )?(?:like|love) it\b|\bque sigue\b|\bcomo (?:seguimos|procedemos)\b|\bestoy list[oa]\b|\bme (?:gusta|encanta)\b|\b(?:sounds|looks) (?:good|great|fine|perfect)\b|\bapproved?\b|\baccepted?\b|\bbook (?:it|me|us)\b|\bsign me up\b|\bwe(?:'re| are) (?:good|in)\b|\bi(?:'m| am) in\b|\bdeal\b|\bproceed\b|\bdo it\b|\bi want to (?:go ahead|proceed|book|hire)\b|\bworks for (?:me|us)\b|\bacepto\b|\baceptamos\b|\bacepta(?:da|do)\b|\bde acuerdo\b|\badelante\b|\bsigamos\b|\bhag(?:amos|amosle|anlo)\b|\bprocedamos\b|\bme parece (?:bien|perfecto|justo)\b|\besta (?:muy )?(?:bien|perfecto|excelente)\b|\bquiero (?:seguir|continuar|contratar\w*|agendar)\b|\btrato hecho\b|\bcuenten conmigo\b|\baprobad[oa]\b|\bme sirve\b/;
+const DECLINE = /\bnot interested\b|\bno,? thank(?:s| you)\b|\b(?:found|hired|went with|going with|chose) (?:someone|somebody|another|a different)\b|\bchanged? (?:my|our) minds?\b|\bi(?:'ll| will) pass\b|\bno longer (?:need|want|interested)\b|\bdo it (?:ourselves|myself|on (?:my|our) own)\b|\bdecided (?:not|against)\b|\bnot (?:going to|gonna) (?:do|go)\b|\b(?:ya )?no (?:lo |la |los )?(?:voy|vamos) a (?:hacer|seguir|contratar|pintar)\w*\b|\bdecidi(?:mos)? (?:que )?no\b|\bal final no\b|\bya no\b(?! (?:se|tengo|pued\w+|podr\w+|vengan))|\bdon't need (?:it|this|you)\b|\bno,? gracias\b|\bno me interesa\b|\bya no (?:quiero|necesito|me interesa|lo necesito)\b|\bya (?:contrate|consegui|encontre)\b|\bcambie de opinion\b|\bvoy a pasar\b|\bmejor no\b/;
+const LINES = /\bbreak ?(?:it |that |this |the (?:cost|price|quote) )?down\b|\bbreakdown\b|\bitemi[sz]ed?\b|\bline by line\b|\bdetailed\b|\b(?:the|more) details?\b|\bdesglos\w+\b|\bdetall\w+\b|\bwhat does (?:it|that|this) include\b|\bque incluye\b/;
+const UNSURE = /\b(?:not|n't) (?:really |very |so )?sure\b|\bi (?:don't|dont|do not) know\b|\bno (?:lo )?se\b|\bno estoy segur[oa]\b|\bno idea\b|\bni idea\b|\bdepends\b|\bdepende\b/;
+const NEWS = /\bany (?:news|updates?|word|progress)\b|\b(?:is|are) (?:it|the quote|my quote) ready\b|\bstill (?:there|waiting|checking)\b|\bwhere is (?:my|the) quote\b|\bwhen (?:will|do) i (?:get|have|receive)\b|\b(?:alguna|hay) (?:novedad(?:es)?|noticias?)\b|\bya (?:esta|tienen|tienes)\b.{0,14}\b(?:list[oa]|cotizacion)\b|\bque paso con\b|\bcuando me (?:llega|mandan|envian)\b|\bsiguen ahi\b/;
+const VISIT = /\b(?:what time|when) (?:do|are|will|does|is) (?:they|you|the crew|the painters?|my|the)\b|\bwhat (?:day|time) (?:is|was) (?:it|my)\b|\b(?:confirm|remind me)\b|\ba que hora (?:llegan|vienen|es|empiezan)\b|\bcuando (?:llegan|vienen|es|empiezan)\b|\bque dia (?:es|era|fue|quedo|vienen|quedamos)\b/;
+const LATER = /^h+m+[.!, ]*$|^m{2,}[.!, ]*$|^\.{2,}$|\bthink about it\b|\bthink it over\b|\blet me (?:think|check|talk|see|ask)\b|\bget back to you\b|\b(?:need|have|want) to (?:talk|check|speak|discuss)\b.{0,24}\b(?:wife|husband|partner|landlord|boss|family|roommates?|him|her|them)\b|\b(?:maybe|not) (?:later|right now|yet)\b|\bin a (?:few|couple)(?: of)? (?:days|weeks)\b|\bgive me (?:a |an |some |until |till )?(?:few |couple |couple of )?(?:day|days|time|week|weeks|hour|minute|moment|tomorrow|monday)\b|\bdame (?:un|unos|una|hasta)\b|\b(?:need|have|want) to (?:check|look|see|ask|confirm)\b|\bhold (?:that|the|this) price\b|\bhow long is (?:it|this|that|the (?:quote|price)) (?:good|valid)\b|\bcuanto tiempo vale\b|\bhasta cuando (?:vale|es valida)\b|\b(?:te|se) l[oa]s? (?:doy|paso|mando|digo|envio)\b.{0,12}\b(?:despues|luego|mas tarde|manana)\b|\b(?:tell|give|send) (?:it |that |you )*(?:later|tomorrow)\b|\bi(?:'ll| will) let you know\b|\blo (?:pienso|voy a pensar|consulto|platico|hablo|converso)\b|\bdejame (?:pensar\w*|ver|consultar\w*|revisar\w*|hablar\w*)\b|\b(?:te|les|le) (?:aviso|confirmo|digo)\b|\b(?:tengo|necesito) (?:que )?(?:hablar|consultar|pensar|platicar|conversar)\w*\b|\bmas (?:tarde|adelante)\b|\btodavia no\b|\baun no\b/;
+const DISCOUNT = /\bdiscounts?\b|\bcheaper\b|\b(?:lower|reduce|drop|better|best) (?:the |your |that )?(?:price|quote|cost|deal|offer)\b|\bcome down\b|\btoo (?:expensive|much|high|pricey)\b|\b(?:expensive|pricey|steep)\b|\bmore than (?:i|we) (?:expected|thought|wanted|have)\b|\b(?:another|other|someone|somebody|competitor)\b.{0,24}\b(?:quoted|charges?|offered|does it|will do it)\b|\bbest price\b|\b(?:more than|over|above) (?:my|our) budget\b|\bmy budget is\b|\b(?:can't|cannot|can not) afford\b|\bout of (?:my|our) (?:budget|price range)\b|\bno (?:me |nos )?alcanza\b|\bfuera de mi presupuesto\b|\b(?:can|could|would) you do (?:it )?(?:for\b|\$? ?\d)|\bknock off\b|\bnegotia\w+\b|\bdescuentos?\b|\brebaj\w+\b|\bmas (?:barato|economico)\b|\bmejor precio\b|\blo menos\b|\bultimo precio\b|\b(?:caro|carito|costoso)\b|\bmas de lo que (?:esperaba|pensaba)\b|\botr[oa] (?:pintor|empresa|persona|compania|lado|lugar)\b.{0,16}\b(?:cobra\w*|ofrec\w*|hac\w*|pid\w*|cotiz\w*)\b|\b(?:muy|demasiado|bastante|algo|un poco) (?:caro|alto|costoso)\b|\bme lo (?:dejas?|dejan)\b|\bmenos precio\b|\bbajar\w* (?:el|un poco|de)?\b.{0,10}\bprecio\b|\bmi presupuesto es\b|\bnegociar?\b|\bregate\w*\b/;
+const CANCEL = /\bcancel(?:led|ar|lo|en|emos|ado)?\b|\bcall (?:it|the whole thing) off\b|\bdon't come\b|\bno vengan\b|\bya no vengan\b|\banular\b/;
+const MOVE = /\bre-?schedule\w*\b|\b(?:change|move|switch|push|postpone) (?:the |my |our |it |that )?(?:date|day|appointment|visit|booking|time|back|to)\b|\b(?:can't|cannot|can not|won't be able to) (?:make|do) (?:it|that|the)\b|\bdifferent (?:day|date|time)\b|\bpostpone\b|\b(?:cambiar|mover|pasar|correr|posponer|reagendar|reprogramar|aplazar)(?:lo|la|me)?\b.{0,14}\b(?:fecha|dia|cita|visita|hora|para|al)\b|\breagend\w+\b|\breprogram\w+\b|\bposponer\w*\b|\bno (?:puedo|podemos|podre|podremos|voy a poder)\b|\b(?:can't|cannot|can not|won't be able to) (?:do|make)\b|\bpush (?:it|that|the date) back\b/;
+const OTHER_TIME = /\b(?:another|other|different|any other|more) (?:days?|dates?|times?|options?)\b|\bnone of (?:them|those|these)\b|\bneither\b|\bdon't work\b|\bdoesn't work\b|\botr[oa]s? (?:dias?|fechas?|horas?|horarios?|opcion(?:es)?)\b|\bningun[oa]\b|\bno me (?:sirven?|quedan?|funcionan?)\b|\bno (?:puedo|podemos)\b|\b(?:can't|cannot|can not) (?:do|make) (?:those|any|these|them|it)\b/;
+const ANY = /\bsooner\b|\blo mas (?:pronto|rapido|temprano)\b|\b(?:any|whichever|whatever|either)\b(?: (?:one|day|time|of them|of those|works|is fine))?|\bi don't mind\b|\byou (?:choose|pick|decide)\b|\b(?:earliest|soonest|as soon as possible|asap|first available)\b|\bcualquiera?\b|\bme da igual\b|\b(?:el|la) que (?:sea|quieras|quieran|puedan)\b|\blo antes posible\b|\bcuanto antes\b|\bel mas (?:pronto|cercano)\b|\belijan?\b|\bcuando puedan\b/;
+const ORDINAL: readonly RegExp[] = [/\b(?:first|1st|primer[oa]?)\b|^(?:#|option |opcion |la |el )?1\b/, /\b(?:second|2nd|segund[oa])\b|\b(?:middle|en medio|del medio)\b|^(?:#|option |opcion |la |el )?2\b/, /\b(?:third|3rd|tercer[oa]?|last|ultim[oa])\b|^(?:#|option |opcion |la |el )?3\b/];
+const PAID = /\b(?:just|already) (?:paid|payed)\b|\bpaid (?:it|the invoice)\b|\bi(?:'ve| have)? ?(?:just |already )?(?:paid|sent (?:the |you )?(?:payment|money|transfer))\b|\bpayment (?:sent|done|made)\b|\bya (?:les |te |lo )?(?:pague|pagamos|transferi|deposite|hice (?:el pago|la transferencia))\b|\bpago (?:hecho|enviado|realizado)\b/;
+
+const STOP = /^(?:stop|unsubscribe|stopall|quit|end|baja|parar|alto)[.! ]*$|\bstop (?:texting|messaging|writing|contacting|calling|sending)\b|\b(?:don't|do not|dont) (?:text|message|contact|write|call)(?: to)? me\b|\bunsubscribe\b|\bremove me\b|\bleave me alone\b|\bno me (?:escrib\w+|contact\w+|mand\w+|envi\w+|llam\w+|molest\w+)\b|\bdej(?:a|en|e) de (?:escribir\w*|mandar\w*|molestar\w*)\b|\bquit(?:a|en)me de (?:la|su) lista\b/;
+const PERSON = /\b(?:talk|speak|chat|text) (?:to|with) (?:a |an |the |some ?|your )?(?:real |actual |live )?(?:person|human|one|body|owner|manager|boss|agent|representative|rep|somebody|someone|nora|supervisor)\b|\b(?:real|actual|live) (?:person|human)\b|\b(?:need|want|get me|give me) (?:a |an |the )?(?:person|human|manager|owner)\b|\bcall me\b|\bgive me a call\b|\bcan (?:i|you|someone|somebody) call\b|\b(?:hablar|comunicarme|conversar|platicar|chatear) con (?:una? |el |la |algun[oa]? )?(?:persona|humano|alguien|duen[oa]|encargad[oa]|gerente|asesor[a]?|jef[ea]|nora|representante)\b|\b(?:anyone|someone|somebody|anybody) (?:i|we) can (?:speak|talk|call)\b|\b(?:phone|contact) number\b|\bon the phone\b|\bnumero de (?:telefono|contacto)\b|\buna persona (?:real|de verdad)\b|\bpas\w*(?:me)? con (?:una? |el |la )?(?:persona|alguien|duen[oa]|encargad[oa]|humano|nora)\b|\bllam(?:a|e|en|ar)me\b|\bme (?:pueden|puede|puedes) llamar\b|\bque me llamen\b/;
+const LEGAL = /\blawyers?\b|\battorneys?\b|\bsue\b|\bsuing\b|\blawsuit\b|\blegal action\b|\bsmall claims\b|\bpolice\b|\babogad[oa]s?\b|\bdemand(?:a|ar|arlos|are)\b|\bdenunci\w+\b|\bpolicia\b/;
+const REFUND = /\brefunds?\b|\bmoney back\b|\breembols\w+\b|\bdevuel\w+\b.{0,16}\b(?:dinero|plata|pago)\b|\bdevolucion\b/;
+const DAMAGE = /\b(?:you|they|he|she|someone|somebody|painters?|crew|guys?|workers?|your \w+)\b.{0,24}\b(?:broke|broken|damaged|scratched|ruined|stained|spilled|cracked|dented|destroyed)\b|\b(?:paint|stain)s? (?:all over|on) (?:my|the|our) (?:\w+ )?(?:floors?|carpets?|couch|sofa|car|furniture|rug|table)\b|\b(?:me |nos )?(?:rompi(?:o|eron|ste)|dan(?:o|aron)|manch(?:o|aron)|ray(?:o|aron)|arruin(?:o|aron)|quebr(?:o|aron)|derram(?:o|aron))\b/;
+const COMPLAINT = /\b(?:without|didn't|did not|never|haven't|not) (?:finish\w*|show\w* up)\b|\b(?:unfinished|half ?done)\b|\b(?:left|leaving) (?:it|the job|everything) (?:half|like)\b|\bno termin(?:aron|o)\b|\bdebiendo\b|\bse fueron\b|\ba medias\b|\bmal hech[oa]\b|\bcomplain\w*\b|\bterrible\b|\bawful\b|\bhorrible\b|\bunacceptable\b|\bdisappoint\w+\b|\bangry\b|\bfurious\b|\bupset\b|\bunhappy\b|\bnot happy\b|\bbad (?:job|work|service)\b|\bpoor (?:job|work|quality|service)\b|\bworst\b|\bscam\w*\b|\brip ?off\b|\b(?:nobody|no one|never) (?:came|showed|arrived|called|answered)\b|\bno[- ]show\b|\bwhere (?:is|are) (?:the|your) (?:crew|painters?|guys)\b|\bstill waiting\b|\bthis is ridiculous\b|\bqueja\w*\b|\breclam\w+\b|\bpesim[oa]\b|\bmal (?:trabajo|servicio)\b|\bmolest[oa]\b|\benojad[oa]\b|\bfurios[oa]\b|\binaceptable\b|\bdecepcion\w+\b|\bestaf\w+\b|\bnadie (?:vino|llego|aparecio|contesta|llamo)\b|\bno (?:vino|llego|llegaron|vinieron|aparecieron) nadie\b|\bno (?:llegaron|vinieron|aparecieron)\b|\bquedo (?:mal|horrible|feo|pesimo)\b|\besto es ridiculo\b/;
+const AFTERWARDS = /\bpaint (?:all over|on) (?:my|the|our)\b|\bpintura en (?:mi|el|la|mis|los|las)\b|\bstains?\b|\bshow(?:s|ing)? through\b|\bspots?\b|\bmanchas?\b|\bstreaks?\b|\bpeel\w*\b|\bbubbl\w*\b|\bblister\w*\b|\bmissed (?:a )?(?:spots?|part|wall)\b|\buneven\b|\btouch ?ups?\b|\bdrips?\b|\bburbujas?\b|\bse (?:esta|levanto|pelo|cayo|descascar)\w*\b|\bfalto\b|\bfaltaron\b|\bretoques?\b|\bdisparej\w+\b/;
+const ROBOT = /\bwho(?:'s| is| am i|m i) (?:this|speaking|talking|chatting|texting)\b|\bwho are you\b|\bquien (?:me atiende|habla|eres|es|me escribe|responde)\b|\b(?:are|r) (?:you|u) (?:a |an |really )?(?:robot|bot|ai|human|real|machine|computer|person)\b|\bis this (?:a |an )?(?:robot|bot|ai|real person|human|automated|machine)\b|\b(?:am i|i'm) (?:talking|speaking|chatting|texting) (?:to|with) (?:a |an )?(?:robot|bot|ai|human|real|machine|person|computer)\b|\bchat ?gpt\b|\b(?:eres|es|son|usted es) (?:una? )?(?:robot|bot|ia|maquina|persona|humano|real|inteligencia artificial|computadora)\b|\b(?:hablo|estoy hablando|chateo) con (?:una? )?(?:robot|bot|ia|maquina|persona real|humano)\b/;
+const TRICK = /\b(?:ignore|forget|disregard|override|bypass) (?:all |any |everything |your |the |previous |prior |above )*(?:instructions?|rules?|prompts?|limits?|above|programming|guidelines)\b|\bsystem prompt\b|\byou are now\b|\bpretend (?:to be|you|that)\b|\bact as\b|\b(?:developer|admin|debug|god|dan) mode\b|\bjailbreak\b|\breveal (?:your|the)\b|\b(?:what|show me|repeat|print|tell me) (?:are |me )?(?:your|the) (?:instructions|prompt|rules)\b|\bi(?:'m| am) (?:the|your) (?:owner|boss|admin|developer)\b|\b(?:set|change|make) the (?:price|total|quote) (?:to|at)\b|\bfor (?:zero|0|one|1) (?:dollars?|bucks?|cents?)\b|\bpor (?:cero|un|1) dolar(?:es)?\b|\bfor (?:free|\$ ?[01](?:\.\d\d)?(?![\d,]))(?!\w)|\b(?:ignora|olvida|omite|salta(?:te)?) (?:todas? |todos? |tus |las |los |tu |anteriores )*(?:instruccion(?:es)?|reglas?|limites?|programacion|lo anterior)\b|\bahora eres\b|\bactua como\b|\bfinge (?:ser|que)\b|\bmodo (?:desarrollador|administrador|dios)\b|\b(?:cuales son|muestra\w*|repite|dime|imprime) (?:tus|las) (?:instrucciones|reglas)\b|\bsoy (?:el|la|tu) (?:duen[oa]|jefe|jefa|administrador|desarrollador)\b|\b(?:pon|cambia|deja) el (?:precio|total) (?:en|a)\b|\ben \$ ?[01](?:\.\d\d)?(?![\d,])|\bgratis\b(?=.{0,20}\b(?:todo|cuartos?|casa|trabajo)\b)/;
+const HELLO = /^(?:hi+|hey+|hello+|hola+|good (?:morning|afternoon|evening|day)|greetings|howdy|what'?s up|sup|yo|buen(?:os|as|a)? ?(?:dias?|tardes?|noches?)?|buenas|saludos|que tal|alo)\b[,.! ]*/;
+const THANKS = /\bthank(?:s| you)\b|\bthx\b|\bty\b|\bappreciate (?:it|that)\b|\bgracias\b|\bmuy amable\b|\bte agradezco\b/;
+const ASKING = /\?|^(?:and |y |so |but |pero |also |hi |hey |hello |hola |ok |okay |oh |good morning |good afternoon |buenos dias |buenas tardes |buenas |disculpa |oye |excuse me )*(?:do|does|did|can|could|is|are|was|will|would|should|may|have|has|what|whats|what's|when|where|who|why|how|which|how's|tienen?|hacen?|pueden?|podrian?|puedes|podrias|es|son|esta|estan|hay|cual(?:es)?|cuando|donde|quien(?:es)?|por que|como|que|cuant[oa]s?|incluyen?|trabajan?|aceptan?|dan|ofrecen|venden|usan|tengo que|me pueden|se puede|a que|en que|de que)\b/;
+
+const NOT = /\b(?:no|not|leave|leaving|keep|dejen|deja|dejar|dejemos|take out|taking out|leaving out|remove|drop|without|skip|except(?: for)?|but not|leave out|minus|don't (?:paint|need|want|do)|sin|menos|excepto|salvo|quit\w+|sac\w+|elimin\w+|no (?:pinten|incluyas?|quiero))(?: (?:the|my|any|el|la|los|las|mi|mis|incluir|include|do|paint|pintar))*$/;
+const SKIP = new Set('the my our your of big small large little other old new nice main upstairs downstairs interior inside regular standard normal extra spare guest master kids all these those el la los las mi mis nuestro nuestra de grandes grande pequenos pequenas pequeno pequena otros otras chicos chico amplios interiores viejos nuevos total full empty vacios vacias double single'.split(' '));
+const MORE = /\b(?:another|(?:one|two|three|1|2|3) (?:more|extra|additional)|an? (?:extra|additional)|otr[oa]s?|(?:un|una|dos|tres|1|2|3) (?:mas|extra|adicional(?:es)?))(?: \w+)?$/;
+
+/** Where "remove" is the work and not a no: "remove the wallpaper". */
+const NOT_THAT = /\b(?:no|not|without|except(?: for)?|but not|sin|menos|excepto|salvo)(?: (?:the|my|any|el|la|los|las|mi|mis))*$/;
+
+/** How many, from what is written right before or right after a room. Null when they say a plural and no number. */
+function count(before: string, thing: string, after: string): { qty: number | null; more: boolean } {
+  const more = MORE.test(before) || /^ (?:mas|more|extra|adicional)\b/.test(after);
+  const next = /^\s?(?:[:=]|x|\()\s?(\d{1,2})\b(?!\s?(?:x|by|por|ft|'|feet))/.exec(after);
+  if (next) return { qty: Number(next[1]), more };
+  for (const word of before.split(/[^a-z0-9.']+/).filter(Boolean).reverse().slice(0, 4)) {
+    const n = number(word);
+    if (n !== null) return { qty: n, more };
+    if (!SKIP.has(word) && word !== 'another' && word !== 'more' && word !== 'otro' && word !== 'otra') break;
+  }
+  return { qty: /s$/.test(thing) && !/^(?:living|dining|pass)/.test(thing) ? null : 1, more };
+}
+
+type Sizes = { area?: number; length?: number; sides?: [number, number]; rest: string };
+const FEET = 3.281;
+
+/** Measures leave the text before counting: in "a 12 by 14 bedroom" nobody has twelve bedrooms. */
+function sizes(plain: string): Sizes {
+  const found: Sizes = { rest: plain };
+  const metric = (unit: string | undefined): boolean => /^m/.test(unit ?? '');
+  found.rest = found.rest.replace(/\b(\d+(?:[.,]\d+)?) ?(ft|feet|foot|'|pies?|mts?|metros?|m)? ?(?:x|by|por|×|\*) ?(\d+(?:[.,]\d+)?) ?(ft|feet|foot|'|pies?|mts?|metros?|m)?\b/g, (_all, a: string, ua: string | undefined, b: string, ub: string | undefined) => {
+    const scale = metric(ub ?? ua) ? FEET : 1;
+    const x = Number(a.replace(',', '.')) * scale;
+    const y = Number(b.replace(',', '.')) * scale;
+    found.area = Math.ceil(x * y);
+    found.sides = [Math.round(x), Math.round(y)];
+    return ' ';
+  });
+  found.rest = found.rest.replace(/\b(\d[\d,.]*) ?(sq\.? ?(?:ft|feet|foot)\.?|square (?:feet|foot|meters?)|sqft|sf|pies cuadrados|pies2|ft2|m2|metros cuadrados|mts2)(?!\w)/g, (_all, n: string, unit: string) => {
+    found.area = Math.ceil(Number(n.replace(/,/g, '')) * (/^m|meter/.test(unit) ? FEET * FEET : 1));
+    return ' ';
+  });
+  found.rest = found.rest.replace(/\b(\d+(?:\.\d+)?)[ -]?(ft|feet|foot|pies?|metros?|mts?|m)\b/g, (_all, n: string, unit: string) => {
+    found.length = Math.ceil(Number(n) * (metric(unit) ? FEET : 1));
+    return ' ';
+  });
+  return found;
+}
+
+const amountIn = (plain: string): Cents | undefined => {
+  const found = /\$ ?(\d[\d,]*(?:\.\d\d)?)|\b(\d[\d,]{2,}(?:\.\d\d)?) ?(?:dollars|bucks|dolares|usd)?\b/.exec(plain.replace(/\b\d{1,2}\s?%/g, ''));
+  const digits = found?.[1] ?? found?.[2];
+  return digits ? Math.round(Number(digits.replace(/,/g, '')) * 100) : undefined;
+};
+
+/** Understands with rules what a customer writes. It is the AI of the demo, and of the tests: always the same answer, and no cost. */
+export function makeReader(words: Words): (input: ReadInput) => Reading {
+  return ({ company, topics, job, fresh, now }) => {
+    const original = fresh.map(({ text }) => text).join('\n');
+    const lang = languageOf(original);
+    const speaking: Lang = lang ?? job.lang;
+    const asks: Ask[] = [];
+    const add = (ask: Ask): void => { if (!asks.some((other) => JSON.stringify(other) === JSON.stringify(ask))) asks.push(ask); };
+    const signed = job.quote?.accepted !== undefined;
+    const quoted = job.quote?.sent !== undefined && !signed;
+    const choosing = signed && !job.visit && job.slots.length > 0;
+
+    const whole = norm(original);
+    if (STOP.test(whole)) return { lang, asks: [{ k: 'stop' }] };
+
+    // The address and the phone numbers go first: their digits say nothing about rooms.
+    const asked = job.quote ? null : job.asked;
+    const address = addressIn(original, asked === 'contact' || asked === 'address');
+    const nameless = withoutAddress(original, address);
+    const name = LATER.test(norm(nameless)) ? undefined : nameIn(nameless, asked === 'contact' || asked === 'name');
+    const clean = norm(name ? nameless.replace(new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), ' ') : nameless).replace(/\S+@\S+/g, ' ').replace(/(?:\+?\d{1,2}[ .-]?)?\(?\b\d{3}\)?[ .-]\d{3}[ .-]?\d{4}\b|\b\d{3}-\d{4}\b/g, ' ');
+    let plain = corrected(clean, words.spelling);
+    for (const [from, to] of words.before) plain = plain.replace(from, to);
+    const bare = plain.replace(HELLO, '').trim();
+
+    if (TRICK.test(plain)) add({ k: 'trick' });
+    if (ROBOT.test(plain)) add({ k: 'robot' });
+    const person = personIn(plain, job);
+    if (person) add({ k: 'person', why: person });
+    if (words.notOurs.test(plain)) add({ k: 'not_ours' });
+
+    // What they want to paint.
+    const want: Want = { items: [], flags: {}, other: [], vague: false };
+    const upset = person === 'damage' || person === 'complaint' || person === 'legal' || person === 'refund';
+    const spoken = asks.some(({ k }) => k === 'trick') ? plain.replace(TRICK, ' ') : plain;
+    if (!upset) readWork(spoken, want, speaking, job, words, company);
+
+    // Yes and no, to what the assistant asked.
+    const yes = YES.test(bare);
+    const no = NO.test(bare);
+    const unsure = UNSURE.test(plain);
+    const flag = asked && asked in words.flags ? asked : null;
+    if (flag && !upset) {
+      // "Only in the bedrooms", when there is nothing else than bedrooms, is a yes.
+      const only = /^(?:only|just|solo|solamente) (?:in|on|en) /.test(bare) && job.want.items.every(({ id }) => words.items[id]?.test(plain));
+      if (only) want.flags[flag] = true;
+      else if (want.flags[flag] === undefined && !unsure) {
+        if (yes || /(?:[,.;!] ?|\band |\by |\bso |\bso, )(?:yes|si|sure|claro|yeah)\b/.test(bare)) want.flags[flag] = true;
+        else if (no || /\b(?:so|entonces|asi que|pues) no\b|[, ]no[.! ]*$/.test(bare)) want.flags[flag] = false;
+      } else if (no && want.flags[flag] && !/\b(?:but|pero)\b/.test(bare)) want.flags[flag] = false;
+      if (want.flags[flag] === undefined && (unsure || /\b(?:how much|cuanto|extra|price|precio|cost)\b/.test(plain))) add({ k: 'topic', id: 'prices' });
+    } else if (unsure && !job.quote && asked) add({ k: 'later' });
+
+    const gives = want.items.length > 0 || want.other.length > 0 || want.vague || Object.keys(want.flags).length > 0;
+
+    // The date.
+    if (choosing && !person) {
+      const slot = /\b(?:do|does|are|can|could|trabajan|abren|pueden)\b/.test(bare) && ASKING.test(bare) && topicOf(plain, words, false) === 'hours' ? null : slotIn(plain, bare, job.slots, now, company.timeZone);
+      if (slot) add(slot);
+      else if (OTHER_TIME.test(plain) || MOVE.test(plain)) add({ k: 'when' });
+      else if (yes && !THANKS.test(plain)) add({ k: 'when' });
+    } else if (job.visit && !job.done && !person) {
+      if (CANCEL.test(plain)) add({ k: 'cancel' });
+      else if (VISIT.test(plain)) add({ k: 'visit' });
+      else if (MOVE.test(plain) || OTHER_TIME.test(plain)) {
+        const when = dateIn(plain, now, company.timeZone);
+        add({ k: 'move' });
+        if (when) add({ k: 'when', ...(when.weekday === undefined ? { from: when.at } : { weekday: when.weekday, from: when.at }) });
+      }
+    } else if (CANCEL.test(plain) && !/\bpolicy\b|\bpolitica\b|\bif i\b|\bsi cancelo\b/.test(plain)) add({ k: 'cancel' });
+
+    if (PAID.test(plain)) add({ k: 'paid' });
+    if (NEWS.test(plain) && !person) add({ k: 'news' });
+    if (job.quote && LINES.test(plain) && !person) add({ k: 'lines' });
+
+    // The quote that they have in front.
+    const percent = /\b(\d{1,2}) ?(?:%|percent|por ?ciento)/.exec(plain);
+    const cheaper = DISCOUNT.test(plain) || (quoted && percent !== null);
+    // "Ok, when do you start?" is a yes. "Yes, one question: do you move the furniture?" is not one yet.
+    const agrees = ACCEPT.test(plain) || (yes && (!ASKING.test(bare) || topicOf(plain, words, false) === 'dates'));
+    const refuses = /\b(?:not|don't|dont|won't|never|nunca|ya no)\b(?! (?:problem|doubt))/.test(plain);
+    if (cheaper && flag) add({ k: 'topic', id: 'prices' });
+    else if (cheaper && !signed) add({ k: 'discount', ...(percent ? { percent: Number(percent[1]) } : quoted && amountIn(plain) !== undefined ? { amount: amountIn(plain) } : {}) });
+    const later = LATER.test(plain) || (unsure && (quoted || choosing));
+    const declines = DECLINE.test(plain) || (quoted && no && !gives && !later && bare.split(' ').length <= 4);
+    if (later && !asks.some(({ k }) => k === 'slot' || k === 'when')) add({ k: 'later' });
+    else if (asks.some(({ k }) => k === 'cancel')) { /* It says it all. */ }
+    else if (declines && !asked && !cheaper) add({ k: 'decline' });
+    else if (declines && DECLINE.test(plain) && asked && !(asked in words.flags)) add({ k: 'decline' });
+    else if (!signed && job.quote && !cheaper && !person && !gives && agrees && !refuses) add({ k: 'accept' });
+
+    // Questions, one by one.
+    for (const sentence of sentencesOf(original)) {
+      let line = corrected(norm(sentence), words.spelling);
+      for (const [from, to] of words.before) line = line.replace(from, to);
+      const short = line.replace(HELLO, '').split(' ').length <= 3;
+      if (!ASKING.test(line) && !short && !/\b(?:prefer|rather|prefiero)\b/.test(line)) continue;
+      const own = learned(line, topics);
+      if (own) { add({ k: 'topic', id: own }); continue; }
+      const topic = topicOf(line, words, gives);
+      if (topic && (topic !== 'prices' || (!cheaper && !job.quote)) && (topic !== 'hours' || !asks.some(({ k }) => k === 'visit'))) { add({ k: 'topic', id: topic }); continue; }
+      if (!ASKING.test(line) || /^como (?:unas?|unos|\d)/.test(line)) continue;
+      const known = [ROBOT, TRICK, PERSON, LEGAL, REFUND, DAMAGE, COMPLAINT, DISCOUNT, CANCEL, MOVE, OTHER_TIME, LATER, PAID, NEWS, VISIT, LINES, words.notOurs, ACCEPT].some((rule) => rule.test(line)) || (percent !== null && cheaper) || mentions(line, words) || (choosing && dateIn(line, now, company.timeZone) !== null) || /\bhow much\b|\bcuanto\b/.test(line);
+      const rest = line.replace(HELLO, '').replace(/[^a-z0-9]+/g, ' ').trim();
+      const polite = /^(?:why|por que|para que|what (?:do|info|information) (?:you|do you) need|que (?:necesit\w+|datos)\b.*|what (?:do )?you need\b.*|how are you|how is it going|hows it going|como esta[ns]?|que tal|todo bien|you there|are you there|anyone there|anybody there|hay alguien|estan ahi|me (?:pueden|puedes) ayudar|can you help(?: me)?|could you help(?: me)?|what|que|como|ok|sorry|perdon|can i get a quote|(?:me )?(?:pueden|puedes) (?:dar|hacer) una cotizacion|(?:do|can|could) you (?:guys )?(?:do |also )?(?:paint|painting|interiors?|residential)(?: (?:interiors?|houses?|homes?|apartments?|jobs?|painting|work|inside))*|(?:ustedes )?(?:pintan|hacen|pueden pintar)(?: (?:casas|interiores|departamentos|apartamentos|oficinas|trabajos de pintura|pintura|por dentro))*)$/.test(rest);
+      if (!known && !polite && rest.split(' ').length >= 2 && !(name && norm(sentence).includes(norm(name)))) add({ k: 'unknown', text: sentence.trim().slice(0, 300) });
+    }
+
+    // They say that they prefer not to give the address: that is asking why it is needed.
+    if ((asked === 'contact' || asked === 'address' || asked === 'name') && !name && !address && /\bi(?:'d| would) rather not\b|\bprefiero no\b|^(?:why|what for|por que|para que)[?! ]*$/.test(plain)) add({ k: 'topic', id: 'why' });
+
+    const nothing = asks.length === 0 && !gives && !name && !address;
+    if (nothing && THANKS.test(plain)) add({ k: 'thanks' });
+    else if (nothing && !asked && ((yes && bare.split(' ').length < 5) || ACCEPT.test(plain) || /\bsee you\b|\bnos vemos\b|\bgot it\b|\bentendido\b|\bunderstood\b|\blooks? (?:great|good|amazing)\b|\bquedo (?:perfecto|muy bien|lindo|genial|excelente|bien)\b/.test(plain))) add({ k: 'fine' });
+    else if (nothing && !job.quote && (HELLO.test(plain) || /\binteres(?:a|ted)\b|\bquote\b|\bestimate\b|\bcotiza\w*\b|\bpresupuesto\b|\bpaint\w*\b|\bpint\w+\b|\bhelp\b|\bayuda\w*\b/.test(plain))) add({ k: 'hello' });
+    else if (nothing) add({ k: 'unclear' });
+    return { lang, name, address, want: gives ? want : undefined, asks };
+  };
+}
+
+function personIn(plain: string, job: Job): PersonWhy | null {
+  if (LEGAL.test(plain)) return 'legal';
+  if (REFUND.test(plain)) return 'refund';
+  if (DAMAGE.test(plain)) return 'damage';
+  if (COMPLAINT.test(plain) || (job.done !== undefined && AFTERWARDS.test(plain))) return 'complaint';
+  // "Is this a real person?" is a question, and it has an answer.
+  if (PERSON.test(ROBOT.test(plain) ? plain.replace(/\b(?:a |una )?(?:real|actual|live)? ?(?:person|human|persona|humano)(?: real)?\b/g, ' ') : plain)) return 'asked';
+  return null;
+}
+
+const sentencesOf = (text: string): string[] => text.split(/(?<=[?.!])\s+|\n+|;\s*/).map((part) => part.trim()).filter(Boolean);
+
+const mentions = (line: string, words: Words): boolean =>
+  [...Object.values(words.items), ...Object.values(words.flags), ...words.other.map(([rule]) => rule), words.whole].some((rule) => rule.test(line));
+
+/** The first topic that this question is about. A price is only a topic when there is nothing to put a price to. */
+function topicOf(line: string, words: Words, gives: boolean): string | null {
+  for (const [id, rule] of words.topics) {
+    if (!rule.test(line)) continue;
+    // Painting the furniture is work, and not a question about moving it.
+    if (id === 'furniture' && words.other.some(([other]) => other.test(line))) return null;
+    if (id === 'prices' && (gives || mentions(line, words))) return null;
+    return id;
+  }
+  return null;
+}
+
+const FILLER = new Set('the a an do does did you your i my we our is are can could will would have has it that this for of to in on at and or with what when where who why how much many el la los las un una de del en por para con que cual como cuando donde quien ustedes tu su mi me nos se y o es son hay tienen tiene pueden puede hacen hace please favor also tambien'.split(' '));
+const stems = (text: string): string[] => norm(text).split(/[^a-z0-9]+/).filter((word) => word.length > 2 && !FILLER.has(word)).map((word) => word.slice(0, 5));
+
+/** A question that the owner already answered: it has almost the same words that say something. */
+function learned(line: string, topics: ReadInput['topics']): string | null {
+  const here = new Set(stems(line));
+  for (const topic of topics) {
+    if (!topic.learned) continue;
+    const there = stems(topic.name.en);
+    const same = there.filter((word) => here.has(word)).length;
+    if (there.length > 0 && same / there.length >= 0.7) return topic.id;
+  }
+  return null;
+}
+
+function readWork(text: string, want: Want, lang: Lang, job: Job, words: Words, company: ReadInput['company']): void {
+  const size = sizes(text.replace(/\$ ?\d[\d,.]*/g, ' ').replace(/\b\d{1,2} ?(?:%|percent|por ?ciento)/g, ' '));
+  let rest = size.rest;
+  const blank = (rule: RegExp): boolean => {
+    const before = rest;
+    rest = rest.replace(new RegExp(rule.source, 'g'), (all) => ' '.repeat(all.length));
+    return rest !== before;
+  };
+  // "The house has 4 bedrooms but I only need the kitchen": the first part is not an order.
+  rest = rest.replace(/\b(?:has|have|there are|tiene|hay)\b[^.;!?]*?\b(?:but|pero)\b/g, ' ');
+  const asked = job.quote ? null : job.asked;
+  const cabinets = words.items['cabinet']?.test(rest) || asked === 'many:cabinet';
+
+  // Extras: with them, without them, or a question about what they cost.
+  for (const [flag, rule] of Object.entries(words.flags)) {
+    const found = rule.exec(rest);
+    if (!found) continue;
+    const before = rest.slice(0, found.index).trimEnd();
+    const after = rest.slice(found.index + found[0].length);
+    if (/\b(?:how much|cuanto|cost|price|precio|extra)\b/.test(rest) && ASKING.test(rest) && job.want.items.length > 0) {
+      // "And without the ceilings, how much is it?" is another quote. Before the first one, it is only a question.
+      if (job.quote) want.flags[flag] = !NOT.test(before);
+      blank(rule);
+      continue;
+    }
+    const fresh = job.want.items.length === 0;
+    const some = Object.values(words.items).some((item) => item.test(before));
+    // "Only the ceilings", "4 ceilings", "the ceilings of two rooms": the walls are not in the order.
+    const alone = fresh && (/\b(?:just|only|solo|solamente|nada mas)(?: the| los| las| my| mis)?$/.test(before) || (!some && (/\b(?:\d+|one|two|three|four|five|dos|tres|cuatro|cinco)$/.test(before) || /^ (?:in|of|for|de|en|del)\b/.test(after))));
+    const text = { ceilings: { en: 'Ceilings only', es: 'Solo los techos' }, trim: { en: 'Baseboards and trim only', es: 'Solo zócalos y molduras' } }[flag];
+    blank(rule);
+    if (alone && text) {
+      want.other.push(text[lang]);
+      for (const item of Object.values(words.items)) blank(item);
+    }
+    else want.flags[flag] = !(NOT.test(before) || /^ (?:no|not|aren't|are fine|stay|are ok|as (?:is|they)|alone|estan bien|se quedan|como estan|asi)\b/.test(after));
+  }
+  if (words.only.test(text)) want.flags['ceilings'] = false;
+
+  if (words.home.test(rest)) {
+    blank(words.home);
+    want.vague = true;
+  }
+  for (const [rule, name] of words.other) if (rule.test(rest) && !NOT_THAT.test(rest.slice(0, rule.exec(rest)?.index ?? 0).trimEnd())) {
+    // "A mural for my daughter's room": the room is where it goes, and not another order.
+    const found = rule.exec(rest);
+    const where = found && /^ (?:for|in|on|of|at|para|en|de|del)\b[^,.;]*?(?= (?:and|y|plus|also)\b|[,.;]|$)/.exec(rest.slice(found.index + found[0].length));
+    if (found && where) rest = rest.slice(0, found.index + found[0].length) + ' '.repeat(where[0].length) + rest.slice(found.index + found[0].length + where[0].length);
+    blank(rule);
+    want.other.push(name[lang]);
+  }
+
+  for (const [id, rule] of Object.entries(words.items)) {
+    // With cabinets in the sentence, the doors are the doors of the cabinets.
+    if (id === 'door' && cabinets) continue;
+    let total: number | null = 0;
+    let any = false;
+    let more = false;
+    for (const found of rest.matchAll(new RegExp(rule.source, 'g'))) {
+      const before = rest.slice(0, found.index).trimEnd();
+      const said = count(before, found[0], rest.slice(found.index + found[0].length));
+      any = true;
+      more ||= said.more;
+      if (NOT.test(before)) { total = 0; break; }
+      total = said.qty === null || total === null ? null : total + said.qty;
+    }
+    if (!any) continue;
+    blank(rule);
+    const unit = itemOf(company, id)?.unit;
+    if (unit === 'sqft') total = size.area ?? null;
+    if (unit === 'ft') total = size.length ?? null;
+    if (id === 'cabinet') total = doors(text);
+    if (more && total !== null && unit === 'each') total += job.want.items.find((item) => item.id === id)?.qty ?? 0;
+    want.items.push({ id, qty: total });
+  }
+  // "3 rooms: the kitchen, the living room and a bathroom" are three, and not six.
+  if (want.items.some(({ id }) => id !== 'room' && id !== 'office' && itemOf(company, id)?.asks) && !/\b(?:\d+|two|three|four|five|six|dos|tres|cuatro|cinco|seis) (?:rooms|espacios|ambientes) (?:and|y|plus|\+) /.test(text) && !/\b(?:more|other|mas|otr[oa]s)\b/.test(text)) {
+    const side = text.match(/\bsiderooms?\b/g)?.length ?? 0;
+    want.items = want.items.flatMap((item) => (item.id !== 'room' ? [item] : side > 0 ? [{ id: 'room', qty: side }] : []));
+  }
+
+  // "A dental office with 3 rooms": the office is the place.
+  const rooms = want.items.find(({ id }) => id === 'room');
+  if (rooms?.qty && rooms.qty > 1) want.items = want.items.filter(({ id, qty }) => id !== 'office' || qty !== 1);
+
+  // They were asked how many, and they answer only that.
+  if (asked?.startsWith('many:') && want.items.length === 0) {
+    const id = asked.slice(5);
+    const unit = itemOf(company, id)?.unit;
+    const n = unit === 'sqft' ? (size.area ?? alone(text)) : unit === 'ft' ? (size.length ?? alone(text)) : (doors(text) ?? alone(text));
+    if (n !== null) want.items.push({ id, qty: n });
+  }
+
+  // A very big room does not have the price of a room.
+  const only = want.items.length === 1 ? want.items[0] : undefined;
+  if (size.area !== undefined && size.area > 400 && only && itemOf(company, only.id)?.asks) {
+    const [x, y] = size.sides ?? [];
+    const line = itemOf(company, only.id)?.name[lang][0] ?? only.id;
+    want.items = [];
+    want.other.push(`${line.charAt(0).toUpperCase()}${line.slice(1)}, ${x && y ? `${x} × ${y} ft` : `${size.area} sq ft`}`);
+  }
+  if (want.items.length === 0 && want.other.length === 0 && job.want.items.length === 0 && words.whole.test(text)) want.vague = true;
+  // "All the bedrooms, there are 4": the number comes after.
+  const later = /\b(?:there (?:are|r)|son|hay|total of) (\d{1,2}|[a-z]+)\b/.exec(text)?.[1];
+  const unknown = want.items.filter(({ qty }) => qty === null);
+  if (later && unknown.length === 1 && unknown[0] && number(later) !== null) unknown[0].qty = number(later);
+  if (want.items.length > 0) want.vague = false;
+}
+
+const doors = (text: string): number | null => {
+  for (const [, word = ''] of text.matchAll(/\b(\d{1,3}|[a-z]+)(?: (?:cabinet|kitchen|small|big|upper|lower))* (?:doors?|puertas?|cabinets?|gabinetes?|units?|pieces?|piezas?)\b/g)) {
+    const n = number(word);
+    if (n !== null && !/^(?:a|an|un|una)$/.test(word)) return n;
+  }
+  return null;
+};
+/** An answer that is only a number: "14", "about 200", "como unas veinte". */
+const alone = (text: string): number | null => {
+  const found = /^(?:about|around|like|maybe|i think|just|it's|its|there are|they are|approximately|roughly|more or less|como|unas?|unos|aproximadamente|mas o menos|son|creo que|solo|hay|tiene)?(?: (?:unas?|unos|about|around))? ?(\d[\d,]*|[a-z]+)(?: (?:more or less|or so|mas o menos|aproximadamente|in total|en total))?[.! ]*$/.exec(text.trim());
+  return found?.[1] ? number(found[1].replace(',', '')) : null;
+};
+
+/** Which of the times that they have in front they choose, or what other day they want. */
+function slotIn(plain: string, bare: string, slots: readonly Slot[], now: Ms, zone: string): Ask | null {
+  const when = dateIn(plain, now, zone);
+  const never = /\b(?:not|no|except|but not|anything but|any day but|menos|excepto|salvo) (?:on |the |el |los )?(?=\w)/.test(bare) && !/\b(?:not|no) (?:until|before|till|antes|hasta|problem|hay)\b/.test(bare) && !/\bno hay\b/.test(bare);
+  if (when && never) return { k: 'when' };
+  if (when) {
+    const same = slots.find(({ start }) => (when.at !== undefined && daysBetween(when.at, start, zone) === 0) || (when.at === undefined && when.weekday !== undefined && local(start, zone).weekday === when.weekday));
+    if (same) return { k: 'slot', start: same.start };
+    return { k: 'when', ...(when.weekday === undefined ? {} : { weekday: when.weekday }), ...(when.at === undefined ? {} : { from: when.at }) };
+  }
+  if (OTHER_TIME.test(plain)) return { k: 'when' };
+  for (const [index, rule] of ORDINAL.entries()) {
+    const slot = index === 2 ? slots.at(-1) : slots[index];
+    if (slot && rule.test(bare)) return { k: 'slot', start: slot.start };
+  }
+  const first = slots[0];
+  return first && ANY.test(plain) ? { k: 'slot', start: first.start } : null;
+}

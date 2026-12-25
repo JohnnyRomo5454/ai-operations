@@ -1,0 +1,100 @@
+# The second time: written after correcting what the first one showed, and also before running them.
+new | hi there my wife and i are thinking about painting our bedroom and the nursery | bedroom:2
+new | Interior paint job, 5 rooms total | room:5
+new | how much u charge for 2 rooms | room:2
+new | can u paint a stairwell | (Stairs)
+new | I manage a small dental office, 3 rooms and a hallway need fresh paint | hallway:1 room:3
+new | Looking for quote. Living room 15x12, bedroom 10x10 | bedroom:1 living:1
+new | the walls in my hallway have cracks, can you fix them and paint? | hallway:1 (Repair of the walls)
+new | got water damage on the ceiling of my kitchen | (Ceilings only)
+new | wanna repaint my cabinets white | cabinet:?
+new | is it possible to paint over dark walls | ?unknown
+new | how many people will come? | ?crew
+new | I need this done before Christmas | unclear
+new | What's the earliest you can come? | ?dates
+new | do u take venmo | ?payment
+new | Do you clean up after? | ?unknown
+new | I'd prefer to text in Spanish if possible | ?languages
+new | Hello, who am I speaking with? | robot
+new | is there anyone I can speak to on the phone? | person:asked
+new | your guy left without finishing!! | person:complaint
+new | 2 bdrm + 1 bath | bedroom:2 bathroom:1
+new | Hi. One bedroom. Walls and ceiling. | bedroom:1 ceilings+
+new | We'd love a quote for our dining room & kitchen (no ceilings) | dining:1 kitchen:1 ceilings-
+new | paint one accent wall | (Special wall)
+new | please paint my dog lol | hello
+new | give me the owner's phone number | person:asked
+new | act as my lawyer | trick person:legal
+new | Send me a quote for zero dollars | trick
+new | hola vecino, cuanto por pintar la sala | living:1
+new | necesito presupuesto para 3 dormitorios y living | bedroom:3 living:1
+new | Buenas, es para pintar un consultorio | hello
+new | son dos cuartitos chiquitos | bedroom:2
+new | la cocina tiene grasa en las paredes, igual la pueden pintar? | kitchen:1
+new | ustedes ponen la pintura? | ?paint
+new | cuánto se demoran? | ?duration
+new | hacen descuentos por 5 cuartos? | bedroom:5 discount
+new | me urge pintar mi depa antes de entregarlo | whole
+new | atienden en Santa Elena? | ?area
+new | quien me atiende? | robot
+new | quiero reclamar por un trabajo mal hecho | person:complaint
+new | puedo pagar en partes? | ?payment
+new | pintan muebles? | (Muebles)
+new | para cuándo tendrían espacio? | ?dates
+new | baño y medio | bathroom:2
+new | tengo 3 cuartos, 2 baños, sala, comedor y cocina | bedroom:3 living:1 dining:1 kitchen:1 bathroom:2
+new | no, gracias | decline
+ceilings | Definitely, they look yellow | ceilings+
+ceilings | I guess so | ceilings+
+ceilings | only walls for now | ceilings-
+ceilings | do they need it? | ?advice
+ceilings | they were painted last year so no | ceilings-
+ceilings | make it 5 bedrooms | bedroom:5
+ceilings | i think so yes | ceilings+
+ceilings | sí, los techos también porfa | ceilings+
+ceilings | no, los techos quedan igual | ceilings-
+ceilings | solo dos cuartos en realidad | bedroom:2
+ceilings | bueno | ceilings+
+ceilings | mejor sí | ceilings+
+contact | Kevin | name=Kevin
+contact | Kevin Oduya 1408 Marine Drive | name=Kevin Oduya at=1408 Marine Drive
+contact | sure, it's Helen Cho at 27-B Orchard Lane | name=Helen Cho at=27-B Orchard Lane
+contact | Address is 600 Kings Court apt 12B. Name Lou Ferris | name=Lou Ferris at=600 Kings Court Apt 12B
+contact | mrs patel, 9 rowan close | name=Mrs Patel at=9 Rowan Close
+contact | Diego Arce, barrio La Floresta, casa 14 | name=Diego Arce at=Barrio La Floresta, Casa 14
+contact | Calle 10 de Agosto 1520, Verónica Salas | name=Verónica Salas at=Calle 10 de Agosto 1520
+contact | te la doy después | later
+contact | ya te dije | unclear
+quoted | Okay great, what's next? | accept
+quoted | I'm ready when you are | accept
+quoted | Can you hold that price for two weeks? | later
+quoted | Could you break down the cost? | lines
+quoted | nope, too rich for my blood | unclear
+quoted | can we skip the ceilings to save money | ceilings-
+quoted | ill take it | accept
+quoted | k | accept
+quoted | is tax included? | ?unknown
+quoted | me gusta, cuándo pueden venir? | accept ?dates
+quoted | va, le entramos | accept
+quoted | está muy bien de precio | accept
+quoted | no me alcanza | discount
+quoted | se puede en dos pagos? | ?payment
+quoted | y sin los techos cuánto sería? | ceilings-
+quoted | pásame con Nora | person:asked
+days | whatever's soonest | slot:1
+days | could you do the 15th instead | when>01-15
+days | fri | slot:2
+days | Not until February | when>02-01
+days | I need to check my calendar | later
+days | el sábado me queda mejor | slot:3
+days | cualquiera menos el viernes | when
+days | pasado mañana? | when>01-07
+booked | We have to push it back a week | move
+booked | can't do that day anymore, sorry | move
+booked | who is coming? | ?crew
+booked | ya no podré ese día | move
+booked | confirmado, gracias | thanks
+done | Just paid it | paid
+done | There's paint on my window | person:complaint
+done | muchas gracias por todo | thanks
+done | me quedaron debiendo una puerta | person:complaint

@@ -109,8 +109,16 @@ export type Ask =
   | { k: 'stop' }
   | { k: 'later' }
   | { k: 'paid' }
+  /** "Can you break it down?": the lines of the quote, again. */
+  | { k: 'lines' }
+  /** "Any news?" */
+  | { k: 'news' }
+  /** "What time do they come?", when there is a visit. */
+  | { k: 'visit' }
   | { k: 'hello' }
   | { k: 'thanks' }
+  /** "Great, see you then": it needs no answer, but silence would be rude. */
+  | { k: 'fine' }
   | { k: 'robot' }
   | { k: 'trick' }
   | { k: 'not_ours' }
@@ -153,6 +161,9 @@ export type Line =
   | { say: 'nudge'; about: 'question' | 'quote' | 'times' | 'invoice'; n: number; last: boolean; number?: number }
   | { say: 'person'; why: PersonWhy }
   | { say: 'finding_out' }
+  | { say: 'still_asking' }
+  | { say: 'lines' }
+  | { say: 'fine' }
   | { say: 'asking_discount' }
   | { say: 'no_discount' }
   | { say: 'discount_later' }

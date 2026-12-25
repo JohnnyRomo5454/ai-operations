@@ -36,12 +36,15 @@ const having = (want: Want, company: Company, flag: string): number =>
     return total + (item?.asks?.includes(flag) || item?.takes?.includes(flag) ? (qty ?? 0) : 0);
   }, 0);
 
+/** More than this is not a job of the price list: a person has to look at it. */
+const MOST: Record<Item['unit'], number> = { each: 40, sqft: 4_000, ft: 1_500 };
+
 /** The lines of the quote, in the order of the price list. What the list does not have stays without a price. */
 export function quoteLines(want: Want, company: Company): QuoteLine[] {
   const lines: QuoteLine[] = [];
   for (const item of company.items) {
     const qty = item.extra ? (want.flags[item.extra] ? having(want, company, item.extra) : 0) : (want.items.find(({ id }) => id === item.id)?.qty ?? 0);
-    if (qty > 0) lines.push({ item: item.id, name: item.line, qty, unit: item.unit, cents: item.cents });
+    if (qty > 0) lines.push({ item: item.id, name: item.line, qty, unit: item.unit, cents: qty > MOST[item.unit] ? null : item.cents });
   }
   for (const text of want.other) lines.push({ item: null, name: { en: text, es: text }, qty: 1, unit: 'each', cents: null });
   return lines;
@@ -51,7 +54,7 @@ export function quoteLines(want: Want, company: Company): QuoteLine[] {
 export function workDays(want: Want, company: Company): number {
   let hours = want.other.length * (company.close - company.open);
   for (const line of quoteLines({ ...want, other: [] }, company)) hours += line.qty * (itemOf(company, line.item ?? '')?.hours ?? 0);
-  return Math.max(1, Math.ceil(hours / (company.close - company.open)));
+  return Math.min(60, Math.max(1, Math.ceil(hours / (company.close - company.open))));
 }
 
 const joined = (parts: string[], lang: Lang): string => {
