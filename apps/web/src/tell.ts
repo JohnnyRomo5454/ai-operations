@@ -1,5 +1,5 @@
 import { agentName, atHour, clock, customerName, decisionText, invoiceName, longDate, oldDate, PERSON, round, serviceName, shortDate, topicText } from '@operations/assistant';
-import { DAY, daysBetween, describe, HOUR, local, MINUTE, money, next, type AgentId, type Ask, type Decision, type Event, type Job, type Lang, type Line, type Message, type Ms, type ServiceId, type State, type Step } from '@operations/engine';
+import { DAY, daysBetween, describe, HOUR, itemOf, local, MINUTE, money, next, type AgentId, type Ask, type Decision, type Event, type Job, type Lang, type Line, type Message, type Ms, type ServiceId, type State, type Step } from '@operations/engine';
 import type { Cause } from './record.ts';
 
 export { agentName, customerName, decisionShort, decisionText, neededText, serviceName, whatIsIt, whoName } from '@operations/assistant';
@@ -101,6 +101,8 @@ function nextFor(job: Job, state: State, now: Ms, zone: string, lang: Lang): str
   const who = firstName(job, lang);
   if (ball.with === 'nobody') return null;
   if (job.hold) return l('You are writing now. The agents wait until you hand it back.', 'Ahora escribes tú. Los agentes esperan hasta que devuelvas la conversación.');
+  // A note stops nothing.
+  if (job.open.length > 0 && job.open.every(({ kind }) => kind === 'note')) return l('There is a note for you to read. The rest goes on.', 'Hay un aviso para que lo leas. Lo demás sigue.');
   if (ball.with === 'you') return l('Waiting for you. Nothing goes out until you decide.', 'Te espera a ti. No sale nada hasta que decidas.');
   if ('act' in step) return null;
   if (step.wait === 'agent') return l(`${agentName(step.agent, lang)} is paused. This job continues when you turn it back on.`, `${agentName(step.agent, lang)} está en pausa. Sigue cuando lo actives otra vez.`);
@@ -226,7 +228,7 @@ function lineText(line: Line, state: State, zone: string, lang: Lang): string | 
     case 'nudge': return line.last ? l('wrote again, for the last time', 'volvió a escribir, por última vez') : l('wrote again', 'volvió a escribir');
     case 'person': return l('passed the conversation to a person', 'pasó la conversación a una persona');
     case 'finding_out': return l('said it doesn’t know, and asked you', 'dijo que no lo sabe, y te preguntó');
-    case 'passing_on': return l('passed the note on to you', 'te pasó el aviso');
+    case 'passing_on': return l('said it would pass it on', 'dijo que lo va a pasar');
     case 'still_asking': return l('said your answer is still on its way', 'dijo que todavía falta tu respuesta');
     case 'asking_discount': return l('said it can’t change a price, and asked you', 'dijo que no puede cambiar un precio, y te preguntó');
     case 'no_discount': return l('explained that the price stays', 'explicó que el precio se mantiene');
@@ -272,12 +274,16 @@ export function deedText(event: Event, job: Job, state: State, zone: string, lan
     case 'read': {
       const { want, name, address, asks } = event.reading;
       const parts: string[] = [];
-      if (want && (want.items.length > 0 || want.other.length > 0)) parts.push(l(`wants ${describe({ ...want, flags: {} }, state.company, lang)}`, `quiere ${describe({ ...want, flags: {} }, state.company, lang)}`));
+      const wanted = want && { ...want, items: want.items.filter(({ qty }) => qty !== 0), flags: {} };
+      const out = want?.items.flatMap(({ id, qty }) => (qty === 0 ? [itemOf(state.company, id)?.name[lang][1] ?? id] : [])) ?? [];
+      if (wanted && (wanted.items.length > 0 || wanted.other.length > 0)) parts.push(l(`wants ${describe(wanted, state.company, lang)}`, `quiere ${describe(wanted, state.company, lang)}`));
       else if (want?.vague) parts.push(l('wants a whole place', 'quiere un lugar completo'));
+      if (out.length > 0) parts.push(l(`doesn’t want ${joined(out, lang)}`, `no quiere ${joined(out, lang)}`));
       for (const [flag, yes] of Object.entries(want?.flags ?? {})) parts.push(`${yes ? l('with', 'con') : l('without', 'sin')} ${state.company.questions[flag]?.name[lang].replace(/^(?:the|los|las) /, '') ?? flag}`);
       if (name) parts.push(l(`name: ${name}`, `nombre: ${name}`));
       if (address) parts.push(l(`address: ${address}`, `dirección: ${address}`));
-      for (const ask of asks) parts.push(askText(ask, state, zone, lang));
+      // That they told something is only said when nothing else says it.
+      for (const ask of asks) if (ask.k !== 'told' || parts.length === 0) parts.push(askText(ask, state, zone, lang));
       const text = parts.map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join('. ');
       return done(event.ids.length > 1 ? l(`read ${event.ids.length} messages`, `leyó ${event.ids.length} mensajes`) : l('read the message', 'leyó el mensaje'), text ? `${text}.` : undefined);
     }
@@ -291,7 +297,8 @@ export function deedText(event: Event, job: Job, state: State, zone: string, lan
       : done(l(`wrote the quote: ${money(event.total)}`, `escribió la cotización: ${money(event.total)}`), l('Prices come from your list. The math is done by code, not by the AI.', 'Los precios salen de tu lista. La suma la hace el código, no la IA.'));
     case 'asked_owner': {
       const { why } = decisionText(decision ?? event.decision, job, state, lang);
-      return { agent, title: (decision ?? event.decision).kind === 'done' ? l('asked if the work is done', 'preguntó si el trabajo terminó') : l('stopped and asked you', 'se detuvo y te preguntó'), why, tone: 'you' };
+      const { kind } = decision ?? event.decision;
+      return { agent, title: kind === 'done' ? l('asked if the work is done', 'preguntó si el trabajo terminó') : kind === 'note' ? l('left it for you to read', 'te lo dejó para que lo leas') : l('stopped and asked you', 'se detuvo y te preguntó'), why, tone: 'you' };
     }
     case 'times': return done(l(`checked the calendar: ${event.slots.length} free ${event.slots.length === 1 ? 'day' : 'days'}`, `revisó la agenda: ${event.slots.length} ${event.slots.length === 1 ? 'día libre' : 'días libres'}`), l('Only days when a crew is free.', 'Solo días con un equipo libre.'));
     case 'booked': return event.repeated
