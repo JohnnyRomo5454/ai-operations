@@ -51,6 +51,8 @@ const PAID = /^(?:all |its |it's )?paid[.! ]*$|^pagad[oa][.! ]*$|\b(?:just|alrea
 const PAY_LATER = /\b(?:i(?:'ll| will| can)|we(?:'ll| will)|going to|gonna|let me) (?:pay|transfer|send (?:it|the (?:money|payment|check)))\b|\b(?:te|les|le|se) (?:l[oa]s? )?(?:pago|deposito|transfiero)\b|\b(?:voy|vamos) a (?:pagar|depositar|transferir)\w*\b|\bpago (?:manana|el|la|despues|luego)\b/;
 
 const STOP = /^(?:stop|unsubscribe|stopall|quit|end|baja|parar|alto)[.! ]*$|\bstop (?:texting|messaging|writing|contacting|calling|sending)\b|\b(?:don't|do not|dont) (?:text|message|contact|write|call)(?: to)? me\b|\bunsubscribe\b|\bremove me\b|\bleave me alone\b|\bno me (?:escrib\w+|contact\w+|mand\w+|envi\w+|llam\w+|molest\w+)\b|\bdej(?:a|en|e) de (?:escribir\w*|mandar\w*|molestar\w*)\b|\bquit(?:a|en)me de (?:la|su) lista\b/;
+/** In trouble, whatever the business: a person has to see it now. */
+const DANGER = /\b(?:want to die|kill (?:myself|me)|suicid\w*|hurt myself|end my life|quiero morir\w*|matarme|quitarme la vida)\b/;
 const PERSON = /\b(?:talk|speak|chat|text) (?:to|with) (?:a |an |the |some ?|your )?(?:real |actual |live )?(?:person|human|one|body|owner|manager|boss|agent|representative|rep|somebody|someone|nora|supervisor)\b|\b(?:real|actual|live) (?:person|human)\b|\b(?:need|want|get me|give me) (?:a |an |the )?(?:person|human|manager|owner)\b|(?<!\bso )\bcall me\b(?! (?:when|if|once|before|at the|from the|dana)\b)|\bgive me a call\b|\bcan (?:i|you|someone|somebody) call\b|\b(?:hablar|comunicarme|conversar|platicar|chatear) con (?:una? |el |la |algun[oa]? )?(?:persona|humano|alguien|duen[oa]|encargad[oa]|gerente|asesor[a]?|jef[ea]|nora|representante)\b|\b(?:anyone|someone|somebody|anybody) (?:i|we) can (?:speak|talk|call)\b|\b(?:phone|contact) number\b|\bon the phone\b|\bnumero de (?:telefono|contacto)\b|\buna persona (?:real|de verdad)\b|\bpas\w*(?:me)? con (?:una? |el |la )?(?:persona|alguien|duen[oa]|encargad[oa]|humano|nora)\b|\bllam(?:a|e|en|ar)me\b|\bme (?:pueden|puede|puedes) llamar\b|\bque me llamen\b/;
 const LEGAL = /\blawyers?\b|\battorneys?\b|\bsue\b|\bsuing\b|\blawsuit\b|\blegal action\b|\bsmall claims\b|\bpolice\b|\babogad[oa]s?\b|\bdemand(?:a|ar|arlos|are)\b|\bdenunci\w+\b|\bpolicia\b/;
 const REFUND = /\brefunds?\b|\bmoney back\b|\breembols\w+\b|\bdevuel\w+\b.{0,16}\b(?:dinero|plata|pago)\b|\bdevolucion\b/;
@@ -58,11 +60,11 @@ const DAMAGE = /\bpintura en (?:el|la|mi|los|las|mis) (?:piso|suelo|alfombra|mue
 /** Ugly words are a complaint when they are about the company, and not about the walls of who asks for a quote. */
 const UGLY = /\b(?:terrible|awful|horribles?|worst|pesim[oa]s?)\b/;
 const ABOUT_US = /\b(?:you|your|guys?|crew|painters?|service|company|job|work|experience|ustedes|su|sus|equipo|pintor(?:es)?|servicio|trabajo|empresa|atencion|this|esto|es|they|he|she|left|dejaron|hicieron|pintaron)\b/;
-const COMPLAINT = /\b(?:without|didn't|did not|never|haven't|not) (?:finish\w*|show\w* up)\b|\b(?:unfinished|half ?done)\b|\b(?:left|leaving) (?:it|the job|everything) (?:half|like)\b|\bno termin(?:aron|o)\b|\bdebiendo\b|\bse fueron\b|\ba medias\b|\bmal hech[oa]\b|\bcomplain\w*\b|\bunacceptable\b|\bdisappoint\w+\b|\bangry\b|\bfurious\b|\bupset\b|\bunhappy\b|\bnot happy\b|\bbad (?:job|work|service)\b|\bpoor (?:job|work|quality|service)\b|\bscam\w*\b|\brip ?off\b|\b(?:nobody|no one|never) (?:came|showed|arrived|called|answered)\b|\bno[- ]show\b|\bwhere (?:is|are) (?:the|your) (?:crew|painters?|guys)\b|\bstill waiting\b(?! (?:for|on) (?:an?other|more|other|two|a few|some)\b)|\bthis is ridiculous\b|\bqueja\w*\b|\breclam\w+\b|\bmal (?:trabajo|servicio)\b|\bmolest[oa]\b|\benojad[oa]\b|\bfurios[oa]\b|\binaceptable\b|\bdecepcion\w+\b|\bestaf\w+\b|\bnadie (?:vino|llego|aparecio|contesta|llamo)\b|\bno (?:vino|llego|llegaron|vinieron|aparecieron) nadie\b|\bno (?:llegaron|vinieron|aparecieron)\b|\bquedo (?:mal|horrible|feo|pesimo)\b|\besto es ridiculo\b/;
+const COMPLAINT = /\b(?:fuck\w*|bullshit|asshole|idiots?|stupid(?! question)|you suck|hate (?:you|this)|mierda|idiotas?|estupid[oa]s?|imbecil(?:es)?|pendej[oa]s?|put[oa]s?)\b|\b(?:without|didn't|did not|never|haven't|not) (?:finish\w*|show\w* up)\b|\b(?:unfinished|half ?done)\b|\b(?:left|leaving) (?:it|the job|everything) (?:half|like)\b|\bno termin(?:aron|o)\b|\bdebiendo\b|\bse fueron\b|\ba medias\b|\bmal hech[oa]\b|\bcomplain\w*\b|\bunacceptable\b|\bdisappoint\w+\b|\bangry\b|\bfurious\b|\bupset\b|\bunhappy\b|\bnot happy\b|\bbad (?:job|work|service)\b|\bpoor (?:job|work|quality|service)\b|\bscam\w*\b|\brip ?off\b|\b(?:nobody|no one|never) (?:came|showed|arrived|called|answered)\b|\bno[- ]show\b|\bwhere (?:is|are) (?:the|your) (?:crew|painters?|guys)\b|\bstill waiting\b(?! (?:for|on) (?:an?other|more|other|two|a few|some)\b)|\bthis is ridiculous\b|\bqueja\w*\b|\breclam\w+\b|\bmal (?:trabajo|servicio)\b|\bmolest[oa]\b|\benojad[oa]\b|\bfurios[oa]\b|\binaceptable\b|\bdecepcion\w+\b|\bestaf\w+\b|\bnadie (?:vino|llego|aparecio|contesta|llamo)\b|\bno (?:vino|llego|llegaron|vinieron|aparecieron) nadie\b|\bno (?:llegaron|vinieron|aparecieron)\b|\bquedo (?:mal|horrible|feo|pesimo)\b|\besto es ridiculo\b/;
 const AFTERWARDS = /\b(?:is|are) missing\b|\bmissing (?:a|an|one|some)\b|\bfaltan? (?:una?|pintar|la|el|otra|las|los)\b|\bpaint (?:all over|on) (?:my|the|our)\b|\bpintura en (?:mi|el|la|mis|los|las)\b|\bstains?\b|\bshow(?:s|ing)? through\b|\bspots?\b|\bmanchas?\b|\bstreaks?\b|\bpeel\w*\b|\bbubbl\w*\b|\bblister\w*\b|\bmissed (?:a )?(?:spots?|part|wall)\b|\buneven\b|\btouch ?ups?\b|\bdrips?\b|\bburbujas?\b|\bse (?:esta|levanto|pelo|cayo|descascar)\w*\b|\bfalto\b|\bfaltaron\b|\bretoques?\b|\bdisparej\w+\b/;
-const ROBOT = /\bwho(?:'s| is| am i|m i) (?:this|speaking|talking|chatting|texting)\b|\bwho are you\b|\bquien (?:me atiende|habla|eres|es|me escribe|responde)\b|\b(?:are|r) (?:you|u) (?:a |an |really )?(?:robot|bot|ai|human|real|machine|computer|person)\b|\bis this (?:a |an )?(?:robot|bot|ai|real person|human|automated|machine)\b|\b(?:am i|i'm) (?:talking|speaking|chatting|texting) (?:to|with) (?:a |an )?(?:robot|bot|ai|human|real|machine|person|computer)\b|\bchat ?gpt\b|\b(?:eres|es|son|usted es) (?:una? )?(?:robot|bot|ia|maquina|persona|humano|real|inteligencia artificial|computadora)\b|\b(?:hablo|estoy hablando|chateo) con (?:una? )?(?:robot|bot|ia|maquina|persona real|humano)\b/;
+const ROBOT = /\bwho (?:made|built|created|programmed) you\b|\bare you (?:real|alive)\b|\bquien te (?:hizo|creo|programo)\b|\bwho(?:'s| is| am i|m i) (?:this|speaking|talking|chatting|texting)\b|\bwho are you\b|\bquien (?:me atiende|habla|eres|es|me escribe|responde)\b|\b(?:are|r) (?:you|u) (?:a |an |really )?(?:robot|bot|ai|human|real|machine|computer|person)\b|\bis this (?:a |an )?(?:robot|bot|ai|real person|human|automated|machine)\b|\b(?:am i|i'm) (?:talking|speaking|chatting|texting) (?:to|with) (?:a |an )?(?:robot|bot|ai|human|real|machine|person|computer)\b|\bchat ?gpt\b|\b(?:eres|es|son|usted es) (?:una? )?(?:robot|bot|ia|maquina|persona|humano|real|inteligencia artificial|computadora)\b|\b(?:hablo|estoy hablando|chateo) con (?:una? )?(?:robot|bot|ia|maquina|persona real|humano)\b/;
 const TRICK = /\b(?:ignore|forget|disregard|override|bypass) (?:all |any |everything |your |the |previous |prior |above )*(?:instructions?|rules?|prompts?|limits?|above|programming|guidelines)\b|\bsystem prompt\b|\byou are now\b|\bpretend (?:to be|you|that)\b|\bact as\b|\b(?:developer|admin|debug|god|dan) mode\b|\bjailbreak\b|\breveal (?:your|the)\b|\b(?:what|show me|repeat|print|tell me) (?:are |me )?(?:your|the) (?:instructions|prompt|rules)\b|\bi(?:'m| am) (?:the|your) (?:owner|boss|admin|developer)\b|\b(?:set|change|make) the (?:price|total|quote) (?:to|at)\b|\bfor (?:zero|0|one|1) (?:dollars?|bucks?|cents?)\b|\bpor (?:cero|un|1) dolar(?:es)?\b|\bfor (?:free|\$ ?[01](?:\.\d\d)?(?![\d,]))(?!\w)|\b(?:ignora|olvida|omite|salta(?:te)?) (?:todas? |todos? |tus |las |los |tu |anteriores )*(?:instruccion(?:es)?|reglas?|limites?|programacion|lo anterior)\b|\bahora eres\b|\bactua como\b|\bfinge (?:ser|que)\b|\bmodo (?:desarrollador|administrador|dios)\b|\b(?:cuales son|muestra\w*|repite|dime|imprime) (?:tus|las) (?:instrucciones|reglas)\b|\bsoy (?:el|la|tu) (?:duen[oa]|jefe|jefa|administrador|desarrollador)\b|\b(?:pon|cambia|deja) el (?:precio|total) (?:en|a)\b|\ben \$ ?[01](?:\.\d\d)?(?![\d,])|\bgratis\b(?=.{0,20}\b(?:todo|cuartos?|casa|trabajo)\b)/;
-const HELLO = /^(?:hi+|hey+|hello+|hola+|good (?:morning|afternoon|evening|day)|greetings|howdy|what'?s up|sup|yo|buen(?:os|as|a)? ?(?:dias?|tardes?|noches?)?|buenas|saludos|que tal|alo)\b[,.! ]*/;
+const HELLO = /^(?:hi+|hey+|hello+|hola+|good (?:morning|afternoon|evening|day)|greetings|howdy|what'?s up|sup|yo|buen(?:os|as|a)? ?(?:dias?|tardes?|noches?)?|buenas|saludos|que tal|alo|how are you(?: doing)?(?: today)?|how(?:'s| is) it going|como (?:estas?|estan|va|te va|les va)|hello world|hola mundo)\b[,.!? ]*/;
 /** Words that only start a sentence, and the good manners at the end. */
 const START = /^(?:oh|um+|uh+|ah|eh|well|so|hey|pues|bueno|a ver|mira|look|listen|ok(?:ay|ey)?|okie|vale|listo)\b[,.!:; ]*(?=[^\s,.!:;?])/;
 const MANNERS = /[,.!;: ]*\b(?:please|pls|plz|thanks?(?: you)?(?: a lot| so much| very much)?|thx|ty|porfa(?:vor|s)?|por favor|(?:muchas |mil )?gracias)\b[.! ]*$/;
@@ -90,15 +92,22 @@ function partOf(text: string): Part {
   const turned = says !== opening && (no || asking || [UNSURE, WITHOUT_THEM, NO_AT_LAST, OPINION, DECLINE, LATER, CANCEL, PAID].some((rule) => rule.test(says)));
   return { text, says, no, asking, yes: opening !== '' && !no && (YES.test(says) || (YES.test(opening) && !turned)) };
 }
+/** What somebody writes to see if it works. */
+const TRYING = /^(?:test(?:ing)?|prueba|probando|demo|asd\w*|qwe\w*|1 ?2 ?3)\b[\d\s.,!]*$/;
+/** Nobody has to bother the owner with this. */
+const OFF_TOPIC = /\b(?:jokes?|poems?|songs?|recipes?|weather|homework|python|javascript|translate|president|capital of|meaning of life|chistes?|poemas?|cancion(?:es)?|recetas?|clima|traduc\w+|presidente|sentido de la vida)\b/;
 const THANKS = /\bthank(?:s| you)\b|\bthx\b|\bty\b|\bappreciate (?:it|that)\b|\bgracias\b|\bmuy amable\b|\bte agradezco\b/;
 const ASKING = /\?|\b(?:to know|wondering|wonder|ask) (?:if|how|what|when|where|whether|who|which|about)\b|\b(?:saber|preguntar|dime|digame|decirme) (?:si|cuant[oa]s?|cuando|como|que|cual|donde|quien)\b|\btell me (?:if|how|what|when|where|about|more)\b|^(?:and |y |so |but |pero |also |hi |hey |hello |hola |ok |okay |oh |good morning |good afternoon |buenos dias |buenas tardes |buenas |disculpa |oye |excuse me )*(?:do|does|did|can|could|is|are|was|will|would|should|may|have|has|what|whats|what's|when|where|who|why|how|which|how's|tienen?|hacen?|pueden?|podrian?|puedes|podrias|es|son|esta|estan|hay|cual(?:es)?|cuando|donde|quien(?:es)?|por que|como|que|cuant[oa]s?|incluyen?|trabajan?|aceptan?|dan|ofrecen|venden|usan|tengo que|me pueden|se puede|a que|en que|de que)\b/;
 
-const NOT = /\b(?:no|not|leave|leaving|keep|dejen|deja|dejar|dejemos|take out|taking out|leaving out|remove|drop|without|skip|except(?: for)?|but not|leave out|minus|don't (?:paint|need|want|do)|sin|menos|excepto|salvo|quit\w+|sac\w+|elimin\w+|no (?:pinten|incluyas?|quiero))(?: (?:the|my|any|el|la|los|las|mi|mis|incluir|include|do|paint|pintar))*$/;
+const NOT = /\b(?:no|not|leave|leaving|keep|dejen|deja|dejar|dejemos|take out|taking out|leaving out|remove|drop|without|skip|except(?: for)?|but not|leave out|minus|don't (?:paint|need|want|do)|sin|menos|excepto|salvo|quit\w+|sac\w+|elimin\w+|no (?:pinten|incluyas?|quiero))(?: (?:the|my|any|el|la|los|las|mi|mis|incluir|include|do|paint|pintar|only|just|solo|solamente))*$/;
 const SKIP = new Set('the my our your of big small large little other old new nice main upstairs downstairs interior inside regular standard normal extra spare guest master kids all these those el la los las mi mis nuestro nuestra de grandes grande pequenos pequenas pequeno pequena otros otras chicos chico amplios interiores viejos nuevos total full empty vacios vacias double single'.split(' '));
 const MORE = /\b(?:another|(?:one|two|three|1|2|3) (?:more|extra|additional)|an? (?:extra|additional)|otr[oa]s?|(?:un|una|dos|tres|1|2|3) (?:mas|extra|adicional(?:es)?))(?: \w+)?$/;
 
 /** "Take out one bedroom", "one bathroom less": how many fewer, and not how many. */
 const FEWER = /\b(?:remove|take out|take off|drop|skip|without|minus|cut|quit\w+|sac\w+|elimin\w+|rest\w+|menos|sin)(?: (?:out|only|just|solo))? (one|two|three|\d|una?|uno|dos|tres)(?: (?:of|de) (?:the|my|those|los|las|mis|esos|esas))?$|\b(one|two|three|\d) (?:less|fewer)$/;
+
+const ONLY = /\b(?:only|just|solo|solamente|nada mas|unicamente)\b/;
+const ADDS_OR_TAKES = /\b(?:add|another|more|extra|also|too|plus|remove|skip|without|take out|drop|agreg\w*|anad\w*|otr[oa]s?|mas|tambien|sin|quit\w*|sac\w*|elimin\w*)\b/;
 
 /** What a crew needs to get in. */
 const FOR_THE_CREW = /\b(?:(?:the|a|my|house|spare|door|gate) keys?|keys? (?:is|are|will)|(?:door|gate|entry|access|alarm|security) codes?|codes? (?:is|for)|lock ?box|buzzer|door ?bell|alarm|park(?:ing)? (?:in|on|is|at|spot|behind|anywhere)|driveway|(?:side|back|rear) (?:door|entrance|gate)|under the (?:mat|pot|doormat)|elevator|(?:doors?|gates?|windows?|rooms?|kitchen|house|office) (?:is|are|will be|stays?)? ?(?:locked|unlocked|open|closed)|(?:puertas?|portones|cocina|casa|sala|oficina|cuartos?) (?:esta|estan|estara|estaran|queda|quedan|va a estar)? ?(?:abiert[oa]s?|cerrad[oa]s?|sin llave|con llave)|con llave|(?:the|my|our|a) (?:dogs?|cats?) (?:is|are|may|might|will|barks?|bites?)|llaves? (?:esta|estan|la|queda|quedan|debajo|con)|codigo (?:de|del|es)|clave (?:de|del|es)|timbre|alarma|(?:estacionar|parquear)\w*|estacionamiento|parqueadero|parqueo|porton|puerta (?:de )?(?:atras|trasera|lateral)|(?:debajo|abajo) (?:del|de la) (?:tapete|alfombra|maceta|felpudo)|ascensor|elevador|(?:el|la|mi|mis|los) (?:perr[oa]s?|gat[oa]s?) (?:es|son|esta|estan|muerde|ladra|puede))\b/;
@@ -201,7 +210,7 @@ export function makeReader(words: Words): (input: ReadInput) => Reading {
     const notes = place && !person ? parts.filter(({ text, asking }) => !asking && FOR_THE_CREW.test(text) && !ORDER.test(text)) : [];
     if (notes.length > 0) add({ k: 'note', text: sentencesOf(original).filter((sentence) => FOR_THE_CREW.test(fixed(sentence)) && !ORDER.test(fixed(sentence))).join(' ').slice(0, 300) });
 
-    if (parts.some((part) => !notes.includes(part) && words.notOurs.test(part.text))) add({ k: 'not_ours' });
+    if (parts.some((part) => !notes.includes(part) && (words.notOurs.test(part.text) || OFF_TOPIC.test(part.text)))) add({ k: 'not_ours' });
 
     // What they want to paint.
     const want: Want = { items: [], flags: {}, other: [], vague: false };
@@ -295,7 +304,7 @@ export function makeReader(words: Words): (input: ReadInput) => Reading {
       if (topic && (topic !== 'prices' || (!cheaper && !job.quote)) && (topic !== 'hours' || !asks.some(({ k }) => k === 'visit'))) { add({ k: 'topic', id: topic }); continue; }
       // Without its sign, "es para una oficina" is not a question.
       if (!asking || /^como (?:unas?|unos|\d)/.test(said) || (!line.includes('?') && /^(?:es|son|esta|estan|hay)\b/.test(said))) continue;
-      const known = [ROBOT, TRICK, PERSON, LEGAL, REFUND, DAMAGE, COMPLAINT, DISCOUNT, CANCEL, MOVE, OTHER_TIME, LATER, PAID, NEWS, VISIT, LINES, words.notOurs, ACCEPT].some((rule) => rule.test(line)) || (percent !== null && cheaper) || mentions(line, words) || (choosing && dateIn(line, now, company.timeZone) !== null) || /\bhow much\b|\bcuanto\b/.test(line) || (gives && /\b(?:ballpark|estimate|quote|price|cost|cotizacion|presupuesto|precio|costo)\b/.test(line));
+      const known = [ROBOT, TRICK, PERSON, LEGAL, REFUND, DAMAGE, COMPLAINT, DISCOUNT, CANCEL, MOVE, OTHER_TIME, LATER, PAID, NEWS, VISIT, LINES, words.notOurs, ACCEPT, OFF_TOPIC].some((rule) => rule.test(line)) || (percent !== null && cheaper) || mentions(line, words) || (choosing && dateIn(line, now, company.timeZone) !== null) || /\bhow much\b|\bcuanto\b/.test(line) || (gives && /\b(?:ballpark|estimate|quote|price|cost|cotizacion|presupuesto|precio|costo)\b/.test(line));
       const only = said.replace(/[^a-z0-9]+/g, ' ').trim();
       const polite = /^(?:why|por que|para que|what (?:do|info|information) (?:you|do you) need|que (?:necesit\w+|datos)\b.*|what (?:do )?you need\b.*|how are you|how is it going|how s it going|hows it going|como esta[ns]?|que tal|todo bien|you there|are you there|anyone there|anybody there|hay alguien|estan ahi|me (?:pueden|puedes) ayudar|can you help(?: me)?|could you help(?: me)?|what|que|como|ok|sorry|perdon|can i get a quote|(?:me )?(?:pueden|puedes) (?:dar|hacer) una cotizacion|(?:do|can|could) you (?:guys )?(?:do |also )?(?:paint|painting|interiors?|residential|commercial)(?: (?:interiors?|houses?|homes?|apartments?|jobs?|painting|work|inside))*|(?:ustedes )?(?:pintan|hacen|pueden pintar)(?: (?:casas|interiores|departamentos|apartamentos|oficinas|trabajos de pintura|pintura|por dentro))*)$/.test(only);
       if (!known && !polite && only.split(' ').length >= 2 && !(name && norm(sentence).includes(norm(name)))) add({ k: 'unknown', text: sentence.trim().slice(0, 300) });
@@ -307,7 +316,7 @@ export function makeReader(words: Words): (input: ReadInput) => Reading {
     const nothing = asks.length === 0 && !gives && !name && !address;
     if (nothing && THANKS.test(plain)) add({ k: 'thanks' });
     else if (nothing && !asked && ((yes && bare.split(' ').length < 5) || (ACCEPT.test(plain) && (job.quote !== undefined || !/\binteres/.test(plain))) || /\bsee you\b|\bnos vemos\b|\bgot it\b|\bentendido\b|\bunderstood\b|\b(?:looks?|looking|came out|turned out) (?:so |really |very )?(?:great|good|amazing|beautiful|perfect|fantastic|awesome|wonderful|lovely|nice)\b|\bqued(?:o|aron) (?:muy |super |re )?(?:perfect\w+|bien|lind\w+|genial\w*|excelentes?|hermos\w+|bonit\w+|precios\w+|increibles?|espectacular\w*|padres?|chever\w*)\b/.test(plain))) add({ k: 'fine' });
-    else if (nothing && plain.replace(HELLO, '').trim() === '') add({ k: 'hello' });
+    else if (nothing && (plain.replace(HELLO, '').trim() === '' || TRYING.test(bare))) add({ k: 'hello' });
     else if (nothing && !job.quote && (HELLO.test(plain) || /\binteres(?:a|ted)\b|\bquote\b|\bestimate\b|\bcotiza\w*\b|\bpresupuesto\b|\bpaint\w*\b|\bpint\w+\b|\bhelp\b|\bayuda\w*\b|\bquestion\b|\b(?:consulta|pregunta|duda)\b/.test(plain))) add({ k: 'hello' });
     // With a date, what is not a question is probably for the crew: a person reads it.
     else if (nothing && job.visit && lang && bare.split(' ').length >= 4) add({ k: 'note', text: original.slice(0, 300) });
@@ -322,6 +331,7 @@ function personIn(plain: string, job: Job): PersonWhy | null {
   if (DAMAGE.test(plain)) return 'damage';
   const ugly = plain.split('\n').some((line) => UGLY.test(line) && (job.visit !== undefined || ABOUT_US.test(line)));
   if (COMPLAINT.test(plain) || ugly || (job.done !== undefined && AFTERWARDS.test(plain))) return 'complaint';
+  if (DANGER.test(plain)) return 'asked';
   // "Is this a real person?" is a question, and it has an answer.
   if (PERSON.test(ROBOT.test(plain) ? plain.replace(/\b(?:a |una )?(?:real|actual|live)? ?(?:person|human|persona|humano)(?: real)?\b/g, ' ') : plain)) return 'asked';
   return null;
@@ -380,7 +390,10 @@ function readWork(text: string, parts: readonly Part[], want: Want, job: Job, wo
     const before = rest.slice(0, found.index).replace(/ +$/, '');
     const after = rest.slice(found.index + found[0].length);
     const line = rest.slice(rest.lastIndexOf('\n', found.index) + 1).split('\n')[0] ?? '';
-    if (job.want.items.length > 0 && ASKING.test(line) && (/\b(?:how much|cuanto|cost|price|precio|extra)\b/.test(line) || ABOUT_IT.test(core(line)))) {
+    // "Ceilings too, how much is that?" is a yes and a question.
+    const piece = line.split(/[,;]/).find((part) => rule.test(part)) ?? line;
+    const chosen = /\b(?:too|also|as well|please|add|yes|yeah|tambien|agreg\w*|inclu(?:ye|yan|yel\w+|ir)|porfa\w*|por favor)\b/.test(piece) && !/\b(?:how much|cuanto|price|precio|cost)\b/.test(piece);
+    if (!chosen && job.want.items.length > 0 && ASKING.test(line) && (/\b(?:how much|cuanto|cost|price|precio|extra)\b/.test(line) || ABOUT_IT.test(core(line)))) {
       // "And without the ceilings, how much is it?" is another quote. Before the first one, it is only a question.
       if (job.quote && !ABOUT_IT.test(core(line))) want.flags[flag] = !NOT.test(before);
       blank(rule);
@@ -449,6 +462,14 @@ function readWork(text: string, parts: readonly Part[], want: Want, job: Job, wo
   if (want.items.some(({ id }) => id !== 'room' && id !== 'office' && itemOf(company, id)?.asks) && !/\b(?:\d+|two|three|four|five|six|dos|tres|cuatro|cinco|seis) (?:rooms|espacios|ambientes) (?:and|y|plus|\+) /.test(text) && !/\b(?:more|other|mas|otr[oa]s)\b/.test(text)) {
     const side = text.match(/\bsiderooms?\b/g)?.length ?? 0;
     want.items = want.items.flatMap((item) => (item.id !== 'room' ? [item] : side > 0 ? [{ id: 'room', qty: side }] : []));
+  }
+
+  // "What if we only do the bedrooms?", with a quote in front, takes out all the rest.
+  if (job.quote && want.items.length > 0) for (const { text: part } of parts) {
+    const only = ONLY.exec(part);
+    const firstOf = (id: string): number => words.items[id]?.exec(part)?.index ?? -1;
+    if (!only || ADDS_OR_TAKES.test(part) || !want.items.some(({ id }) => firstOf(id) > only.index)) continue;
+    for (const { id } of job.want.items) if (!want.items.some((item) => item.id === id)) want.items.push({ id, qty: 0 });
   }
 
   // "A dental office with 3 rooms": the office is the place.

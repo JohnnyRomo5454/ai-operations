@@ -444,7 +444,7 @@ describe('anything, in any order', () => {
         for (const agent of AGENTS) await w.engine.setAgent(agent, true);
         await w.pass(DAY);
         for (const job of w.engine.state.jobs.values()) {
-          const waits = job.hold || job.open.some(({ kind }) => kind === 'person') || job.closed?.as === 'stopped' || job.closed?.as === 'by_owner';
+          const waits = job.hold || job.open.some(({ kind }) => kind === 'person') || (job.closed?.as ?? job.aside) === 'stopped' || job.closed?.as === 'by_owner';
           if (!waits) expect(job.messages.at(-1)?.from, `${job.id} has no answer`).not.toBe('customer');
           if (job.closed && job.done === undefined) expect(job.visit, `${job.id} ended and has a date`).toBeUndefined();
         }

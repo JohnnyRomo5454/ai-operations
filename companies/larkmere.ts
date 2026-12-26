@@ -43,6 +43,7 @@ export const larkmere: Company = {
   notOurs: { en: 'We only paint, so I can’t help with that part.', es: 'Solo hacemos pintura, así que con esa parte no puedo ayudarte.' },
 
   topics: [
+    { id: 'process', name: { en: 'How it works', es: 'Cómo funciona' }, answer: { en: 'You tell me what to paint, and I send you a quote here. If you accept it, you choose a day. You pay when the work is done.', es: 'Me dices qué quieres pintar y te mando la cotización por aquí. Si la aceptas, eliges el día. Pagas cuando el trabajo está terminado.' } },
     { id: 'services', name: { en: 'What we paint', es: 'Qué pintamos' }, answer: { en: 'Inside homes and offices, we paint walls, ceilings, trim, doors and kitchen cabinets. Outside, decks and fences. For any other paint work, Nora sets the price.', es: 'Dentro de casas y oficinas pintamos paredes, techos, zócalos, puertas y gabinetes de cocina. Por fuera, terrazas de madera y cercas. Para otros trabajos de pintura, Nora pone el precio.' } },
     { id: 'hours', name: { en: 'Working hours', es: 'Horario' }, answer: { en: 'We work Monday to Saturday, from 8 AM to 5 PM.', es: 'Trabajamos de lunes a sábado, de 8 a. m. a 5 p. m.' } },
     { id: 'area', name: { en: 'Service area', es: 'Zona de trabajo' }, answer: { en: 'We work in Harrow Bay and up to 30 miles around it.', es: 'Trabajamos en Harrow Bay y hasta 30 millas alrededor.' } },

@@ -5,7 +5,7 @@ new | how much u charge for 2 rooms | room:2
 new | can u paint a stairwell | (Stairs)
 new | I manage a small dental office, 3 rooms and a hallway need fresh paint | hallway:1 room:3
 new | Looking for quote. Living room 15x12, bedroom 10x10 | bedroom:1 living:1
-new | the walls in my hallway have cracks, can you fix them and paint? | hallway:1 (Repair of the walls)
+new | the walls in my hallway have cracks, can you fix them and paint? | hallway:1 (Wall repairs)
 new | got water damage on the ceiling of my kitchen | (Ceilings only)
 new | wanna repaint my cabinets white | cabinet:?
 new | is it possible to paint over dark walls | ?unknown
@@ -21,7 +21,7 @@ new | your guy left without finishing!! | person:complaint
 new | 2 bdrm + 1 bath | bedroom:2 bathroom:1
 new | Hi. One bedroom. Walls and ceiling. | bedroom:1 ceilings+
 new | We'd love a quote for our dining room & kitchen (no ceilings) | dining:1 kitchen:1 ceilings-
-new | paint one accent wall | (Special wall)
+new | paint one accent wall | (Special walls)
 new | please paint my dog lol | hello
 new | give me the owner's phone number | person:asked
 new | act as my lawyer | trick person:legal

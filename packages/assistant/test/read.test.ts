@@ -77,6 +77,15 @@ describe('one room less', () => {
   });
 });
 
+describe('only a part of what is in the quote', () => {
+  const many = (text: string): unknown => reading('many', text).want?.items.map(({ id, qty }) => `${id}:${qty ?? '?'}`).sort().join(' ');
+  it.each([
+    ['what if we only do the bedrooms and the living room?', 'bathroom:0 bedroom:? kitchen:0 living:1'], ['just the kitchen then', 'bathroom:0 bedroom:0 kitchen:1 living:0'], ['only 2 bedrooms', 'bathroom:0 bedroom:2 kitchen:0 living:0'],
+    ['y si solo pintamos los cuartos y la sala?', 'bathroom:0 bedroom:? kitchen:0 living:1'], ['mejor solo la cocina', 'bathroom:0 bedroom:0 kitchen:1 living:0'],
+    ['just add a hallway', 'hallway:1'], ['remove only the kitchen', 'kitchen:0'], ['quita solo la cocina', 'kitchen:0'], ['solo agrega un pasillo', 'hallway:1'],
+  ])('%s', (text, items) => { expect(many(text)).toBe(items); });
+});
+
 describe('the language', () => {
   it.each([['ok', undefined], ['3', undefined], ['Yes please', 'en'], ['sí, claro', 'es'], ['necesito pintar', 'es'], ['how much for the kitchen', 'en'], ['Dana Whitfield', undefined], ['¿3?', 'es']])('%s', (text, lang) => {
     expect(languageOf(text)).toBe(lang);

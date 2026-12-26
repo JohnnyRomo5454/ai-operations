@@ -49,12 +49,12 @@ const EN: Phrases = {
     const ask = questionText(what, about);
     if (again || nothingYet(want)) return ask;
     const it = describe(asking(what, want, about), about.company, 'en');
-    return what === 'contact' || what === 'name' || what === 'address' ? (about.job.name || about.job.address ? ask : `Got it: ${it}. ${ask}`) : what.startsWith('many:') ? ask : `I can write you a quote for ${it}. ${ask}`;
+    return what === 'contact' || what === 'name' || what === 'address' ? (about.job.name || about.job.address ? ask : `Got it: ${lower(it)}. ${ask}`) : what.startsWith('many:') ? ask : `I can write you a quote for ${lower(it)}. ${ask}`;
   },
   topic: ({ id }, { topics, company }) => { const topic = topics.find((one) => one.id === id); return topic ? topicText(topic, company, 'en') : ''; },
   checking: (_line, { job }) => `Thanks${named(job)}. Your quote is ready. Someone here checks it before it goes out, and you’ll get it in this chat.`,
   still_checking: () => 'Someone is still checking your quote. I’ll send it here as soon as it’s approved.',
-  quote: ({ total, want, until, changed }, { job, company }) => `${changed ? 'Here is your new quote' : 'Here is your quote'}${named(job)}: ${describe(want, company, 'en')}, ${money(total)} before tax. It’s good until ${dayAndMonth(until, company.timeZone, 'en')}. Shall we go ahead?`,
+  quote: ({ total, want, until, changed }, { job, company }) => `${changed ? 'Here is your new quote' : 'Here is your quote'}${named(job)}: ${lower(describe(want, company, 'en'))}, ${money(total)} before tax. It’s good until ${dayAndMonth(until, company.timeZone, 'en')}. Shall we go ahead?`,
   quote_again: () => 'That was an older version of your quote. This is the current one.',
   expired: ({}, { company }) => `That quote is more than ${company.quoteDays} days old, so I’m writing you a new one with today’s prices.`,
   times: ({ days: n, slots, full, first: isFirst, yes }, about) => yes ? `Yes, ${days(slots, about)} is free, ${hour(slots, about)}. Shall I book it?` : `${full ? 'That day isn’t free. The closest ones are' : isFirst ? `Great${named(about.job)}! It takes ${n === 1 ? 'one day' : `${n} days`} of work. The crew can start on` : 'The crew can also start on'} ${days(slots, about)}, ${hour(slots, about)}. Which day works for you?`,
@@ -117,12 +117,12 @@ const ES: Phrases = {
     const ask = questionText(what, about);
     if (again || nothingYet(want)) return ask;
     const it = describe(asking(what, want, about), about.company, 'es');
-    return what === 'contact' || what === 'name' || what === 'address' ? (about.job.name || about.job.address ? ask : `Anotado: ${it}. ${ask}`) : what.startsWith('many:') ? ask : `Te hago la cotización de ${it}. ${ask}`;
+    return what === 'contact' || what === 'name' || what === 'address' ? (about.job.name || about.job.address ? ask : `Anotado: ${lower(it)}. ${ask}`) : what.startsWith('many:') ? ask : `Te hago la cotización de ${lower(it)}. ${ask}`;
   },
   topic: ({ id }, { topics, company }) => { const topic = topics.find((one) => one.id === id); return topic ? topicText(topic, company, 'es') : ''; },
   checking: (_line, { job }) => `Gracias${named(job)}. Tu cotización ya está lista. Una persona la revisa antes de enviarla, y te llega por este chat.`,
   still_checking: () => 'Una persona todavía está revisando tu cotización. Te la mando por aquí en cuanto esté lista.',
-  quote: ({ total, want, until, changed }, { job, company }) => `${changed ? 'Aquí está tu nueva cotización' : 'Aquí está tu cotización'}${named(job)}: ${describe(want, company, 'es')}, ${money(total)} antes de impuestos. Vale hasta el ${dayAndMonth(until, company.timeZone, 'es')}. ¿Seguimos?`,
+  quote: ({ total, want, until, changed }, { job, company }) => `${changed ? 'Aquí está tu nueva cotización' : 'Aquí está tu cotización'}${named(job)}: ${lower(describe(want, company, 'es'))}, ${money(total)} antes de impuestos. Vale hasta el ${dayAndMonth(until, company.timeZone, 'es')}. ¿Seguimos?`,
   quote_again: () => 'Esa era una versión anterior de tu cotización. Esta es la que vale ahora.',
   expired: ({}, { company }) => `Esa cotización tiene más de ${company.quoteDays} días, así que te hago una nueva con los precios de hoy.`,
   times: ({ days: n, slots, full, first: isFirst, yes }, about) => yes ? `Sí, ${days(slots, about)} está libre, ${hour(slots, about)} ¿Te lo agendo?` : `${full ? 'Ese día no está libre. Los más cercanos son' : isFirst ? `¡Perfecto${named(about.job)}! ${n === 1 ? 'Es un día' : `Son ${n} días`} de trabajo. El equipo puede empezar` : 'El equipo también puede empezar'} ${days(slots, about)}, ${hour(slots, about)} ¿Qué día te queda bien?`,

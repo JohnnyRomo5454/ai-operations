@@ -24,8 +24,8 @@ new | necesito pintar una cerca de 40 metros | fence:132
 new | I have a fence, about 120 feet | fence:120
 new | paint the outside of my house | (Outside of the house)
 new | pintar la fachada | (Outside of the house)
-new | do you remove wallpaper? | (Remove the wallpaper)
-new | I need drywall repair and painting in one bedroom | bedroom:1 (Repair of the walls)
+new | do you remove wallpaper? | (Wallpaper removal)
+new | I need drywall repair and painting in one bedroom | bedroom:1 (Wall repairs)
 new | need the garage painted | (Garage)
 new | 4 doors | door:4
 new | can you fix my roof? | not_ours

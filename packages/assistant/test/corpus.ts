@@ -28,6 +28,7 @@ export const PLACES: Record<string, Partial<Job>> = {
   address: { want: { ...three, flags: { ceilings: true } }, name: 'Dana Whitfield', asked: 'address' },
   checking: { want: { ...three, flags: { ceilings: true } }, name: 'Dana', address: '48 Alder Street', quote: { ...quote, approved: false } },
   quoted: { want: { ...three, flags: { ceilings: true } }, name: 'Dana', address: '48 Alder Street', quote: { ...quote, sent: NOW } },
+  many: { want: { ...nothing(), items: [{ id: 'bedroom', qty: 3 }, { id: 'living', qty: 1 }, { id: 'kitchen', qty: 1 }, { id: 'bathroom', qty: 2 }], flags: { ceilings: true } }, name: 'Dana', address: '48 Alder Street', quote: { ...quote, sent: NOW } },
   days: { want: { ...three, flags: { ceilings: true } }, name: 'Dana', address: '48 Alder Street', quote: { ...quote, sent: NOW, accepted: NOW }, slots: SLOTS },
   booked: { want: { ...three, flags: { ceilings: true } }, name: 'Dana', address: '48 Alder Street', quote: { ...quote, sent: NOW, accepted: NOW }, visit: { slot: day(12), at: NOW, ref: 'CAL-1' } },
   done: { want: { ...three, flags: { ceilings: true } }, name: 'Dana', address: '48 Alder Street', quote: { ...quote, sent: NOW, accepted: NOW }, visit: { slot: day(2), at: NOW, ref: 'CAL-1' }, done: NOW, invoice: { number: 2001, total: 168_000, at: NOW, ref: 'PAY-1', sent: NOW } },

@@ -9,14 +9,14 @@ new | Hola, me mudé hace poco y las paredes están horribles. Quiero pintar la 
 new | Necesito una cotización para pintar 2 cuartos. Soy Andrés Mora y vivo en Calle Roble 45. Los techos también. | bedroom:2 ceilings+ name=Andrés Mora at=Calle Roble 45
 new | Do you do exteriors? My house is two stories and the siding is peeling. | (Outside of the house)
 new | I'm selling my condo and my realtor says I should repaint. Two bedrooms, living room. How long would that take? | bedroom:2 living:1 ?duration
-new | Can you paint over wallpaper? It's in the dining room. | dining:1 (Remove the wallpaper)
+new | Can you paint over wallpaper? It's in the dining room. | dining:1 (Wallpaper removal)
 new | We have a toddler. Is your paint safe? It's for the nursery. | bedroom:1 ?pets
 new | Last painter left a mess. I want someone serious. 4 bedrooms. | bedroom:4
 new | Is there a discount if I do the whole house? | whole discount
 new | Quiero pintar mi departamento pero no sé cuánto cuesta. Tiene 2 cuartos, 1 baño, sala y cocina. | bedroom:2 living:1 kitchen:1 bathroom:1
 new | Hi there, just wondering if you paint fences. Mine is about 120 feet long. | fence:120
 new | The deck is 12x20 and needs stain. Also the front door. | door:1 deck:240
-new | Hi. Not sure if you're the right person. I need a hole in the wall fixed and the room painted. | room:1 (Repair of the walls)
+new | Hi. Not sure if you're the right person. I need a hole in the wall fixed and the room painted. | room:1 (Wall repairs)
 new | How's it going? Need a price. Bedroom and bath. | bedroom:1 bathroom:1
 new | I'd like to talk to someone about painting my restaurant. | person:asked
 new | No rush, but I'd like a quote for the stairs and the hallway. | hallway:1 (Stairs)
