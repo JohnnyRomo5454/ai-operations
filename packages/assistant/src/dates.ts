@@ -21,6 +21,12 @@ export function shortDate(at: Ms, zone: string, lang: Lang): string {
   const month = (MONTHS[lang][m - 1] ?? '').slice(0, 3);
   return lang === 'en' ? `${day}, ${month} ${d}` : `${day} ${d} ${month}`;
 }
+/** "May 25, 2023" and "25 may 2023", for what happened long ago. */
+export function oldDate(at: Ms, zone: string, lang: Lang): string {
+  const { d, m, y } = local(at, zone);
+  const month = (MONTHS[lang][m - 1] ?? '').slice(0, 3);
+  return lang === 'en' ? `${month} ${d}, ${y}` : `${d} ${month} ${y}`;
+}
 export const dayAndMonth = (at: Ms, zone: string, lang: Lang): string => {
   const { d, m } = local(at, zone);
   return lang === 'en' ? `${MONTHS.en[m - 1]} ${d}` : `${d} de ${MONTHS.es[m - 1]}`;

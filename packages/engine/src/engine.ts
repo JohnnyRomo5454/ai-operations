@@ -102,7 +102,7 @@ export class Engine {
       const id = `J-${n}`;
       result = { job: id, again: false };
       return [{ job: id, by: 'customer', fact: { type: 'opened', n, phone: message.from, lang: message.lang } }, { job: id, by: 'customer', fact: heard }];
-    });
+    }, () => (this.#phones.has(message.from) ? undefined : this.#wakeUp({ phone: message.from })));
     return result;
   }
 
@@ -114,7 +114,7 @@ export class Engine {
       if (this.state.seen.has(payment.external) || job.paid !== undefined) return [{ job: job.id, by: 'system', fact: { type: 'paid_again', external: payment.external } }];
       if (payment.amount !== job.invoice.total) return [this.#ask(job.id, { kind: 'person', by: 'billing', why: 'amount' })];
       return [{ job: job.id, by: payment.by ?? 'customer', fact: { type: 'paid', external: payment.external, amount: payment.amount } }];
-    });
+    }, () => (this.#invoices.has(payment.number) ? undefined : this.#wakeUp({ invoice: payment.number })));
   }
 
   /* ---------- what the owner does ---------- */
@@ -163,6 +163,49 @@ export class Engine {
   async tryAgain(service: ServiceId): Promise<void> {
     await this.#commit(() => (this.state.services[service].ok ? [] : [{ job: null, by: 'owner', fact: { type: 'service', service, ok: false, probe: this.#options.now() } }]));
     await this.run();
+  }
+
+  /* ---------- what ended long ago ---------- */
+
+  /**
+   * Jobs that ended before this moment leave the memory, so that a company with years of work opens as fast as a new one.
+   * They stay in the store, and come back whole if their customer writes again. Returns how many left.
+   */
+  rest(before: Ms): Promise<number> {
+    return this.#inTurn(async () => {
+      const { store, now } = this.#options;
+      const { state } = this;
+      const old = [...state.jobs.values()].filter((job) => {
+        if (!job.closed || job.changed >= before || this.busy.has(job.id)) return false;
+        // The next numbers are counted from the last ones, so whoever has them stays: the last job, invoice and event.
+        if (job.n === state.nextJob - 1 || job.invoice?.number === state.nextInvoice - 1 || job.log.at(-1)?.seq === state.seq) return false;
+        const step = next(job, state, now());
+        return !('act' in step) && step.wait === 'nobody';
+      });
+      if (!store.rest || old.length === 0) return 0;
+      await store.rest(old);
+      for (const job of old) {
+        state.jobs.delete(job.id);
+        this.#phones.delete(job.phone);
+        if (job.invoice) this.#invoices.delete(job.invoice.number);
+        this.#wake.delete(job.id);
+        this.#dirty.delete(job.id);
+        for (const event of job.log) {
+          if (event.type === 'heard' || event.type === 'paid') state.seen.delete(event.external);
+          if (event.type === 'alerted') state.alerted.delete(event.key);
+        }
+      }
+      this.#notify([]);
+      return old.length;
+    });
+  }
+
+  /** Somebody from long ago is back: their job returns with everything that happened, and goes on from there. */
+  async #wakeUp(who: { phone: string } | { invoice: number }): Promise<void> {
+    const events = await this.#options.store.wake?.(who);
+    if (!events || events.length === 0) return;
+    for (const event of events) this.#take(event);
+    this.#notify(events);
   }
 
   /* ---------- the loop ---------- */
@@ -563,9 +606,9 @@ export class Engine {
    * The only door to the state. Changes enter one after another: `make` always looks at the state as the previous one left it,
    * and what it returns is saved before anybody can see it.
    */
-  #commit(make: () => Draft[]): Promise<boolean> {
-    const work = this.#writing.then(async () => {
-      if (this.#halted) throw new Halted();
+  #commit(make: () => Draft[], first?: () => Promise<void> | undefined): Promise<boolean> {
+    return this.#inTurn(async () => {
+      await first?.();
       const drafts = make();
       if (drafts.length === 0) return false;
       const at = this.#options.now();
@@ -575,8 +618,16 @@ export class Engine {
       this.#notify(events);
       return true;
     });
-    this.#writing = work.catch(() => undefined);
-    return work;
+  }
+
+  /** One after another, in the order in which they were asked for. */
+  #inTurn<T>(work: () => Promise<T>): Promise<T> {
+    const turn = this.#writing.then(() => {
+      if (this.#halted) throw new Halted();
+      return work();
+    });
+    this.#writing = turn.catch(() => undefined);
+    return turn;
   }
 
   #take(event: Event): void {

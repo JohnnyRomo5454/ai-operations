@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { gateway, machine, PASSWORD, type Gateway, type Machine } from '../apps/server/test/machine.ts';
@@ -107,6 +108,27 @@ office('two windows at once: what one decides is seen in the other, and is decid
   await Promise.all([page, other].map((one) => one.getByRole('button', { name: 'Approve and send' }).click({ timeout: 5_000 }).catch(() => undefined)));
   for (const one of [page, other]) await expect(one.getByText('Nothing needs you')).toBeVisible();
   await expect.poll(() => company.phone.phones.get(DANA)?.filter((text) => text.includes('/c/')).length).toBe(1);
+});
+
+office('with months of work: a job that ended long ago is found, and its link opens', async ({ page, company }) => {
+  const { server } = company;
+  expect(await server.leave()).toBe(0);
+  execFileSync(process.execPath, ['--disable-warning=ExperimentalWarning', join(import.meta.dirname, '../tools/year.ts'), server.data, '60', '150']);
+  await server.on();
+  await enter(page, company);
+  await page.getByRole('searchbox').fill('J-1002');
+  await expect(page.getByRole('heading', { name: 'No job here' })).toBeVisible();
+  await page.getByRole('button', { name: /ended more than 30 days ago/ }).click();
+  await expect(page.getByRole('status')).toHaveText('1 of the older ones, now in the list');
+  await expect(page.locator('.list tbody tr')).toHaveCount(1);
+  await page.locator('.list tbody a').click();
+  await expect(page.locator('.phases')).toBeVisible();
+  const name = await page.getByRole('heading', { level: 1 }).textContent();
+  // The same link in a window that has not looked for it.
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(name ?? '');
+  await page.goto(`${server.base}/#es/job/J-9999`);
+  await expect(page.getByRole('heading', { name: 'Este trabajo no está aquí' })).toBeVisible();
 });
 
 office('every screen of the server, on a computer and on a phone', async ({ page, company }) => {

@@ -54,4 +54,8 @@ export type Store = {
   load(): Promise<Event[]>;
   /** All of them or none. When it returns, they survive a power cut. */
   append(events: Event[]): Promise<void>;
+  /** From now on, `load` leaves these jobs out: they ended long ago. A store without this keeps everything in memory. */
+  rest?(jobs: readonly Job[]): Promise<void>;
+  /** Everything about a job that was resting, and it does not rest any more. Null when there is none. */
+  wake?(who: { phone: string } | { invoice: number }): Promise<Event[] | null>;
 };

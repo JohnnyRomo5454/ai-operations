@@ -3,7 +3,7 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { onTestFinished } from 'vitest';
-import { apply, emptyState, moment, type Event, type State } from '@operations/engine';
+import { apply, emptyState, knows, moment, type Event, type State } from '@operations/engine';
 import { larkmere } from '../../../companies/larkmere.ts';
 import { larkmereWords } from '../../../companies/larkmere.words.ts';
 import { signature } from '../src/messages.ts';
@@ -164,7 +164,7 @@ export async function enter(base: string, password = PASSWORD): Promise<{ cookie
 export async function listen(base: string, cookie: string, after = 0, state: State = emptyState(larkmere)): Promise<{ state: State; numbers: number[]; stop: () => void; until: (seq: number) => Promise<void> }> {
   const gone = new AbortController();
   onTestFinished(() => gone.abort());
-  const response = await fetch(`${base}/api/live?after=${after}`, { headers: { cookie }, signal: gone.signal });
+  const response = await fetch(`${base}/api/live?after=${after}`, { headers: { cookie, 'accept-encoding': 'gzip' }, signal: gone.signal });
   if (!response.ok || !response.body) throw new Error(`The line said ${response.status}`);
   const numbers: number[] = [];
   void (async () => {
@@ -177,6 +177,7 @@ export async function listen(base: string, cookie: string, after = 0, state: Sta
       for (const part of parts) {
         if (!/^event: events$/m.test(part)) continue;
         for (const event of JSON.parse(/^data: (.*)$/m.exec(part)?.[1] ?? '[]') as Event[]) {
+          if (knows(state, event)) continue;
           numbers.push(event.seq);
           apply(state, event);
         }

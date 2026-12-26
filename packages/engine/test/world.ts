@@ -12,10 +12,25 @@ export const want = (items: Record<string, number | null>, flags: Record<string,
 export const says = (reading: Partial<Reading>): string => JSON.stringify({ asks: [], ...reading });
 export const asks = (...list: Ask[]): string => says({ asks: list });
 
+/** A store that also knows how to let a job rest, as the one of the server. */
+export class LongStore extends MemoryStore {
+  resting = new Map<string, { phone: string; invoice?: number }>();
+  override async load(): Promise<Event[]> { return (await super.load()).filter(({ job }) => job === null || !this.resting.has(job)); }
+  async rest(jobs: readonly Job[]): Promise<void> { for (const { id, phone, invoice } of jobs) this.resting.set(id, { phone, invoice: invoice?.number }); }
+  async wake(who: { phone: string } | { invoice: number }): Promise<Event[] | null> {
+    for (const [id, known] of this.resting) {
+      if ('phone' in who ? known.phone !== who.phone : known.invoice !== who.invoice) continue;
+      this.resting.delete(id);
+      return (await super.load()).filter(({ job }) => job === id);
+    }
+    return null;
+  }
+}
+
 export type World = {
   engine: Engine;
   box: Sandbox;
-  store: MemoryStore;
+  store: LongStore;
   now: Ms;
   problems: unknown[];
   /** Writes as a customer, and lets everything happen. */
@@ -38,7 +53,7 @@ export async function world(change: Partial<Options> = {}, start: Ms = TUESDAY, 
   let external = 0;
   let ids = saved?.events.length ?? 0;
   const problems: unknown[] = [];
-  const store = new MemoryStore(saved?.events);
+  const store = new LongStore(saved?.events);
   const w = { now: start, problems, store } as World;
   const now = (): Ms => w.now;
   const company = change.company ?? larkmere;

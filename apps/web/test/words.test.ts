@@ -7,7 +7,7 @@ import { larkmereSample } from '../../../companies/larkmere.sample.ts';
 import { larkmereWords } from '../../../companies/larkmere.words.ts';
 import { toCsv, rowsOf } from '../src/log.tsx';
 import { turnsOf } from '../src/record.ts';
-import { ballName, ballOf, causeText, comingUp, customerName, decisionShort, decisionText, deedText, since, stageName, whatIsIt, whenTo } from '../src/tell.ts';
+import { ballName, ballOf, causeText, comingUp, customerName, dayOf, decisionShort, decisionText, deedText, since, stageName, whatIsIt, whenTo } from '../src/tell.ts';
 
 const reader = makeReader(larkmereWords);
 
@@ -102,6 +102,12 @@ describe('times', () => {
     expect(since(now - 12 * 60_000, now, zone, 'es')).toBe('12 min');
     expect(since(now - 3 * HOUR, now, zone, 'en')).toBe('3 h');
     expect(since(now - 24 * HOUR, now, zone, 'es')).toBe('Ayer');
+    // Long ago, a day without its year could be of any.
+    const old = now - 400 * 24 * HOUR;
+    expect(since(old, now, zone, 'en')).toMatch(/^[A-Z][a-z]{2} \d{1,2}, \d{4}$/);
+    expect(since(old, now, zone, 'es')).toMatch(/^\d{1,2} [a-z]{3} \d{4}$/);
+    expect(dayOf(old, now, zone, 'es')).toMatch(/ de \d{4}$/);
+    expect(dayOf(now, now, zone, 'en')).not.toMatch(/\d{4}/);
     expect(when(now + 7 * HOUR, 'en')).toBe('today at 5:00 PM');
     expect(when(now + 24 * HOUR, 'en')).toBe('tomorrow at 10:00 AM');
     expect(when(now + 72 * HOUR, 'es')).toBe('el vie 6 nov a las 10:00 a. m.');

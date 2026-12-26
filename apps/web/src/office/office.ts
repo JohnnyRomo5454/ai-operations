@@ -1,4 +1,4 @@
-import { apply, emptyState, type Act, type AgentId, type Company, type Event, type Lang, type Ms, type Rules, type ServiceId, type Settlement, type State } from '@operations/engine';
+import { apply, emptyState, knows, type Act, type AgentId, type Company, type Event, type Lang, type Ms, type Rules, type ServiceId, type Settlement, type State } from '@operations/engine';
 import type { Desk } from '../desk.ts';
 
 /**
@@ -73,13 +73,26 @@ export class Office implements Desk {
     }
   }
 
+  /** Brings the jobs that ended long ago and have these words. Returns how many. */
+  look = async (text: string): Promise<number> => {
+    const answer = await fetch(`/api/older?find=${encodeURIComponent(text)}`);
+    if (!answer.ok) throw new Error(`The server answered ${answer.status}`);
+    const { events } = (await answer.json()) as { events: Event[] };
+    this.#add(events);
+    return new Set(events.map(({ job }) => job)).size;
+  };
+
+  /** After a cut, the line brings again what was in the air: what is already known is not applied twice. */
+  #add(events: readonly Event[]): void {
+    for (const event of events) if (!knows(this.state, event)) apply(this.state, event);
+    this.#changed();
+  }
+
   #listen(): void {
     const line = new EventSource(`/api/live?after=${this.state.seq}`);
     this.#line = line;
     line.addEventListener('events', ({ data }: MessageEvent<string>) => {
-      // After a cut, the line brings again what was in the air: what is already known is not applied twice.
-      for (const event of JSON.parse(data) as Event[]) if (event.seq > this.state.seq) apply(this.state, event);
-      this.#changed();
+      this.#add(JSON.parse(data) as Event[]);
     });
     line.addEventListener('busy', ({ data }: MessageEvent<string>) => {
       this.busy = new Map((JSON.parse(data) as [string, AgentId, Act][]).map(([job, by, act]) => [job, { by, act }]));

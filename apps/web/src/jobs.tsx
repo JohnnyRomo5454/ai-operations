@@ -75,6 +75,23 @@ export function Jobs(): ReactNode {
         </table>
       )}
       {shown.length > rows && <p className="more"><Button onClick={() => setRows(rows + ROWS * 2)}>{t('more')} <span>({shown.length - rows})</span></Button></p>}
+      {desk.look && list.length > 0 && (group === 'all' || group === 'closed') && <Older key={query} look={desk.look} query={query} />}
     </div>
+  );
+}
+
+/** Jobs that ended long ago are not in the screen, so that it opens fast. This brings the ones that have the words of the search. */
+function Older({ look, query }: { look: (text: string) => Promise<number>; query: string }): ReactNode {
+  const { t, L } = useText();
+  const [found, setFound] = useState<number | 'looking' | 'failed' | null>(null);
+  const search = (): void => {
+    setFound('looking');
+    look(query).then(setFound, () => setFound('failed'));
+  };
+  return (
+    <p className="more" role="status">
+      {typeof found === 'number' ? <span>{found === 0 ? L('None of the older ones matches', 'Ninguno de los anteriores coincide') : L(`${found} of the older ones, now in the list`, `${found} de los anteriores, ya en la lista`)}</span>
+        : <><Button disabled={found === 'looking'} onClick={search}>{found === 'looking' && <Dots />}{t('older')}</Button>{found === 'failed' && <span className="error">{L('The server did not answer. Try again.', 'El servidor no respondió. Prueba otra vez.')}</span>}</>}
+    </p>
   );
 }

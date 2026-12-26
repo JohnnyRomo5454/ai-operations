@@ -250,7 +250,7 @@ const aReading = fc.record({
 });
 type Move =
   | { do: 'write'; reading: object; phone: number } | { do: 'accept' | 'slot' | 'pay' | 'take' | 'give' | 'restart'; phone: number }
-  | { do: 'settle'; how: Settlement; phone: number } | { do: 'pass'; hours: number } | { do: 'break' | 'mend'; service: 'ai' | 'messages' | 'calendar' | 'payments' | 'alerts' }
+  | { do: 'settle'; how: Settlement; phone: number } | { do: 'pass'; hours: number } | { do: 'rest' } | { do: 'break' | 'mend'; service: 'ai' | 'messages' | 'calendar' | 'payments' | 'alerts' }
   | { do: 'pause' | 'resume'; agent: 'desk' | 'sales' | 'scheduling' | 'billing' };
 const phone = fc.integer({ min: 0, max: 2 });
 const aMove: fc.Arbitrary<Move> = fc.oneof(
@@ -259,6 +259,7 @@ const aMove: fc.Arbitrary<Move> = fc.oneof(
   { weight: 1, arbitrary: fc.record({ do: fc.constantFrom('take' as const, 'give' as const, 'restart' as const), phone }) },
   { weight: 4, arbitrary: fc.record({ do: fc.constant('settle' as const), phone, how: fc.constantFrom<Settlement>({ how: 'approve' }, { how: 'change', prices: [10_000, 20_000, 30_000, 40_000] }, { how: 'change', off: 5 }, { how: 'refuse' }, { how: 'take' }, { how: 'let' }, { how: 'done' }, { how: 'not_yet' }, { how: 'answer', text: 'Yes.', keep: true }) }) },
   { weight: 3, arbitrary: fc.record({ do: fc.constant('pass' as const), hours: fc.constantFrom(1, 26, 80) }) },
+  { weight: 1, arbitrary: fc.record({ do: fc.constant('rest' as const) }) },
   { weight: 1, arbitrary: fc.record({ do: fc.constantFrom('break' as const, 'mend' as const), service: fc.constantFrom('ai' as const, 'messages' as const, 'calendar' as const, 'payments' as const, 'alerts' as const) }) },
   { weight: 1, arbitrary: fc.record({ do: fc.constantFrom('pause' as const, 'resume' as const), agent: fc.constantFrom('desk' as const, 'sales' as const, 'scheduling' as const, 'billing' as const) }) },
 );
@@ -313,6 +314,8 @@ describe('anything, in any order', () => {
           else if (move.do === 'give' && job) await w.engine.giveBack(job.id);
           else if (move.do === 'settle' && job?.open[0]) await w.engine.settle(job.open[0].id, move.how);
           else if (move.do === 'restart') await w.restart();
+          // Here a job rests as soon as it ends. In a real company, a month later.
+          else if (move.do === 'rest') await w.engine.rest(w.now + 1);
           else if (move.do === 'pass') await w.pass(move.hours * HOUR);
           else if (move.do === 'break') w.box.off.add(move.service);
           else if (move.do === 'mend') w.box.off.delete(move.service);

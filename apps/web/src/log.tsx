@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { money, type Event, type Job, type Lang, type State, type Who } from '@operations/engine';
 import { Button, Empty, Icon } from './bits.tsx';
 import { useDesk } from './desk.ts';
@@ -56,11 +56,14 @@ const plain = (text: string): string => text.toLowerCase().normalize('NFD').repl
 
 export function Log(): ReactNode {
   const desk = useDesk();
-  const { lang, t } = useText();
+  const { lang, t, L } = useText();
   const [who, setWho] = useState<Who | 'all'>('all');
   const [query, setQuery] = useState('');
   const [count, setCount] = useState(PAGE);
-  const all = rowsOf(desk.state, desk.zone, lang);
+  const { state, zone, version } = desk;
+  // The state is the same object all the time: its version says that there is something new.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const all = useMemo(() => rowsOf(state, zone, lang), [state, zone, lang, version]);
   const words = plain(query).split(/\s+/).filter(Boolean);
   const rows = all.filter(({ event, job, what, why }) => (who === 'all' || event.by === who) && (words.length === 0 || words.every((word) => plain(`${job ? customerName(job, lang) : ''} ${job?.id ?? ''} ${what} ${why ?? ''}`).includes(word))));
   const now = desk.now();
@@ -91,6 +94,7 @@ export function Log(): ReactNode {
         </table>
       )}
       {rows.length > count && <p className="more"><Button onClick={() => setCount(count + PAGE * 3)}>{t('more')} <span>({rows.length - count})</span></Button></p>}
+      {desk.look && rows.length <= count && <p className="more">{L('This is what is open, and what ended in the last 30 days. For something older, look for the customer in Jobs.', 'Esto es lo que está abierto y lo que terminó en los últimos 30 días. Para algo anterior, busca al cliente en Trabajos.')}</p>}
     </div>
   );
 }

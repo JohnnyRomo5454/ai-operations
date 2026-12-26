@@ -3,7 +3,7 @@ import { mkdirSync } from 'node:fs';
 import type { Server } from 'node:http';
 import { join } from 'node:path';
 import { makeReader, voice, type Words } from '@operations/assistant';
-import { Engine, type Company, type Services } from '@operations/engine';
+import { DAY, Engine, type Company, type Services } from '@operations/engine';
 import { Budget } from './budget.ts';
 import { claude } from './claude.ts';
 import { copyToday, nextCopy } from './copies.ts';
@@ -25,6 +25,9 @@ export type Around = {
   /** Changes a service in the tests. */
   services?: Partial<Services>;
 };
+
+/** A job that ended this long ago leaves the memory. It stays in the database, and comes back if the customer writes. */
+const RESTS_AFTER = 30 * DAY;
 
 export type Office = { server: Server; engine: Engine; go: () => void; close: () => Promise<void> };
 
@@ -54,7 +57,10 @@ export async function openOffice(settings: Settings, { company, words, fetch, no
     alerts: phone?.alerts ?? { tell: async ({ key }) => ({ ref: key }) },
     ...other,
   };
-  const engine: Engine = await Engine.open({ company, store: sqliteStore(db), services, voice, now, id: randomUUID, together: 8, report });
+  const store = sqliteStore(db);
+  const engine: Engine = await Engine.open({ company, store, services, voice, now, id: randomUUID, together: 8, report });
+
+  await engine.rest(now() - RESTS_AFTER);
 
   let timer: NodeJS.Timeout | undefined;
   let copyAt = nextCopy(now(), company.timeZone);
@@ -65,6 +71,7 @@ export async function openOffice(settings: Settings, { company, words, fetch, no
     if (now() >= copyAt) {
       copyAt = nextCopy(now(), company.timeZone);
       try { copyToday(db, settings.folder, now(), company.timeZone); } catch (problem) { report(problem); }
+      engine.rest(now() - RESTS_AFTER).catch(report);
     }
     engine.run().catch(report).finally(() => {
       clearTimeout(timer);
@@ -72,11 +79,10 @@ export async function openOffice(settings: Settings, { company, words, fetch, no
     });
   };
 
-  const after = db.prepare('SELECT body FROM events WHERE seq > ? ORDER BY seq');
   const server = createOffice({
     engine, sessions: new Sessions({ db, password: settings.password, now }), doors, screens: settings.screens, go,
     secret: settings.secret, url: settings.url, lang: settings.lang, proxy: settings.proxy,
-    history: (seq) => (after.all(seq) as { body: string }[]).map(({ body }) => body),
+    older: store.find,
     log: ({ status, method, path, ms }) => { if (status >= 400 || method === 'POST') print(JSON.stringify({ at: new Date(now()).toISOString(), status, method, path, ms })); },
   });
 

@@ -29,7 +29,8 @@ export function emptyState(company: Company): State {
  * A job is never changed in place: whoever holds the old one keeps seeing it as it was.
  */
 export function apply(state: State, event: Event): void {
-  state.seq = event.seq;
+  // The events of a job that comes back after a long time are older than the last one.
+  state.seq = Math.max(state.seq, event.seq);
   if (event.job === null) {
     state.log.push(event);
     company(state, event);
@@ -53,6 +54,12 @@ export function apply(state: State, event: Event): void {
   const after = change({ ...before, log: [...before.log, event] }, event, state);
   if (event.type !== 'alerted') after.changed = event.at;
   state.jobs.set(event.job, after);
+}
+
+/** This event is already in the state. The events of each job arrive in order, although a whole job can arrive late. */
+export function knows(state: State, { job, seq }: Event): boolean {
+  const log = job === null ? state.log : state.jobs.get(job)?.log;
+  return (log?.at(-1)?.seq ?? 0) >= seq;
 }
 
 function company(state: State, event: Event): void {

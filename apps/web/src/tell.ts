@@ -1,5 +1,5 @@
-import { agentName, atHour, clock, customerName, decisionText, invoiceName, longDate, PERSON, round, serviceName, shortDate, topicText } from '@operations/assistant';
-import { DAY, daysBetween, describe, HOUR, MINUTE, money, next, type AgentId, type Ask, type Decision, type Event, type Job, type Lang, type Line, type Message, type Ms, type ServiceId, type State, type Step } from '@operations/engine';
+import { agentName, atHour, clock, customerName, decisionText, invoiceName, longDate, oldDate, PERSON, round, serviceName, shortDate, topicText } from '@operations/assistant';
+import { DAY, daysBetween, describe, HOUR, local, MINUTE, money, next, type AgentId, type Ask, type Decision, type Event, type Job, type Lang, type Line, type Message, type Ms, type ServiceId, type State, type Step } from '@operations/engine';
 import type { Cause } from './record.ts';
 
 export { agentName, customerName, decisionShort, decisionText, neededText, serviceName, whatIsIt, whoName } from '@operations/assistant';
@@ -16,14 +16,22 @@ const firstName = (job: Job, lang: Lang): string => job.name?.split(' ')[0] ?? p
 
 /* ---------- time ---------- */
 
-/** "now", "12 min", "3 h", "Yesterday", "Tue, Dec 15". */
+/** After half a year, a date without its year could be of any. */
+const LONG_AGO = 180 * DAY;
+const dateOf = (at: Ms, now: Ms, zone: string, lang: Lang): string => (now - at > LONG_AGO ? oldDate(at, zone, lang) : shortDate(at, zone, lang));
+/** The day, as a title: "Thursday, January 27", and with its year when it was long ago. */
+export function dayOf(at: Ms, now: Ms, zone: string, lang: Lang): string {
+  const day = longDate(at, zone, lang);
+  return now - at > LONG_AGO ? `${day}${lang === 'en' ? ', ' : ' de '}${local(at, zone).y}` : day;
+}
+/** "now", "12 min", "3 h", "Yesterday", "Tue, Dec 15", "Dec 15, 2023". */
 export function since(at: Ms, now: Ms, zone: string, lang: Lang): string {
   const gone = now - at;
   if (gone < 45_000) return pick(lang)('Just now', 'Ahora');
   if (gone < 55 * MINUTE) return `${Math.max(1, Math.round(gone / MINUTE))} min`;
   const days = daysBetween(at, now, zone);
   if (days === 0 || gone < 6 * HOUR) return `${Math.max(1, Math.round(gone / HOUR))} h`;
-  return days === 1 ? pick(lang)('Yesterday', 'Ayer') : shortDate(at, zone, lang);
+  return days === 1 ? pick(lang)('Yesterday', 'Ayer') : dateOf(at, now, zone, lang);
 }
 /** When it is not of today, the day goes before the hour. */
 export function moment(at: Ms, now: Ms, zone: string, lang: Lang): string {
@@ -31,7 +39,7 @@ export function moment(at: Ms, now: Ms, zone: string, lang: Lang): string {
   const hour = clock(at, zone, lang);
   if (days === 0) return hour;
   if (days === 1) return `${pick(lang)('Yesterday', 'Ayer')}, ${hour}`;
-  return days === -1 ? `${pick(lang)('Tomorrow', 'Mañana')}, ${hour}` : `${shortDate(at, zone, lang)}, ${hour}`;
+  return days === -1 ? `${pick(lang)('Tomorrow', 'Mañana')}, ${hour}` : `${dateOf(at, now, zone, lang)}, ${hour}`;
 }
 
 /* ---------- where each job is ---------- */
@@ -309,5 +317,4 @@ export function doingText(act: string, lang: Lang): string {
 export const wordsOf = (message: Pick<Message, 'text' | 'alt'>, lang: Lang, own: boolean): string => (own ? message.text : (message.alt?.[lang] ?? message.text));
 
 export { topicText };
-export const dayOf = (at: Ms, zone: string, lang: Lang): string => longDate(at, zone, lang);
 export const DAYS = DAY;

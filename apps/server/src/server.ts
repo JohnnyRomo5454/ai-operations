@@ -1,8 +1,8 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { readdirSync, readFileSync } from 'node:fs';
 import { extname, join, relative } from 'node:path';
-import { gzipSync } from 'node:zlib';
-import type { Engine, Lang } from '@operations/engine';
+import { constants, createGzip, gzipSync } from 'node:zlib';
+import type { Engine, Event, Lang } from '@operations/engine';
 import { act } from './actions.ts';
 import { customerPage, PAGE_STYLE, tapFrom } from './customer.ts';
 import { isSigned } from './messages.ts';
@@ -19,8 +19,8 @@ export type OfficeOptions = {
   proxy: boolean;
   /** The folder with the screens, already built. */
   screens: string;
-  /** The events that are written after a number, each one as text. */
-  history: (after: number) => string[];
+  /** Everything about the jobs that ended long ago and have these words. */
+  older: (text: string) => Event[];
   /** Something arrived: the agents may have work. */
   go: () => void;
   /** Hours, codes and paths. Never what somebody wrote. */
@@ -34,7 +34,7 @@ const WINDOWS = 50;
 
 /** The only door: the screens of the owner, the page of each customer, and what other systems send. */
 export function createOffice(options: OfficeOptions): Server {
-  const { engine, sessions, doors, secret, url, lang, proxy, screens, history, go, log } = options;
+  const { engine, sessions, doors, secret, url, lang, proxy, screens, older, go, log } = options;
   const secure = url.startsWith('https://');
   const files = readScreens(screens);
   let windows = 0;
@@ -103,39 +103,59 @@ export function createOffice(options: OfficeOptions): Server {
     if (!sessions.has(cookie)) return answer(response, 401, { problem: 'enter' });
     if (name === 'company') return answer(response, 200, { company: engine.state.company, lang });
     if (name === 'live') return live(request, response, query);
+    if (name === 'older') return answer(response, 200, { events: older((query.get('find') ?? '').slice(0, 200)) });
     answer(response, 404, { problem: 'There is nothing here' });
   }
 
   /** What happened until now, and then each thing when it happens. The screen builds the state with the same code as the engine. */
-  function live(request: IncomingMessage, response: ServerResponse, query: URLSearchParams): void {
+  async function live(request: IncomingMessage, response: ServerResponse, query: URLSearchParams): Promise<void> {
     if (windows >= WINDOWS) return answer(response, 503, { problem: 'There are too many windows open' });
     windows += 1;
-    response.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', 'x-accel-buffering': 'no' });
-    const tell = (event: string, data: string, id?: number): void => {
-      // A window that does not listen is closed, instead of keeping for it everything that happens.
-      if (response.writableLength > 8_000_000) return void response.destroy();
-      response.write(`${id === undefined ? '' : `id: ${id}\n`}event: ${event}\ndata: ${data}\n\n`);
-    };
+    const small = /\bgzip\b/.test(String(request.headers['accept-encoding'] ?? ''));
+    response.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', 'x-accel-buffering': 'no', ...(small ? { 'content-encoding': 'gzip' } : {}) });
+    const zip = small ? createGzip({ flush: constants.Z_SYNC_FLUSH }) : null;
+    zip?.pipe(response);
+    const out = zip ?? response;
+    /** False when the window cannot keep up. */
+    const tell = (event: string, data: string, id?: number): boolean => out.write(`${id === undefined ? '' : `id: ${id}\n`}event: ${event}\ndata: ${data}\n\n`);
     const busy = (): string => JSON.stringify([...engine.busy].map(([job, { act: doing, by }]) => [job, by, doing]));
-    const after = Number(request.headers['last-event-id'] ?? query.get('after') ?? 0) || 0;
-    const past = history(after);
-    for (let from = 0; from < past.length; from += 400) {
-      const some = past.slice(from, from + 400);
-      tell('events', `[${some.join(',')}]`, after + from + some.length);
-    }
-    tell('busy', busy());
+
+    let gone = false;
     let last = '';
+    let carryOn: (() => void) | undefined;
+    out.on('drain', () => carryOn?.());
+    /** What happens while the history is on its way waits for its turn: a job is always told in order. */
+    let waiting: { events: string; id: number }[] | null = [];
     const stop = engine.subscribe((events) => {
-      if (events.length > 0) tell('events', JSON.stringify(events), events.at(-1)?.seq);
+      if (events.length > 0) {
+        const one = { events: JSON.stringify(events), id: engine.state.seq };
+        if (waiting) waiting.push(one);
+        else tell('events', one.events, one.id);
+      }
       const now = busy();
-      if (now !== last) tell('busy', (last = now));
+      if (!waiting && now !== last) tell('busy', (last = now));
+      // A window that does not listen is closed, instead of keeping for it everything that happens. It will call again.
+      if (!waiting && out.writableLength + response.writableLength > 8_000_000) response.destroy();
     });
-    const beat = setInterval(() => response.write(': \n\n'), 20_000);
+    const beat = setInterval(() => out.write(': \n\n'), 20_000);
     response.on('close', () => {
+      gone = true;
       windows -= 1;
       clearInterval(beat);
       stop();
+      zip?.destroy();
+      carryOn?.();
     });
+
+    const past = since(engine, Number(request.headers['last-event-id'] ?? query.get('after') ?? 0) || 0);
+    for (let from = 0; from < past.length && !gone; from += 400) {
+      const some = past.slice(from, from + 400);
+      if (!tell('events', JSON.stringify(some), some.at(-1)?.seq)) await new Promise<void>((resolve) => { carryOn = resolve; });
+    }
+    if (gone) return;
+    for (const { events, id } of waiting) tell('events', events, id);
+    waiting = null;
+    tell('busy', (last = busy()));
   }
 
   /* ---------- the customer ---------- */
@@ -189,6 +209,16 @@ export function createOffice(options: OfficeOptions): Server {
     }
     answer(response, 404, { problem: 'There is nothing here' });
   }
+}
+
+/**
+ * Everything that a window lacks if it knows until this number. A job that moved since then goes whole: it may have come back
+ * from long ago, and then the window never had it. What it already knows, it leaves out by itself.
+ */
+function since({ state }: Engine, after: number): Event[] {
+  const events = state.log.filter(({ seq }) => seq > after);
+  for (const { log } of state.jobs.values()) if ((log.at(-1)?.seq ?? 0) > after) events.push(...log);
+  return events.sort((a, b) => a.seq - b.seq);
 }
 
 /** What is not an address is a page that does not exist. */

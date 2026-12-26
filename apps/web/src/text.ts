@@ -37,6 +37,8 @@ const WORDS = {
   seeAll: ['See all the jobs', 'Ver todos los trabajos'],
   newCustomerName: ['New customer', 'Cliente nuevo'],
   more: ['Show more', 'Mostrar más'],
+  older: ['Look in the ones that ended more than 30 days ago', 'Buscar en los que terminaron hace más de 30 días'],
+  looking: ['Looking for it', 'Buscando'],
 
   // One job
   story: ['The record of this job', 'El registro de este trabajo'],

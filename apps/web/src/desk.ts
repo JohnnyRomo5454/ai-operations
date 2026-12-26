@@ -21,6 +21,8 @@ export type Desk = {
   setRule(rule: keyof Rules, to: number): Promise<boolean>;
   forget(topic: string): Promise<boolean>;
   tryAgain(service: ServiceId): Promise<void>;
+  /** Brings from the server the jobs that ended long ago and have these words. The demo has none. */
+  look?(text: string): Promise<number>;
 };
 
 export const DeskContext = createContext<Desk | null>(null);

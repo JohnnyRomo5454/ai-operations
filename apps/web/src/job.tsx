@@ -1,5 +1,4 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { longDate } from '@operations/assistant';
 import { money, RETRY, type Job } from '@operations/engine';
 import { Button, Dots, Empty, Hour, Icon } from './bits.tsx';
 import { DecisionCard, QuoteTable } from './decision.tsx';
@@ -7,16 +6,32 @@ import { useDemo } from './demo/context.ts';
 import { useDesk } from './desk.ts';
 import { phaseOf, PHASES, turnsOf, type Cause, type Deed, type Turn } from './record.ts';
 import { go, link } from './router.ts';
-import { agentName, ballOf, causeText, comingUp, customerName, deedText, doingText, stageName, whatIsIt, wordsOf } from './tell.ts';
+import { agentName, ballOf, causeText, comingUp, customerName, dayOf, deedText, doingText, stageName, whatIsIt, wordsOf } from './tell.ts';
 import { useText } from './text.ts';
 
 export function JobScreen({ id }: { id: string }): ReactNode {
   const desk = useDesk();
   const demo = useDemo();
-  const { lang, t } = useText();
   const job = desk.state.jobs.get(id);
-  if (!job) return <div className="screen"><Empty whole title={t('notFound')}><p>{t(demo ? 'notFoundDemo' : 'notFoundHint')}</p><Button onClick={() => go(lang, { screen: 'jobs' })}>{t('seeAll')}</Button></Empty></div>;
+  if (!job) return desk.look ? <Missing key={id} id={id} look={desk.look} /> : <NotHere demo={demo !== null} />;
   return <Record key={id} job={job} />;
+}
+
+function NotHere({ demo }: { demo: boolean }): ReactNode {
+  const { lang, t } = useText();
+  return <div className="screen"><Empty whole title={t('notFound')}><p>{t(demo ? 'notFoundDemo' : 'notFoundHint')}</p><Button onClick={() => go(lang, { screen: 'jobs' })}>{t('seeAll')}</Button></Empty></div>;
+}
+
+/** A link to a job that ended long ago: the screen does not have it, and the server does. */
+function Missing({ id, look }: { id: string; look: (text: string) => Promise<number> }): ReactNode {
+  const { t } = useText();
+  const [looked, setLooked] = useState(false);
+  useEffect(() => {
+    let here = true;
+    void look(id).catch(() => 0).then(() => { if (here) setLooked(true); });
+    return () => { here = false; };
+  }, [id, look]);
+  return looked ? <NotHere demo={false} /> : <p className="screen" role="status"><Dots />{t('looking')}</p>;
 }
 
 function Record({ job }: { job: Job }): ReactNode {
@@ -112,11 +127,12 @@ function TurnRow({ turn, before, job, last }: { turn: Turn; before?: Turn; job: 
   const at = turn.causes[0]?.at ?? turn.deeds[0]?.at ?? job.at;
   const old = before?.causes[0]?.at ?? before?.deeds[0]?.at;
   // The day is said when it changes, and not in every line.
-  const day = longDate(at, desk.zone, lang);
+  const dayAt = (moment: number): string => dayOf(moment, desk.now(), desk.zone, lang);
+  const day = dayAt(at);
   // What waits for the owner goes at the end, where it is seen: what the agents did meanwhile is not more important.
   const waits = ({ decision }: Deed): boolean => decision !== undefined && job.open.some(({ id }) => id === decision.id);
   const deeds = [...turn.deeds.filter((deed) => !waits(deed)), ...turn.deeds.filter(waits)];
-  const newDay = old === undefined ? day !== longDate(desk.now(), desk.zone, lang) : longDate(old, desk.zone, lang) !== day;
+  const newDay = dayAt(old ?? desk.now()) !== day;
   return (
     <>
       {newDay && <li className="day"><span>{day.charAt(0).toUpperCase() + day.slice(1)}</span></li>}

@@ -6,6 +6,6 @@ export * from './crews.ts';
 export { AGENTS, GIVE_UP, may, needsOwner, REMINDERS, RETRY, awake, type Act } from './rules.ts';
 export { contact, next, question, type Step } from './next.ts';
 export { CHOICES, settleReading } from './respond.ts';
-export { apply, emptyState } from './state.ts';
+export { apply, emptyState, knows } from './state.ts';
 export { Engine, Halted, summarize, type Options, type Voice } from './engine.ts';
 export { ServiceError, type Alert, type ReadInput, type Receipt, type Services, type Store, type Summary } from './services.ts';
