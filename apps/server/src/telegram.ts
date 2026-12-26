@@ -1,5 +1,5 @@
 import { customerName, decisionText, serviceName, whatIsIt } from '@operations/assistant';
-import { money, ServiceError, type Alert, type Decision, type Job, type Lang, type Services, type Settlement, type State } from '@operations/engine';
+import { choicesOf, money, ServiceError, type Alert, type Decision, type Job, type Lang, type Services, type Settlement, type State } from '@operations/engine';
 import type { Database, Notes } from './database.ts';
 
 /*
@@ -61,7 +61,7 @@ export function telegram({ token, chat, lang, url, db, notes, fetch, state, sett
       const { title, why } = decisionText(decision, job, state(), lang);
       const said = decision.kind === 'answer' || decision.kind === 'person' ? job.messages.findLast(({ from }) => from === 'customer')?.text : undefined;
       const text = [`${again ? L('Still waiting. ', 'Todavía te espera. ') : ''}${title}`, `${customerName(job, lang)}. ${whatIsIt(job, state(), lang)}`, ...lines(job, decision, lang), ...(said ? [`«${said.slice(0, 600)}»`] : []), why].join('\n');
-      const touches = (TOUCH[decision.kind] ?? []).map((how): Button => ({ text: NAMES[how], callback_data: `${how}:${decision.id}` }));
+      const touches = (TOUCH[decision.kind] ?? []).filter((how) => choicesOf(decision).includes(how)).map((how): Button => ({ text: NAMES[how], callback_data: `${how}:${decision.id}` }));
       return { text, buttons: [touches, open(job.id)].filter((row) => row.length > 0) };
     }
     if (alert.about === 'service') return { text: L(`${serviceName(alert.service, 'en')}: not answering. ${alert.waiting} ${alert.waiting === 1 ? 'job is' : 'jobs are'} waiting, and they continue by themselves when it is back.`, `${serviceName(alert.service, 'es')}: no responde. ${alert.waiting} ${alert.waiting === 1 ? 'trabajo espera' : 'trabajos esperan'}, y siguen solos cuando vuelva.`), buttons: [] };

@@ -1,5 +1,5 @@
-import { afterSettling, CHOICES, respond, settleReading, writeQuote, type Asked } from './respond.ts';
-import { next, question, type Step } from './next.ts';
+import { afterSettling, choicesOf, respond, settleReading, writeQuote, type Asked } from './respond.ts';
+import { atRest, next, question, type Step } from './next.ts';
 import { AGENTS, awake, hours, PROBE, REMINDERS, RETRY, type Act } from './rules.ts';
 import { ServiceError, type Alert, type Services, type Store, type Summary } from './services.ts';
 import { apply, emptyState } from './state.ts';
@@ -116,11 +116,11 @@ export class Engine {
       const byHand = job.log.some((event) => event.type === 'paid' && event.by === 'owner' && event.external === `owner-${number}` && event.amount === amount);
       if (this.state.seen.has(external) || byHand) return [{ job: job.id, by: 'system', fact: { type: 'paid_again', external } }];
       const twice = job.paid !== undefined || job.invoice?.number !== number;
-      if (!twice && amount === job.invoice?.total) return [{ job: job.id, by, fact: { type: 'paid', external, amount } }];
+      if (!twice && amount === job.invoice?.total) return [{ job: job.id, by, fact: { type: 'paid', external, amount } }, ...(job.closed ? [{ job: job.id, by: 'system', fact: { type: 'reopened' } } satisfies Draft] : [])];
       // It is money of somebody, and no agent decides what to do with it.
       return [
         { job: job.id, by, fact: { type: 'odd_payment', external, number, amount } },
-        ...(job.closed ? [{ job: job.id, by: 'system', fact: { type: 'reopened' } } satisfies Draft] : []),
+        ...(job.closed ? [{ job: job.id, by: 'system', fact: { type: 'reopened', aside: true } } satisfies Draft] : []),
         this.#ask(job.id, { kind: 'person', by: 'billing', why: twice ? 'twice' : 'amount', amount }),
       ];
     }, () => (this.#invoices.has(payment.number) ? undefined : this.#wakeUp({ invoice: payment.number })));
@@ -153,7 +153,7 @@ export class Engine {
       for (const job of this.state.jobs.values()) {
         const decision = job.open.find((other) => other.id === id);
         if (!decision) continue;
-        if (!CHOICES[decision.kind].includes(settlement.how)) return [];
+        if (!choicesOf(decision).includes(settlement.how)) return [];
         const { facts, own, lines } = afterSettling(job, decision, settlement, this.#options.now());
         const drafts: Draft[] = [{ job: job.id, by: 'owner', fact: { type: 'settled', decision: id, settlement } }];
         for (const fact of facts) drafts.push({ job: job.id, by: 'owner', fact });
@@ -445,11 +445,11 @@ export class Engine {
       }
       case 'unbook': {
         const { visit, leaving } = job;
-        if (!visit?.ref || !leaving) return;
+        if (!visit?.ref || !(leaving || job.closed)) return;
         const { ref, slot } = visit;
         return call(
           () => services.calendar.cancel({ key: `${job.id}/leave/${ref}`, ref }),
-          (_done, now) => [{ type: 'unbooked', slot, why: leaving }, ...(leaving === 'cancel' ? [{ type: 'closed', as: 'cancelled' } satisfies Fact, this.#said(now, by, [{ say: 'cancelled' }])] : [])],
+          (_done, now) => [{ type: 'unbooked', slot, why: leaving ?? 'closed' }, ...(leaving === 'cancel' ? [{ type: 'closed', as: 'cancelled' } satisfies Fact, this.#said(now, by, [{ say: 'cancelled' }])] : [])],
         );
       }
       case 'remind_visit':
@@ -484,6 +484,8 @@ export class Engine {
       }
       case 'give_up':
         return void (await save(() => [{ type: 'closed', as: 'no_answer' }]));
+      case 'end_again':
+        return void (await save((now) => (now.aside && now.open.length === 0 ? [{ type: 'closed', as: now.aside }] : [])));
       case 'deliver': {
         const message = job.messages.find((one) => one.from !== 'customer' && one.sent === undefined && !one.dropped);
         if (!message) return;
@@ -601,7 +603,7 @@ export class Engine {
       const { service } = due;
       let waiting = 0;
       for (const job of this.state.jobs.values()) {
-        const step = job.closed ? null : next(job, this.state, this.#options.now());
+        const step = atRest(job) ? null : next(job, this.state, this.#options.now());
         if (step && ('act' in step ? step.act === 'say_sorry' : step.wait === 'service' && step.service === service)) waiting += 1;
       }
       return { key: due.key, about: 'service', service, waiting };
@@ -669,7 +671,7 @@ export class Engine {
     }
     this.#dirty.add(COMPANY);
     // A rule, an agent or a service changes what every open job can do.
-    if (event.type !== 'alerted' && event.type !== 'learned' && event.type !== 'forgot') for (const job of this.state.jobs.values()) if (!job.closed) this.#dirty.add(job.id);
+    if (event.type !== 'alerted' && event.type !== 'learned' && event.type !== 'forgot') for (const job of this.state.jobs.values()) if (!atRest(job)) this.#dirty.add(job.id);
   }
 
   #notify(events: readonly Event[]): void {

@@ -36,6 +36,8 @@ export const PERSON: Record<PersonWhy, [string, string, string, string]> = {
   twice: ['paid twice', 'pagó dos veces', 'That invoice was already paid.', 'Esa factura ya estaba pagada.'],
   refused: ['could not be reached', 'no se pudo contactar', 'The service said it can’t be done, so it isn’t tried again.', 'El servicio respondió que no se puede, así que no se vuelve a intentar.'],
   more_work: ['wants to add work', 'quiere agregar trabajo', 'The quote was already accepted, and an accepted quote never changes.', 'La cotización ya está aceptada, y una cotización aceptada no cambia.'],
+  new_address: ['gave another address', 'dio otra dirección', 'The calendar still has the first one, and agents don’t change it there.', 'La agenda todavía tiene la primera, y los agentes no la cambian ahí.'],
+  opted_out: ['asked for no more messages', 'pidió no recibir más mensajes', 'There is work under way, and agents don’t write to them any more.', 'Hay un trabajo en marcha, y los agentes ya no le escriben.'],
   no_times: ['couldn’t get a date', 'no consiguió una fecha', 'No crew is free in the next three months.', 'Ningún equipo está libre en los próximos tres meses.'],
 };
 

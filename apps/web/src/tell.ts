@@ -73,7 +73,8 @@ export function ballName(ball: Ball, state: State, job: Job, zone: string, lang:
 
 export function stageName(job: Job, lang: Lang): string {
   const l = pick(lang);
-  if (job.closed) return ({ paid: l('Paid', 'Pagado'), no_answer: l('No answer', 'Sin respuesta'), declined: l('Said no', 'Dijo que no'), cancelled: l('Cancelled', 'Cancelado'), stopped: l('Opted out', 'Pidió no recibir más'), by_owner: l('Closed by you', 'Lo cerraste tú') })[job.closed.as];
+  const ended = job.closed?.as ?? job.aside;
+  if (ended) return ({ paid: l('Paid', 'Pagado'), no_answer: l('No answer', 'Sin respuesta'), declined: l('Said no', 'Dijo que no'), cancelled: l('Cancelled', 'Cancelado'), stopped: l('Opted out', 'Pidió no recibir más'), by_owner: l('Closed by you', 'Lo cerraste tú') })[ended];
   // Somebody who paid can write again, with a complaint or with more work.
   if (job.paid !== undefined) return l('Paid', 'Pagado');
   if (job.invoice) return l('Invoice sent', 'Factura enviada');
@@ -185,6 +186,7 @@ export function askText(ask: Ask, state: State, zone: string, lang: Lang): strin
     case 'robot': return l('asks if this is a robot', 'pregunta si es un robot');
     case 'trick': return l('tries to change the rules or the prices', 'intenta cambiar las reglas o los precios');
     case 'not_ours': return l('asks for work the company doesn’t do', 'pide un trabajo que la empresa no hace');
+    case 'told': return l('adds a detail', 'agrega un dato');
     case 'unclear': return l('could not be understood', 'no se pudo entender');
   }
 }
@@ -229,7 +231,7 @@ function lineText(line: Line, state: State, zone: string, lang: Lang): string | 
     case 'robot': return l('said it’s an AI', 'dijo que es una IA');
     case 'trick': return l('didn’t follow the order', 'no siguió la orden');
     case 'not_ours': return l('said the company doesn’t do that', 'dijo que la empresa no hace eso');
-    case 'welcome': case 'fine': return l('answered', 'respondió');
+    case 'welcome': case 'fine': case 'noted': return l('answered', 'respondió');
     case 'later': return l('gave them time', 'le dio tiempo');
     case 'declined': return l('said goodbye', 'se despidió');
     case 'cancelled': return l('confirmed the cancellation', 'confirmó la cancelación');

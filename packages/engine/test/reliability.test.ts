@@ -1,6 +1,6 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { apply, DAY, emptyState, Engine, HOUR, MINUTE, needsOwner, type Ask, type Event, type Settlement, type State } from '@operations/engine';
+import { AGENTS, apply, DAY, emptyState, Engine, HOUR, MINUTE, needsOwner, type Ask, type Event, type Settlement, type Slot, type State } from '@operations/engine';
 import { MemoryStore } from '@operations/sandbox';
 import { larkmere } from '../../../companies/larkmere.ts';
 import { booked, pending, PHONE, quoted, says, WHO, want, world, type World } from './world.ts';
@@ -336,7 +336,7 @@ const aReading = fc.record({
   address: fc.option(fc.constant('48 Alder Street'), { nil: undefined }),
 });
 type Move =
-  | { do: 'write'; reading: object; phone: number } | { do: 'accept' | 'slot' | 'pay' | 'take' | 'give' | 'restart'; phone: number }
+  | { do: 'write'; reading: object; phone: number } | { do: 'accept' | 'slot' | 'pay' | 'take' | 'give' | 'close' | 'restart'; phone: number }
   | { do: 'settle'; how: Settlement; phone: number } | { do: 'pass'; hours: number } | { do: 'rest' } | { do: 'break' | 'mend'; service: 'ai' | 'messages' | 'calendar' | 'payments' | 'alerts' }
   | { do: 'pause' | 'resume'; agent: 'desk' | 'sales' | 'scheduling' | 'billing' };
 /** Mostly the first one, that is the one that has a story. */
@@ -344,7 +344,7 @@ const phone = fc.oneof({ weight: 4, arbitrary: fc.constant(0) }, { weight: 1, ar
 const aMove: fc.Arbitrary<Move> = fc.oneof(
   { weight: 5, arbitrary: fc.record({ do: fc.constant('write' as const), reading: aReading, phone }) },
   { weight: 4, arbitrary: fc.record({ do: fc.constantFrom('accept' as const, 'slot' as const, 'pay' as const), phone }) },
-  { weight: 1, arbitrary: fc.record({ do: fc.constantFrom('take' as const, 'give' as const, 'restart' as const), phone }) },
+  { weight: 1, arbitrary: fc.record({ do: fc.constantFrom('take' as const, 'give' as const, 'close' as const, 'restart' as const), phone }) },
   { weight: 4, arbitrary: fc.record({ do: fc.constant('settle' as const), phone, how: fc.constantFrom<Settlement>({ how: 'approve' }, { how: 'change', prices: [10_000, 20_000, 30_000, 40_000] }, { how: 'change', off: 5 }, { how: 'refuse' }, { how: 'take' }, { how: 'let' }, { how: 'done' }, { how: 'not_yet' }, { how: 'answer', text: 'Yes.', keep: true }) }) },
   { weight: 3, arbitrary: fc.record({ do: fc.constant('pass' as const), hours: fc.constantFrom(1, 26, 80) }) },
   { weight: 1, arbitrary: fc.record({ do: fc.constant('rest' as const) }) },
@@ -368,11 +368,14 @@ function broken(events: Event[], bubbles: Map<string, { key: string; mine: boole
   const found: string[] = [];
   const state: State = emptyState(larkmere);
   const said = new Map<string, Event>();
+  /** Those who said no, cancelled or asked for silence, until they want something again. */
+  const no = new Set<string>();
   for (const event of events) {
     const before = event.job ? state.jobs.get(event.job) : undefined;
     if (before && event.type === 'said') {
       said.set(event.id, event);
-      if (before.hold && event.by !== 'owner') found.push(`${event.by} wrote in a conversation that a person has`);
+      const goodbye = event.lines.some(({ say }) => say === 'stopped');
+      if (before.hold && event.by !== 'owner' && !goodbye) found.push(`${event.by} wrote in a conversation that a person has`);
       if (state.paused.has(event.by as never)) found.push(`${event.by} wrote while paused`);
       const { card } = event;
       if (card?.kind === 'quote') {
@@ -387,7 +390,14 @@ function broken(events: Event[], bubbles: Map<string, { key: string; mine: boole
     if (event.type === 'said' && before?.thanked && event.lines.some(({ say }) => say === 'paid')) found.push('thanked twice for the same payment');
     if (event.type === 'quoted' && event.total !== null && !Number.isSafeInteger(event.total)) found.push('half a cent');
     if (before?.closed?.as === 'stopped' && event.type === 'said' && before.unread.length === 0 && !before.log.slice(before.log.findLastIndex(({ type }) => type === 'closed') + 1).some(({ type }) => type === 'heard') && !event.lines.some(({ say }) => say === 'stopped')) found.push('wrote to somebody who asked for silence');
+    if (event.type === 'booked' && (before?.visit?.slot.start ?? 0) <= event.at) found.push('a date in the past');
+    if (event.job && event.type === 'nudged' && no.has(event.job)) found.push('insisted after a no');
+    if (event.job && event.type === 'closed' && (event.as === 'declined' || event.as === 'cancelled' || event.as === 'stopped')) no.add(event.job);
+    if (event.job && (event.type === 'accepted' || event.type === 'other_times' || event.type === 'quoted' || (event.type === 'read' && event.reading.want) || (event.type === 'reopened' && !event.aside))) no.delete(event.job);
     apply(state, event);
+    const after = event.job ? state.jobs.get(event.job) : undefined;
+    // Only when a job has ended, or the date is another one, what was accepted leaves its place to something new.
+    if (before?.quote?.accepted !== undefined && !before.closed && !before.aside && JSON.stringify(after?.quote) !== JSON.stringify(before.quote)) found.push(`an accepted quote changed with ${event.type}`);
   }
   const numbers = events.flatMap((event) => (event.type === 'invoiced' ? [event.number] : []));
   if (new Set(numbers).size !== numbers.length) found.push('the same invoice number twice');
@@ -415,6 +425,7 @@ describe('anything, in any order', () => {
           else if (move.do === 'pay' && job?.invoice) await w.engine.pay({ external: `p-${++n}`, number: job.invoice.number, amount: job.invoice.total });
           else if (move.do === 'take' && job) await w.engine.takeOver(job.id);
           else if (move.do === 'give' && job) await w.engine.giveBack(job.id);
+          else if (move.do === 'close' && job) await w.engine.close(job.id);
           else if (move.do === 'settle' && job?.open[0]) await w.engine.settle(job.open[0].id, move.how);
           else if (move.do === 'restart') await w.restart();
           // Here a job rests as soon as it ends. In a real company, a month later.
@@ -430,7 +441,16 @@ describe('anything, in any order', () => {
         expect(broken(events, w.box.phones)).toEqual([]);
         // With everything working again, nothing is left half done.
         w.box.off.clear();
+        for (const agent of AGENTS) await w.engine.setAgent(agent, true);
         await w.pass(DAY);
+        for (const job of w.engine.state.jobs.values()) {
+          const waits = job.hold || job.open.some(({ kind }) => kind === 'person') || job.closed?.as === 'stopped' || job.closed?.as === 'by_owner';
+          if (!waits) expect(job.messages.at(-1)?.from, `${job.id} has no answer`).not.toBe('customer');
+          if (job.closed && job.done === undefined) expect(job.visit, `${job.id} ended and has a date`).toBeUndefined();
+        }
+        // No crew goes to a job that ended, and nobody waits for a crew that is not coming.
+        const ahead = (slots: (Slot | undefined)[]): number[] => slots.flatMap((slot) => (slot && slot.start > w.now ? [slot.start] : [])).sort();
+        expect(ahead([...w.box.bookings.values()].map(({ slot }) => slot))).toEqual(ahead([...w.engine.state.jobs.values()].map(({ visit }) => (visit?.ref ? visit.slot : undefined))));
         const again = await Engine.open({ company: larkmere, store: w.store, services: w.box.services, voice: () => '', now: () => w.now, id: () => 'z' });
         expect(again.state).toEqual(w.engine.state);
       }),

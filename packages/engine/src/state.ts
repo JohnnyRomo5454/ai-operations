@@ -109,16 +109,24 @@ function change(job: Job, event: Event, state: State): Job {
       if (reading.lang) job.lang = reading.lang;
       if (reading.name) job.name = reading.name;
       if (reading.address) job.address = reading.address;
-      if (reading.want && !isEmpty({ ...reading.want, vague: false })) {
+      // They said something new: what was asked last is asked again, with what is known now.
+      if (reading.want || reading.name || reading.address) job.asked = null;
+      if (reading.want && !isEmpty({ ...reading.want, vague: job.closed || job.aside ? reading.want.vague : false })) {
         // Somebody whose job has ended wants another one: it goes in the same conversation, and starts from zero.
-        if (job.closed) job = again(job);
+        if (job.closed || job.aside) job = again(job);
         const want = add(job.want, reading.want);
         // The price that they had was for something else.
         if (JSON.stringify([want.items, want.flags, want.other]) !== JSON.stringify([job.want.items, job.want.flags, job.want.other])) job = replaceQuote(job, event);
         job.want = want;
+        job.aside = undefined;
       } else if (reading.want) {
         const want = add(job.want, reading.want);
-        if (JSON.stringify(want.flags) !== JSON.stringify(job.want.flags)) job = replaceQuote(job, event);
+        if (JSON.stringify(want.flags) !== JSON.stringify(job.want.flags)) {
+          // "And without the ceilings?", from somebody who had said no: it is the same job again.
+          job.closed = undefined;
+          job.aside = undefined;
+          job = replaceQuote(job, event);
+        }
         job.want = want;
       }
       return job;
@@ -155,6 +163,7 @@ function change(job: Job, event: Event, state: State): Job {
 
     case 'quoted': {
       job = replaceQuote(job, event);
+      job.aside = undefined;
       job.quote = { version: event.version, at: event.at, lines: event.lines, off: event.off, total: event.total, approved: event.approved };
       job.asked = null;
       return job;
@@ -180,7 +189,10 @@ function change(job: Job, event: Event, state: State): Job {
     }
 
     case 'accepted':
+      // They wanted a better price, and they take it as it is before anybody answers: there is nothing left to decide.
+      job = settled(job, event);
       if (job.quote?.version === event.version) job.quote = { ...job.quote, accepted: event.at };
+      job.aside = undefined;
       return job;
 
     case 'times':
@@ -191,6 +203,7 @@ function change(job: Job, event: Event, state: State): Job {
       return job;
 
     case 'other_times':
+      job.aside = undefined;
       job.slots = [];
       job.after = { from: event.from, weekday: event.weekday, exact: event.exact };
       return job;
@@ -250,6 +263,9 @@ function change(job: Job, event: Event, state: State): Job {
 
     case 'closed':
       job.closed = { as: event.as, at: event.at };
+      job.aside = undefined;
+      // Whoever closes it has read what was there.
+      if (event.by === 'owner') job.unread = [];
       job.asks = [];
       job.asked = null;
       job.leaving = undefined;
@@ -260,6 +276,7 @@ function change(job: Job, event: Event, state: State): Job {
       return job;
 
     case 'reopened':
+      job.aside = event.aside ? job.closed?.as : undefined;
       job.closed = undefined;
       return job;
 
@@ -300,20 +317,26 @@ function change(job: Job, event: Event, state: State): Job {
 
 /** The quote is not valid any more, and what the owner had to say about it, neither. */
 function replaceQuote(job: Job, event: Event): Job {
+  job = settled(job, event);
+  job.quote = undefined;
+  return job;
+}
+
+/** What waits for the owner about the quote does not wait any more. */
+function settled(job: Job, event: Event): Job {
   const about = (kind: string): boolean => kind === 'quote' || kind === 'price' || kind === 'discount';
   const old = job.open.filter(({ kind }) => about(kind));
   if (old.length > 0) {
     job.settled = [...job.settled, ...old.map((decision) => ({ ...decision, settled: { at: event.at, how: 'replaced' as const } }))];
     job.open = job.open.filter(({ kind }) => !about(kind));
   }
-  job.quote = undefined;
   return job;
 }
 
 /** The same customer and the same conversation, with nothing of the job that ended. */
 const again = (job: Job): Job => ({
   ...job, want: nothing(), quote: undefined, slots: [], after: undefined, visit: undefined, leaving: undefined, done: undefined, askDoneAt: undefined,
-  invoice: undefined, paid: undefined, thanked: undefined, closed: undefined, asked: null, nudges: 0, misses: 0,
+  invoice: undefined, paid: undefined, thanked: undefined, closed: undefined, aside: undefined, asked: null, nudges: 0, misses: 0,
 });
 
 function settle(job: Job, kind: string, { how }: Settlement): Job {

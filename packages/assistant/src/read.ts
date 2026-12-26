@@ -485,7 +485,8 @@ function slotIn(days: readonly Part[], slots: readonly Slot[], now: Ms, zone: st
   const never = /\b(?:not|no|except|but not|anything but|any day but|menos|excepto|salvo) (?:on |the |el |los )?(?=\w)/.test(rest) && !/\b(?:not|no) (?:until|before|till|antes|hasta|problem|hay)\b/.test(rest) && !/\bno hay\b/.test(rest);
   if (when && never) return { k: 'when' };
   if (when) {
-    const same = slots.find(({ start }) => (when.at !== undefined && daysBetween(when.at, start, zone) === 0) || (when.at === undefined && when.weekday !== undefined && local(start, zone).weekday === when.weekday));
+    // They may answer days later: "Wednesday" is not the one that is gone.
+    const same = slots.filter(({ start }) => start > now).find(({ start }) => (when.at !== undefined && daysBetween(when.at, start, zone) === 0) || (when.at === undefined && when.weekday !== undefined && local(start, zone).weekday === when.weekday));
     if (same) return { k: 'slot', start: same.start };
     return { k: 'when', ...(when.weekday === undefined ? {} : { weekday: when.weekday }), ...(when.at === undefined ? {} : { from: when.at }), ...(when.exact ? { exact: true } : {}) };
   }

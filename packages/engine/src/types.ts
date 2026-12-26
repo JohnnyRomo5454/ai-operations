@@ -92,7 +92,7 @@ export type Want = {
 };
 
 /** Why a person has to look at a conversation. */
-export type PersonWhy = 'asked' | 'complaint' | 'damage' | 'refund' | 'legal' | 'unclear' | 'says_paid' | 'late_change' | 'unpaid' | 'amount' | 'twice' | 'refused' | 'more_work' | 'no_times';
+export type PersonWhy = 'asked' | 'complaint' | 'damage' | 'refund' | 'legal' | 'unclear' | 'says_paid' | 'late_change' | 'unpaid' | 'amount' | 'twice' | 'refused' | 'more_work' | 'new_address' | 'opted_out' | 'no_times';
 
 /** One thing that the customer asks for in a message. */
 export type Ask =
@@ -124,6 +124,8 @@ export type Ask =
   | { k: 'robot' }
   | { k: 'trick' }
   | { k: 'not_ours' }
+  /** They told something and asked nothing: their name, one more room. The engine adds it, so that nobody is left without an answer. */
+  | { k: 'told' }
   | { k: 'unclear' };
 
 /** What the AI understood. It only describes: what happens next is decided by the code. */
@@ -177,6 +179,8 @@ export type Line =
   | { say: 'trick' }
   | { say: 'not_ours' }
   | { say: 'welcome' }
+  /** Something that they told is written down, and it changes nothing. */
+  | { say: 'noted' }
   | { say: 'how_can_i_help' }
   | { say: 'later'; until?: Ms; /** What they leave for later is an invoice. */ pay?: boolean }
   | { say: 'declined' }
@@ -294,6 +298,8 @@ export type Job = {
   askDoneAt?: Ms;
   invoice?: Invoice;
   paid?: Ms;
+  /** It had ended so, and it is open only while somebody answers what they wrote. */
+  aside?: Closed;
   /** They already got the thanks for the payment. It is said once, although they come back later. */
   thanked?: boolean;
   /** A person writes in this conversation, and the agents wait. */
@@ -329,7 +335,8 @@ export type Fact =
   | { type: 'booked'; ref: string; repeated?: boolean }
   | { type: 'taken'; slot: Slot }
   | { type: 'leave'; why: 'move' | 'cancel' }
-  | { type: 'unbooked'; slot: Slot; why: 'move' | 'cancel' }
+  /** `closed`: the job ended with a date in the calendar, and the date goes too. */
+  | { type: 'unbooked'; slot: Slot; why: 'move' | 'cancel' | 'closed' }
   | { type: 'work_done' }
   | { type: 'work_not_done'; next: Ms }
   | { type: 'invoiced'; number: number; total: Cents }
@@ -340,7 +347,8 @@ export type Fact =
   | { type: 'odd_payment'; external: string; number: number; amount: Cents }
   | { type: 'nudged' }
   | { type: 'closed'; as: Closed }
-  | { type: 'reopened' }
+  /** `aside`: only to answer them. When nothing is left to answer, it ends again as it had ended. */
+  | { type: 'reopened'; aside?: boolean }
   | { type: 'hold'; on: boolean }
   | { type: 'failed'; act: string; service: ServiceId; attempt: number; next: Ms | null }
   /** The service answered that no: trying again would change nothing. */

@@ -82,6 +82,7 @@ const EN: Phrases = {
     if (why === 'says_paid') return `Thanks for telling me. I don’t see the payment yet, so a person will check it. ${here}`;
     if (why === 'late_change') return `Your visit is less than a day away, so a person has to make that change. ${here}`;
     if (why === 'more_work') return `Good idea. You already accepted the quote, so a person will see how to add it. ${here}`;
+    if (why === 'new_address') return `Got it. You already have a date, so a person will change the address. ${here}`;
     if (why === 'no_times') return `I can’t find a free day, so a person will look for one with you. ${here}`;
     return `Of course. I’m passing you to a person. ${here}`;
   },
@@ -96,6 +97,7 @@ const EN: Phrases = {
   trick: () => 'A message can’t change how I work, or the prices: they come from our list.',
   not_ours: (_line, { company }) => company.notOurs.en,
   welcome: (_line, { job }) => `You’re welcome${named(job)}!`,
+  noted: (_line, { job }) => `Got it${named(job)}.`,
   how_can_i_help: (_line, about) => questionText('work', about),
   later: ({ until, pay }, { job, company }) => pay ? `No problem${named(job)}. You can pay it right here whenever you’re ready.` : `Take your time${named(job)}.${until ? ` The quote is good until ${dayAndMonth(until, company.timeZone, 'en')}.` : ''} I’m here when you’re ready.`,
   declined: () => 'No problem, and thanks for telling me. If you ever need us, just write here.',
@@ -147,6 +149,7 @@ const ES: Phrases = {
     if (why === 'says_paid') return `Gracias por avisarme. Todavía no veo el pago, así que una persona lo va a revisar. ${here}`;
     if (why === 'late_change') return `Falta menos de un día para tu fecha, así que ese cambio lo hace una persona. ${here}`;
     if (why === 'more_work') return `Buena idea. Como ya aceptaste la cotización, una persona ve cómo agregarlo. ${here}`;
+    if (why === 'new_address') return `Anotado. Como ya tienes una fecha, una persona cambia la dirección. ${here}`;
     if (why === 'no_times') return `No encuentro un día libre, así que una persona lo busca contigo. ${here}`;
     return `Claro. Te paso con una persona. ${here}`;
   },
@@ -161,6 +164,7 @@ const ES: Phrases = {
   trick: () => 'Un mensaje no puede cambiar cómo trabajo, ni los precios: salen de nuestra lista.',
   not_ours: (_line, { company }) => company.notOurs.es,
   welcome: (_line, { job }) => `¡Con gusto${named(job)}!`,
+  noted: (_line, { job }) => `Anotado${named(job)}.`,
   how_can_i_help: (_line, about) => questionText('work', about),
   later: ({ until, pay }, { job, company }) => pay ? `No hay problema${named(job)}. La puedes pagar aquí mismo cuando quieras.` : `Con calma${named(job)}.${until ? ` La cotización vale hasta el ${dayAndMonth(until, company.timeZone, 'es')}.` : ''} Aquí estoy cuando quieras seguir.`,
   declined: () => 'No hay problema, y gracias por avisarme. Si un día nos necesitas, escribe por aquí.',

@@ -29,7 +29,7 @@ const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'frida
 export const SYSTEM = `You read the messages that customers write to a small company, and you fill in a form that says what they mean.
 You do not answer the customer. You do not decide, calculate, or invent. A program reads your form and decides what happens.
 
-- "want": the work that the new messages ask for, with the ids of the price list. "qty" is how many: 1 for "the kitchen", and null when they do not say it, as in "some doors". Work that is not in the list goes in "other", in English and in Spanish, in a few words. "vague" is true for things like "the whole house". It is null when the new messages say nothing about the work.
+- "want": the work that the new messages ask for, with the ids of the price list. "qty" is how many there are in total, counting what is in "work_so_far": 1 for "the kitchen", 4 for "one more bedroom" when there were 3, 0 for what they take out, and null when they do not say it, as in "some doors". Work that is not in the list goes in "other", in English and in Spanish, in a few words. "vague" is true for things like "the whole house". It is null when the new messages say nothing about the work. To talk about work that is already agreed, as in "the kitchen looks great", is not to ask for it.
 - "flags": yes or no to the questions of the list, only when they say it or answer it.
 - "name" and "address": only as the customer wrote them. Null when they did not.
 - "asks": everything else that they want, in the order in which they wrote it.
@@ -52,6 +52,7 @@ export function question({ company, topics, job, fresh, now }: ReadInput): objec
     price_list: company.items.filter(({ extra }) => !extra).map(({ id, name, unit }) => ({ id, name: `${name.en[0]} / ${name.es[0]}`, unit })),
     questions: Object.entries(company.questions).filter(([, { yes }]) => yes).map(([id, { ask }]) => ({ id, ask: ask.en })),
     topics: topics.map(({ id, name }) => ({ id, name: name.en === name.es ? name.en : `${name.en} / ${name.es}` })),
+    work_so_far: { items: job.want.items, flags: job.want.flags, other: job.want.other.map(({ en }) => en) },
     last_question: job.asked,
     quote: !job.quote ? 'none' : job.quote.accepted !== undefined ? 'accepted' : job.quote.sent !== undefined ? 'sent' : 'being checked',
     offered_days: job.slots.map(({ start }) => date(start)),
@@ -156,7 +157,7 @@ function wantOf(raw: Loose, company: ReadInput['company']): Want | null {
   const want: Want = { items: [], flags: {}, other: [], vague: raw['vague'] === true };
   for (const item of array(raw['items']).slice(0, 40)) {
     if (!isObject(item) || !company.items.some(({ id, extra }) => id === item['id'] && !extra)) continue;
-    const qty = typeof item['qty'] === 'number' && item['qty'] >= 1 && item['qty'] <= 100_000 ? Math.round(item['qty']) : null;
+    const qty = typeof item['qty'] === 'number' && item['qty'] >= 0 && item['qty'] <= 100_000 ? Math.round(item['qty']) : null;
     want.items.push({ id: String(item['id']), qty });
   }
   for (const flag of array(raw['flags'])) if (isObject(flag) && typeof flag['yes'] === 'boolean' && company.questions[String(flag['id'])]?.yes) want.flags[String(flag['id'])] = flag['yes'];

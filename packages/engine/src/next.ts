@@ -15,7 +15,10 @@ export type Step =
 export const contact = (job: Job): string | null => (job.name ? (job.address ? null : 'address') : job.address ? 'name' : 'contact');
 export const question = (job: Job, company: Company): string | null => missing(job.want, company) ?? contact(job);
 
-/** Until when they may move or cancel by themselves. */
+/** It ended, and nothing of it is left to do. Somebody whose job ended can write again, so to be closed is not enough. */
+export const atRest = (job: Job): boolean => job.closed !== undefined && job.unread.length === 0 && job.asks.length === 0 && !(job.visit?.ref && job.done === undefined);
+
+/** The hour of the reminder, the day before. */
 const REMIND_HOUR = 10;
 
 /**
@@ -37,7 +40,7 @@ export function next(job: Job, state: State, now: Ms): Step {
     const until = lost ? state.services[uses].probe : trouble?.act === act && trouble.next !== null ? trouble.next : undefined;
     if (until !== undefined && now < until) {
       // They are waiting for something that is not coming soon: somebody has to tell them.
-      if (lost && job.sorry !== uses && (uses === 'ai' || uses === 'calendar')) return step('say_sorry', by);
+      if (lost && job.sorry !== uses && (uses === 'ai' || (uses === 'calendar' && !job.closed))) return step('say_sorry', by);
       return { wait: 'service', service: uses, until };
     }
     return { act, by, uses };
@@ -59,7 +62,9 @@ export function next(job: Job, state: State, now: Ms): Step {
   const queued = job.messages.find((message) => message.from !== 'customer' && message.sent === undefined && !message.dropped);
   if (queued && queued.from !== 'customer') return queued.from === 'owner' ? ownWords(job, state, now) : step('deliver', queued.from, 'messages');
 
-  if (job.closed && job.unread.length === 0 && job.asks.length === 0) return { wait: 'nobody' };
+  if (atRest(job)) return { wait: 'nobody' };
+  // Nobody is sent to a job that ended. It goes before reading what they write next, that can be about another job.
+  if (job.closed && job.visit?.ref && job.done === undefined) return step('unbook', 'scheduling', 'calendar');
   if (job.hold || job.open.some(({ kind }) => kind === 'person')) return { wait: 'owner' };
 
   if (job.unread.length > 0) {
@@ -70,6 +75,8 @@ export function next(job: Job, state: State, now: Ms): Step {
   }
   if (job.asks.length > 0) return step('respond', 'desk');
   if (job.leaving && job.visit) return step('unbook', 'scheduling', 'calendar');
+  // They had said no, or it was paid, and they only had a question: with the answer it ends again, and nobody insists.
+  if (job.aside) return job.open.length > 0 ? { wait: 'owner' } : step('end_again', 'desk');
 
   // The quote.
   const { quote, visit, invoice } = job;

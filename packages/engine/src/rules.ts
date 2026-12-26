@@ -7,14 +7,14 @@ export type Act =
   | 'write_quote' | 'ask_quote' | 'ask_price' | 'send_quote'
   | 'find_times' | 'book' | 'unbook' | 'remind_visit' | 'ask_done'
   | 'make_invoice' | 'create_invoice' | 'receipt' | 'ask_unpaid'
-  | 'nudge' | 'say_sorry' | 'give_up' | 'deliver';
+  | 'nudge' | 'say_sorry' | 'give_up' | 'end_again' | 'deliver';
 
 /**
  * What each agent may do. The loop asks here before every step: an agent cannot do the work of another one, whatever the AI
  * understood and whatever a customer wrote.
  */
 const MAY: Record<AgentId, readonly Act[]> = {
-  desk: ['read', 'respond', 'ask', 'nudge', 'say_sorry', 'give_up', 'deliver'],
+  desk: ['read', 'respond', 'ask', 'nudge', 'say_sorry', 'give_up', 'end_again', 'deliver'],
   sales: ['write_quote', 'ask_quote', 'ask_price', 'send_quote', 'nudge', 'give_up', 'deliver'],
   scheduling: ['find_times', 'book', 'unbook', 'remind_visit', 'ask_done', 'nudge', 'say_sorry', 'give_up', 'deliver'],
   billing: ['make_invoice', 'create_invoice', 'receipt', 'ask_unpaid', 'nudge', 'deliver'],

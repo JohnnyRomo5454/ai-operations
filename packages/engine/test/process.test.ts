@@ -239,6 +239,18 @@ describe('what the owner decides', () => {
     expect(w.job().quote).toMatchObject({ version: 3, off: 10 });
   });
 
+  it('they accept the quote while they wait for a discount: the owner has nothing to decide, and the price stays', async () => {
+    const w = await quoted();
+    await w.engine.settle(pending(w), { how: 'approve' });
+    await w.engine.run();
+    await w.write(asks({ k: 'discount', percent: 10 }));
+    const id = pending(w);
+    await w.tap({ k: 'accept', version: 1 });
+    expect(w.job().open).toEqual([]);
+    expect(await w.engine.settle(id, { how: 'change', off: 10 })).toBe(false);
+    expect(w.job().quote).toMatchObject({ version: 1, off: 0, total: 168_000 });
+  });
+
   it('what the owner answers once, the assistant can answer next time', async () => {
     const w = await world();
     await w.write(says({ asks: [{ k: 'unknown', text: 'Do you paint murals?' }] }));

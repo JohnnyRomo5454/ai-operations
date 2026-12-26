@@ -1,5 +1,5 @@
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
-import { lineTotal, money, readMoney, sum, type Decision, type Job, type QuoteLine, type Settlement } from '@operations/engine';
+import { choicesOf, lineTotal, money, readMoney, sum, type Decision, type Job, type QuoteLine, type Settlement } from '@operations/engine';
 import { Button } from './bits.tsx';
 import { useDesk } from './desk.ts';
 import { decisionText, wordsOf } from './tell.ts';
@@ -69,7 +69,7 @@ export function DecisionCard({ decision, job }: { decision: Decision; job: Job }
           <LastWords job={job} />
           <div className="actions">
             <Button kind="main" onClick={() => answer({ how: 'take' })}>{t('takeOver')}</Button>
-            <Button onClick={() => answer({ how: 'let' })}>{t('letAgent')}</Button>
+            {choicesOf(decision).includes('let') && <Button onClick={() => answer({ how: 'let' })}>{t('letAgent')}</Button>}
           </div>
         </>
       )}
