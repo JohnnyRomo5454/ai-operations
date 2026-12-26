@@ -15,7 +15,7 @@ When a job needs you, you get a message with its data and its buttons. A touch d
 3. Open `https://api.telegram.org/bot<your token>/getUpdates` and look for the number in `"chat":{"id":…}`.
 4. In `.env`: `TELEGRAM_TOKEN` and `TELEGRAM_CHAT`. Restart.
 
-The buttons only work in that conversation. If somebody else finds the bot, their buttons do nothing.
+The buttons only work in that conversation. If somebody else finds the bot, their buttons do nothing. The alerts carry the name of the customer and what they wrote, so they go through Telegram.
 
 It asks Telegram for the answers, so your server does not need to be on the internet for this. Used of its [API](https://core.telegram.org/bots/api): `sendMessage`, `getUpdates`, `answerCallbackQuery` and `editMessageText`.
 

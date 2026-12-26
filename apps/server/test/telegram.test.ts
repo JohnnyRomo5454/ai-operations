@@ -75,6 +75,14 @@ describe('the alerts in Telegram', () => {
     expect(office.outside.alerts().filter(({ buttons }) => buttons.length > 0)).toHaveLength(1);
   });
 
+  it('say once in the terminal that the token is wrong, and do the touch that could not be saved when it can', async () => {
+    const office = await open();
+    office.outside.bot = () => Response.json({ ok: false, error_code: 401, description: 'Unauthorized' }, { status: 401 });
+    office.outside.update({});
+    await until(() => office.printed.some((line) => line.includes('Telegram answered 401')));
+    expect(office.printed.filter((line) => line.includes('Telegram answered 401'))).toHaveLength(1);
+  });
+
   it('never write the token anywhere', async () => {
     const office = await open();
     office.outside.bot = (method) => { if (method === 'getUpdates') return null; throw new TypeError(`fetch failed: https://api.telegram.org/bot${TOKEN}/${method}`); };

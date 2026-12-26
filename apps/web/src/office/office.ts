@@ -15,6 +15,7 @@ export class Office implements Desk {
   /** The whole history has arrived. */
   ready = false;
   readonly #listeners = new Set<() => void>();
+  #build: string | undefined;
   #line: EventSource | undefined;
   #drawn = false;
 
@@ -94,6 +95,12 @@ export class Office implements Desk {
     line.addEventListener('events', ({ data }: MessageEvent<string>) => {
       this.#add(JSON.parse(data) as Event[]);
     });
+    line.addEventListener('hello', ({ data }: MessageEvent<string>) => {
+      const { seq, build } = JSON.parse(data) as { seq: number; build: string };
+      // The server has other screens now, or went back to an old copy: this window has to begin again.
+      if (seq < this.state.seq || (this.#build !== undefined && build !== this.#build)) reload();
+      this.#build = build;
+    });
     line.addEventListener('busy', ({ data }: MessageEvent<string>) => {
       this.busy = new Map((JSON.parse(data) as [string, AgentId, Act][]).map(([job, by, act]) => [job, { by, act }]));
       this.online = this.ready = true;
@@ -120,4 +127,11 @@ export class Office implements Desk {
       for (const listener of this.#listeners) listener();
     }, 12);
   }
+}
+
+/** Not while somebody is writing: what they have written would be lost. */
+function reload(): void {
+  const field = document.activeElement;
+  if ((field instanceof HTMLTextAreaElement || field instanceof HTMLInputElement) && field.value) setTimeout(reload, 2_000);
+  else location.reload();
 }

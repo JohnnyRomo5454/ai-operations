@@ -56,7 +56,7 @@ export async function act(engine: Engine, raw: unknown): Promise<boolean | null>
       return to === null ? null : engine.setRule(rule, to);
     }
     case 'forget': { const topic = text(raw['topic'], 80); return topic ? engine.forget(topic) : null; }
-    case 'tryAgain': if (!SERVICES.includes(raw['service'] as ServiceId)) return null; void engine.tryAgain(raw['service'] as ServiceId); return true;
+    case 'tryAgain': if (!SERVICES.includes(raw['service'] as ServiceId)) return null; engine.tryAgain(raw['service'] as ServiceId).catch(() => undefined); return true;
     default: return null;
   }
 }

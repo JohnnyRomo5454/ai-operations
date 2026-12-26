@@ -80,7 +80,7 @@ What happened after that copy is not there. There is a test that does this.
 git pull && npm ci && npm run build:office
 ```
 
-And restart. The database has its version written: a server that is older than its database does not touch it, and says so.
+And restart. The windows that are open load the new version by themselves. The database has its version written: a server that is older than its database does not touch it, and says so.
 
 ## What it writes in the terminal
 

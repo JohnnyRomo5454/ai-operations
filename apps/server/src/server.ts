@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { readdirSync, readFileSync } from 'node:fs';
 import { extname, join, relative } from 'node:path';
@@ -40,6 +41,8 @@ export function createOffice(options: OfficeOptions): Server {
   const { engine, sessions, doors, secret, twilio, url, lang, proxy, screens, older, go, log } = options;
   const secure = url.startsWith('https://');
   const files = readScreens(screens);
+  /** Changes with each new version of the screens. */
+  const build = createHash('sha256').update(files.get('/office.html')?.body ?? '').digest('hex').slice(0, 12);
   let windows = 0;
 
   const server = createServer((request, response) => {
@@ -150,6 +153,7 @@ export function createOffice(options: OfficeOptions): Server {
       carryOn?.();
     });
 
+    tell('hello', JSON.stringify({ seq: engine.state.seq, build }));
     const past = since(engine, Number(request.headers['last-event-id'] ?? query.get('after') ?? 0) || 0);
     for (let from = 0; from < past.length && !gone; from += 400) {
       const some = past.slice(from, from + 400);

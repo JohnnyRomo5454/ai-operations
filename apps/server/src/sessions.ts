@@ -2,8 +2,8 @@ import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypt
 import type { Database } from './database.ts';
 
 const DAYS_30 = 30 * 24 * 3_600_000;
-/** Wrong passwords from one address, and from everybody, in a quarter of an hour. */
-const WRONG = { one: 6, all: 60, during: 15 * 60_000 };
+/** Wrong passwords from one address, and from everybody, in a quarter of an hour. The second one is high: a low one would let anybody close the door to the owner. */
+const WRONG = { one: 6, all: 300, during: 15 * 60_000 };
 
 /** The door of the owner: one password, sessions that last thirty days, and patience with nobody who guesses. */
 export class Sessions {

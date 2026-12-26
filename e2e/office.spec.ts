@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { copyFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { gateway, machine, PASSWORD, type Gateway, type Machine } from '../apps/server/test/machine.ts';
@@ -96,6 +97,27 @@ office('the server falls in the middle of the day: the screen says it, and conti
   await server.hears(DANA, 'Dana Whitfield, 48 Alder Street', 'b');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dana Whitfield');
   await expect(page.locator('.job-value')).toContainText('$840.00');
+});
+
+office('the server goes back to an old copy: the window does not go on showing what no longer exists', async ({ page, company }) => {
+  const { server } = company;
+  const file = join(server.data, 'operations.db');
+  await enter(page, company);
+  await server.hears(DANA, 'Can you paint 2 bedrooms? No ceilings.', 'a');
+  await page.getByRole('link', { name: 'New customer 0142' }).click();
+  await expect(page.locator('.deeds')).toContainText('Front desk read the message');
+  await page.waitForTimeout(500);
+  expect(await server.leave()).toBe(0);
+  copyFileSync(file, `${file}.kept`);
+  await server.on();
+  await server.hears(DANA, 'Dana Whitfield, 48 Alder Street', 'b');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dana Whitfield', { timeout: 20_000 });
+  await server.cut();
+  for (const end of ['', '-wal', '-shm']) rmSync(`${file}${end}`, { force: true });
+  copyFileSync(`${file}.kept`, file);
+  await server.on();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('New customer 0142', { timeout: 20_000 });
+  await expect(page.getByText('Dana Whitfield')).toHaveCount(0);
 });
 
 office('two windows at once: what one decides is seen in the other, and is decided once', async ({ page, context, company }) => {

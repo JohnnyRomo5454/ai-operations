@@ -46,6 +46,7 @@ export async function openOffice(settings: Settings, { company, words, fetch, no
     ...settings.telegram, lang: settings.lang, url: settings.url, db, notes, fetch,
     state: () => engine.state,
     settle: async (decision, settlement) => { const done = await engine.settle(decision, settlement); go(); return done; },
+    report,
     wait: (ms, signal) => new Promise((resolve) => { const timer = setTimeout(resolve, ms); signal.addEventListener('abort', () => { clearTimeout(timer); resolve(); }, { once: true }); }),
   });
   const reader = makeReader(words);

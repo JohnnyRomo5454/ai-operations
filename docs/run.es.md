@@ -80,7 +80,7 @@ Lo que pasó después de esa copia no está. Hay una prueba que hace esto.
 git pull && npm ci && npm run build:office
 ```
 
-Y reiniciar. La base de datos tiene escrita su versión: un servidor más viejo que su base de datos no la toca, y lo dice.
+Y reiniciar. Las ventanas abiertas cargan solas la versión nueva. La base de datos tiene escrita su versión: un servidor más viejo que su base de datos no la toca, y lo dice.
 
 ## Qué escribe en la terminal
 

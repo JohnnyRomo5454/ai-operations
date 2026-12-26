@@ -21,6 +21,7 @@ type Options = {
   state: () => State;
   settle: (decision: string, settlement: Settlement) => Promise<boolean>;
   wait: (ms: number, signal: AbortSignal) => Promise<void>;
+  report: (problem: unknown) => void;
 };
 
 /** What can be decided with one touch. The rest needs words or prices, and opens the screen. */
@@ -31,7 +32,7 @@ type Button = { text: string; callback_data?: string; url?: string };
 type Press = { id: string; data?: string; message?: { message_id: number; chat: { id: number }; text?: string } };
 type Update = { update_id: number; callback_query?: Press };
 
-export function telegram({ token, chat, lang, url, db, notes, fetch, state, settle, wait }: Options): { alerts: Services['alerts']; listen: (signal: AbortSignal) => Promise<void> } {
+export function telegram({ token, chat, lang, url, db, notes, fetch, state, settle, wait, report }: Options): { alerts: Services['alerts']; listen: (signal: AbortSignal) => Promise<void> } {
   const L = (en: string, es: string): string => (lang === 'en' ? en : es);
   const NAMES: Record<Touch, string> = { approve: L('Approve and send', 'Aprobar y enviar'), refuse: L('Reject', 'Rechazar'), done: L('Yes, send the invoice', 'Sí, enviar la factura'), not_yet: L('Not yet', 'Todavía no'), take: L('Take over', 'Tomar la conversación'), let: L('Let the agents continue', 'Que sigan los agentes') };
   const DONE: Record<Touch, string> = { approve: L('Approved', 'Aprobada'), refuse: L('Rejected. The conversation is yours', 'Rechazada. La conversación es tuya'), done: L('The invoice is on its way', 'La factura va en camino'), not_yet: L('I’ll ask you again', 'Te vuelvo a preguntar'), take: L('The conversation is yours', 'La conversación es tuya'), let: L('The agents continue', 'Siguen los agentes') };
@@ -98,18 +99,23 @@ export function telegram({ token, chat, lang, url, db, notes, fetch, state, sett
     alerts,
     async listen(signal) {
       let offset = Number(notes.get('telegram') ?? '0');
+      let good = true;
       while (!signal.aborted) {
-        let updates: Update[];
         try {
-          updates = (await call('getUpdates', { offset, timeout: 25, allowed_updates: ['callback_query'] }, { ms: 35_000, signal })) as Update[];
-        } catch {
+          const updates = (await call('getUpdates', { offset, timeout: 25, allowed_updates: ['callback_query'] }, { ms: 35_000, signal })) as Update[];
+          for (const update of updates) {
+            if (update.callback_query) await press(update.callback_query);
+            // Only after doing it. If it could not be saved, the same touch comes again.
+            offset = update.update_id + 1;
+            notes.set('telegram', String(offset));
+          }
+          good = true;
+        } catch (problem) {
+          if (signal.aborted) return;
+          // Said once, and not every five seconds.
+          if (good) report(problem);
+          good = false;
           await wait(5_000, signal);
-          continue;
-        }
-        for (const update of updates) {
-          if (update.callback_query) await press(update.callback_query);
-          offset = update.update_id + 1;
-          notes.set('telegram', String(offset));
         }
       }
     },

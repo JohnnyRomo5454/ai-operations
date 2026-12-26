@@ -15,7 +15,7 @@ Cuando un trabajo te necesita, te llega un mensaje con sus datos y sus botones. 
 3. Abre `https://api.telegram.org/bot<tu token>/getUpdates` y busca el número en `"chat":{"id":…}`.
 4. En `.env`: `TELEGRAM_TOKEN` y `TELEGRAM_CHAT`. Reinicia.
 
-Los botones solo funcionan en esa conversación. Si alguien más encuentra el bot, sus botones no hacen nada.
+Los botones solo funcionan en esa conversación. Si alguien más encuentra el bot, sus botones no hacen nada. Los avisos llevan el nombre del cliente y lo que escribió, así que pasan por Telegram.
 
 El servidor le pregunta a Telegram por las respuestas, así que para esto no necesita estar en internet. Se usa de su [API](https://core.telegram.org/bots/api): `sendMessage`, `getUpdates`, `answerCallbackQuery` y `editMessageText`.
 
