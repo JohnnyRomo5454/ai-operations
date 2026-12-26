@@ -29,6 +29,7 @@ test('a whole job: from the first message to the payment', { tag: '@anywhere' },
   await expect(page.locator('.closed-note')).toHaveText('Paid');
   await expect(page.locator('.whole')).toContainText('You decided twice');
   await expect(page.locator('.whole a')).toHaveAttribute('href', /^https:\/\/wa\.me\//);
+  expect(await page.evaluate(() => [...document.fonts].map(({ status }) => status)), 'the letter of the page').toEqual(['loaded']);
   expect(problems).toEqual([]);
 });
 

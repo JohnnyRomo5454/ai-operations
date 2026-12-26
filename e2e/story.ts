@@ -1,11 +1,14 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 
+/** What the engine of Safari says about things that it does not know or loads in its own way. The page is right without them. */
+const NOT_OURS = [/^Viewport argument key "interactive-widget" not recognized/, /\.woff2 was preloaded using link preload but not used/];
+
 /** Anything that the page complains about is a failure, even when nobody sees it. */
 export function listen(page: Page): string[] {
   const problems: string[] = [];
   page.on('pageerror', (error) => problems.push(error.message));
-  page.on('console', (message) => { if (message.type() === 'error' || message.type() === 'warning') problems.push(message.text()); });
+  page.on('console', (message) => { if ((message.type() === 'error' || message.type() === 'warning') && !NOT_OURS.some((known) => known.test(message.text()))) problems.push(message.text()); });
   return problems;
 }
 
