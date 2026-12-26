@@ -1,6 +1,6 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { AGENTS, apply, DAY, emptyState, Engine, HOUR, MINUTE, needsOwner, type Ask, type Event, type Settlement, type Slot, type State } from '@operations/engine';
+import { AGENTS, apply, DAY, emptyState, Engine, HOUR, MINUTE, needsOwner, ServiceError, type Ask, type Event, type Settlement, type Slot, type State } from '@operations/engine';
 import { MemoryStore } from '@operations/sandbox';
 import { larkmere } from '../../../companies/larkmere.ts';
 import { booked, pending, PHONE, quoted, says, WHO, want, world, type World } from './world.ts';
@@ -194,6 +194,35 @@ describe('a message that was sent and never arrived', () => {
     expect(await w.engine.notDelivered({ ref: refs(w)[0] ?? '', reason: 'failed' })).toBe(true);
     expect(w.job().open).toEqual([]);
     expect(w.facts().at(-1)).toBe('refused');
+  });
+});
+
+describe('a phone that the service blocks as soon as it asks for silence', () => {
+  const blocked = (w: World): void => { w.box.services.messages.send = () => Promise.reject(new ServiceError('refused', 'The phone does not want messages')); };
+
+  it('the goodbye does not arrive, and nobody has to look at it', async () => {
+    const w = await quoted();
+    blocked(w);
+    await w.write(JSON.stringify({ asks: [{ k: 'stop' }] }));
+    expect(w.job()).toMatchObject({ closed: { as: 'stopped' }, open: [] });
+    expect(w.job().messages.at(-1)).toMatchObject({ dropped: 'refused' });
+  });
+
+  it('with work under way, the only thing to decide is how it goes on', async () => {
+    const w = await booked();
+    blocked(w);
+    await w.write(JSON.stringify({ asks: [{ k: 'stop' }] }));
+    expect(w.job().open).toMatchObject([{ kind: 'person', why: 'opted_out' }]);
+  });
+
+  it('and if a person writes to them later, that person knows that it did not arrive', async () => {
+    const w = await booked();
+    blocked(w);
+    await w.write(JSON.stringify({ asks: [{ k: 'stop' }] }));
+    await w.engine.settle(pending(w), { how: 'take' });
+    await w.engine.write(w.job().id, 'We still come on Friday.');
+    await w.engine.run();
+    expect(w.job().open).toMatchObject([{ kind: 'person', why: 'refused' }]);
   });
 });
 

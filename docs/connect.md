@@ -30,7 +30,7 @@ What arrives is only read if it has the signature of Twilio. Before trying again
 **Before using it, know this:**
 - To write to phones of the United States from a normal number, the company has to be [registered](https://www.twilio.com/docs/messaging/compliance/a2p-10dlc). Without that, the messages [are blocked](https://www.twilio.com/docs/api/errors/30034). It takes days, and it is done by the company.
 - In WhatsApp, 24 hours after the last message of the customer, only [approved templates](https://www.twilio.com/docs/api/errors/63016) can be sent. The answers of this system arrive. The reminder of the day before and the follow-ups would need those templates, and that part is not written: they would not arrive, and the owner would be told.
-- In both, write only to who wrote to you first. A customer who asks for no more messages is left in peace by the system.
+- In both, write only to who wrote to you first. A customer who writes “stop” is left in peace by the system, and [Twilio blocks that phone too](https://www.twilio.com/docs/api/errors/21610) until it writes “start”. With a date or an invoice under way, a person follows.
 
 Used of its documentation: [messages](https://www.twilio.com/docs/messaging/api/message-resource), [what arrives](https://www.twilio.com/docs/messaging/guides/webhook-request), [what happened to each one](https://www.twilio.com/docs/messaging/guides/track-outbound-message-status) and [signatures](https://www.twilio.com/docs/usage/webhooks/webhooks-security).
 

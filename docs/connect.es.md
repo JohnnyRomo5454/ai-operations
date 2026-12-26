@@ -30,7 +30,7 @@ Lo que llega solo se lee si trae la firma de Twilio. Antes de volver a intentar 
 **Antes de usarlo, ten en cuenta:**
 - Para escribir a teléfonos de Estados Unidos desde un número normal, la empresa tiene que estar [registrada](https://www.twilio.com/docs/messaging/compliance/a2p-10dlc). Sin eso, los mensajes [se bloquean](https://www.twilio.com/docs/api/errors/30034). Toma días, y lo hace la empresa.
 - En WhatsApp, pasadas 24 horas del último mensaje del cliente, solo se pueden enviar [plantillas aprobadas](https://www.twilio.com/docs/api/errors/63016). Las respuestas de este sistema llegan. El recordatorio del día antes y los seguimientos necesitarían esas plantillas, y esa parte no está escrita: no llegarían, y al dueño se le avisa.
-- En los dos, escríbele solo a quien te escribió primero. A un cliente que pide no recibir más mensajes, el sistema lo deja en paz.
+- En los dos, escríbele solo a quien te escribió primero. A un cliente que escribe «stop», el sistema lo deja en paz, y [Twilio también bloquea ese teléfono](https://www.twilio.com/docs/api/errors/21610) hasta que escriba «start». Con una fecha o una factura en marcha, lo sigue una persona.
 
 Se usa de su documentación: [mensajes](https://www.twilio.com/docs/messaging/api/message-resource), [lo que llega](https://www.twilio.com/docs/messaging/guides/webhook-request), [qué pasó con cada uno](https://www.twilio.com/docs/messaging/guides/track-outbound-message-status) y [firmas](https://www.twilio.com/docs/usage/webhooks/webhooks-security).
 

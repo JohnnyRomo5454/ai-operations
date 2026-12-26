@@ -93,7 +93,7 @@ function partOf(text: string): Part {
   return { text, says, no, asking, yes: opening !== '' && !no && (YES.test(says) || (YES.test(opening) && !turned)) };
 }
 /** What somebody writes to see if it works. */
-const TRYING = /^(?:test(?:ing)?|prueba|probando|demo|asd\w*|qwe\w*|1 ?2 ?3)\b[\d\s.,!]*$/;
+const TRYING = /^(?:start|unstop|iniciar|test(?:ing)?|prueba|probando|demo|asd\w*|qwe\w*|1 ?2 ?3)\b[\d\s.,!]*$/;
 /** Nobody has to bother the owner with this. */
 const OFF_TOPIC = /\b(?:jokes?|poems?|songs?|recipes?|weather|homework|python|javascript|translate|president|capital of|meaning of life|chistes?|poemas?|cancion(?:es)?|recetas?|clima|traduc\w+|presidente|sentido de la vida)\b/;
 const THANKS = /\bthank(?:s| you)\b|\bthx\b|\bty\b|\bappreciate (?:it|that)\b|\bgracias\b|\bmuy amable\b|\bte agradezco\b/;

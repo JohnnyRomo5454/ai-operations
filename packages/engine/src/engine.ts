@@ -372,7 +372,7 @@ export class Engine {
       try {
         answer = await this.#patiently(ask);
       } catch (problem) {
-        if (problem instanceof ServiceError && problem.kind === 'refused') await save((now) => [{ type: 'refused', act, service: uses, reason: problem.message }, this.#ask(now.id, { kind: 'person', by, why: 'refused' })]);
+        if (problem instanceof ServiceError && problem.kind === 'refused') await save((now) => [{ type: 'refused', act, service: uses, reason: problem.message }, ...(act === 'deliver' && isLastWord(now) ? [] : [this.#ask(now.id, { kind: 'person', by, why: 'refused' })])]);
         else await this.#failed(job.id, by, act, uses, problem);
         return;
       }
@@ -679,6 +679,15 @@ export class Engine {
     this.version += 1;
     for (const listener of this.#listeners) listener(events);
   }
+}
+
+/**
+ * The message that waits to go out is a goodbye: the job ended, or they asked for silence. Services such as Twilio block a phone by
+ * themselves as soon as it writes "stop", so the answer to that never arrives, and nobody has to look at it.
+ */
+function isLastWord(job: Job): boolean {
+  const waiting = job.messages.find((message) => message.from !== 'customer' && message.sent === undefined && !message.dropped);
+  return job.closed !== undefined || job.log.some((event) => event.type === 'said' && event.id === waiting?.id && event.lines.some(({ say }) => say === 'stopped'));
 }
 
 /** All the invoices that this customer has had. When they ask for more work, the job only keeps the last one. */
