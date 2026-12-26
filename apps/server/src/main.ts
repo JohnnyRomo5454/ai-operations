@@ -26,7 +26,7 @@ office.server.on('error', (problem: Error) => {
 office.server.listen(settings.port, () => {
   console.log(`${company.name} is open at ${settings.url}`);
   console.log(`  Understands with: ${settings.ai ? `${settings.ai.model}, up to $${settings.ai.dollarsPerDay} a day` : 'rules (there is no ANTHROPIC_API_KEY)'}`);
-  console.log(`  Messages: ${settings.messages ?? 'shown here (there is no MESSAGES_URL)'}`);
+  console.log(`  Messages: ${settings.twilio ? `Twilio, from ${settings.twilio.from}` : (settings.messages ?? 'shown here (there is no MESSAGES_URL or TWILIO_ACCOUNT)')}`);
   console.log(`  Alerts: ${settings.telegram ? 'Telegram' : 'only in the screens (there is no TELEGRAM_TOKEN)'}`);
 });
 

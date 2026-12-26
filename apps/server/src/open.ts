@@ -15,6 +15,7 @@ import { Sessions } from './sessions.ts';
 import type { Settings } from './settings.ts';
 import { sqliteStore } from './store.ts';
 import { telegram } from './telegram.ts';
+import { twilioMessages } from './twilio.ts';
 
 export type Around = {
   company: Company;
@@ -50,7 +51,7 @@ export async function openOffice(settings: Settings, { company, words, fetch, no
   const reader = makeReader(words);
   const services: Services = {
     ai: settings.ai ? claude({ ...settings.ai, fetch, budget: new Budget({ notes, dollarsPerDay: settings.ai.dollarsPerDay, today: () => new Date(now()).toISOString().slice(0, 10) }) }) : { read: async (input) => reader(input) },
-    messages: settings.messages ? httpMessages({ url: settings.messages, secret: settings.secret, fetch, link }) : printedMessages({ db, print, link }),
+    messages: settings.twilio ? twilioMessages({ ...settings.twilio, db, fetch, link }) : settings.messages ? httpMessages({ url: settings.messages, secret: settings.secret, fetch, link }) : printedMessages({ db, print, link }),
     calendar: calendar(db, company),
     payments: invoices(db, now),
     // Without a bot, what waits for the owner is seen in the screens, and nowhere else.
@@ -81,7 +82,7 @@ export async function openOffice(settings: Settings, { company, words, fetch, no
 
   const server = createOffice({
     engine, sessions: new Sessions({ db, password: settings.password, now }), doors, screens: settings.screens, go,
-    secret: settings.secret, url: settings.url, lang: settings.lang, proxy: settings.proxy,
+    secret: settings.secret, twilio: settings.twilio?.token, url: settings.url, lang: settings.lang, proxy: settings.proxy,
     older: store.find,
     log: ({ status, method, path, ms }) => { if (status >= 400 || method === 'POST') print(JSON.stringify({ at: new Date(now()).toISOString(), status, method, path, ms })); },
   });

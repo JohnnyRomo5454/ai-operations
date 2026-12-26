@@ -12,7 +12,7 @@ export function isSigned(secret: string, body: string, given: unknown): boolean 
 }
 
 /** A card of the conversation does not fit in a text message, so the message takes a link to it. */
-const withLink = (text: string, job: Job, card: boolean, link: (job: string) => string): string => (card ? `${text}\n${link(job.id)}` : text);
+export const withLink = (text: string, job: Job, card: boolean, link: (job: string) => string): string => (card ? `${text}\n${link(job.id)}` : text);
 
 /**
  * Sends each message to one address: a flow of n8n or Make, or a small function in front of the company of messages. It gets

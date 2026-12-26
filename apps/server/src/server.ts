@@ -8,12 +8,15 @@ import { customerPage, PAGE_STYLE, tapFrom } from './customer.ts';
 import { isSigned } from './messages.ts';
 import type { Doors } from './office.ts';
 import type { Sessions } from './sessions.ts';
+import { isFromTwilio, messageFrom } from './twilio.ts';
 
 export type OfficeOptions = {
   engine: Engine;
   sessions: Sessions;
   doors: Doors;
   secret: string;
+  /** The token of Twilio, when it is the one that brings the messages. */
+  twilio: string | undefined;
   url: string;
   lang: Lang;
   proxy: boolean;
@@ -34,7 +37,7 @@ const WINDOWS = 50;
 
 /** The only door: the screens of the owner, the page of each customer, and what other systems send. */
 export function createOffice(options: OfficeOptions): Server {
-  const { engine, sessions, doors, secret, url, lang, proxy, screens, older, go, log } = options;
+  const { engine, sessions, doors, secret, twilio, url, lang, proxy, screens, older, go, log } = options;
   const secure = url.startsWith('https://');
   const files = readScreens(screens);
   let windows = 0;
@@ -186,6 +189,16 @@ export function createOffice(options: OfficeOptions): Server {
     if (request.method !== 'POST') return answer(response, 405, { problem: 'Not here' });
     const body = await read(request, 20_000);
     if (body === null) return answer(response, 413, { problem: 'It is too long' });
+    if (name === 'twilio' && twilio) {
+      const form = new URLSearchParams(body);
+      if (!isFromTwilio({ token: twilio, url: `${url}/hooks/twilio`, form, given: request.headers['x-twilio-signature'] })) return answer(response, 401, { problem: 'The signature is not right' });
+      const message = messageFrom(form);
+      // Its language is seen in what they write. Until then, the one of the owner is the best guess.
+      if (message) await engine.receive({ ...message, lang });
+      go();
+      // Nothing to say here: the answer goes later, as another message.
+      return send(response, 200, 'text/xml; charset=utf-8', '<?xml version="1.0" encoding="UTF-8"?><Response></Response>');
+    }
     if (!isSigned(secret, body, request.headers['x-signature'])) return answer(response, 401, { problem: 'The signature is not right' });
     let data: Record<string, unknown>;
     try {
@@ -196,7 +209,7 @@ export function createOffice(options: OfficeOptions): Server {
     if (name === 'messages') {
       const { from, text, id, lang: speaks } = data;
       if (typeof from !== 'string' || !/^[+\d][\d\s().-]{4,24}$/.test(from) || typeof text !== 'string' || typeof id !== 'string' || !id || id.length > 200) return answer(response, 400, { problem: 'It needs: from (a phone), text, and id (the name of this message)' });
-      const result = await engine.receive({ from: from.replace(/[\s().-]/g, ''), text, external: id, lang: speaks === 'es' ? 'es' : 'en' });
+      const result = await engine.receive({ from: from.replace(/[\s().-]/g, ''), text, external: id, lang: speaks === 'es' || speaks === 'en' ? speaks : lang });
       go();
       return answer(response, 202, result ?? { ignored: true });
     }

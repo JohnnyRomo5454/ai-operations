@@ -146,7 +146,7 @@ function TurnRow({ turn, before, job, last }: { turn: Turn; before?: Turn; job: 
 
 function CauseRow({ cause, job }: { cause: Cause; job: Job }): ReactNode {
   const { lang, t, L } = useText();
-  if (cause.kind !== 'message') return <p className={`cause ${cause.kind}`}><b>{causeText(cause, job, lang)}</b><Hour at={cause.at} /></p>;
+  if (cause.kind !== 'message') return <p className={`cause ${cause.kind === 'paid' && cause.owner ? 'owner' : cause.kind}`}><b>{causeText(cause, job, lang)}</b><Hour at={cause.at} /></p>;
   const { message } = cause;
   const theirs = message.from === 'customer';
   const name = message.from === 'customer' ? customerName(job, lang) : message.from === 'owner' ? t('you') : agentName(message.from, lang);
