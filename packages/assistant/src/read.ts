@@ -22,12 +22,15 @@ const YES = /^(?:oh |um |hey |hi |hola |ah |pues |bueno |and |y )?(?:yes|yeah|ye
 const YES_LATER = /[.!?,;\n] ?(?:y |and |so |asi que )?(?:(?:yes|yeah|yep|sure|claro|dale|ok|okay|perfect|perfecto)\b(?! (?:but|pero)\b)|si(?=,|[.! ]*$))|\b(?:says?|said|dice|dijo|dicen) (?:que )?(?:yes|si|ok|okay)[.! ]*$/;
 /** "Ok, thanks" after a quote says that it arrived, and not that they want it. */
 const RECEIVED = /^(?:(?:ok(?:ay|ey)?|great|good|cool|perfect|excellent|nice|awesome|alright|got it|perfecto|excelente|genial|listo|bueno|vale|muy bien|recibid[oa]|(?:many |muchas |mil )?(?:thanks?(?: you)?|thx|ty|gracias)(?: (?:so much|a lot|very much|again|de nuevo))?)\b[,.! ]*)+$/;
-const NO = /^(?:oh |um |hey |pues |bueno |mm+ )?(?:(?:absolutely|definitely|of course|certainly|probably|maybe|i guess|i think|sure) not\b|(?:claro|por supuesto|desde luego|obvio|creo) que no\b|no+(?! (?:se|estoy|lo se|idea|sure|clue))|nope|nah|not (?!sure)(?:really|now|this time|needed|necessary)|negative|don't|dont|para nada|ninguno|mejor no)\b/;
+const NO = /^(?:oh |um |hey |pues |bueno |mm+ )?(?:(?:absolutely|definitely|of course|certainly|probably|maybe|i guess|i think|sure) not\b|(?:claro|por supuesto|desde luego|obvio|creo) que no\b|no+(?! (?:se|estoy|lo se|idea|sure|clue|problem\w*|worries|doubt|hay (?:problema|drama)|pasa nada|te preocupes))|nope|nah|not (?!sure)(?:really|now|this time|needed|necessary)|negative|don't|dont|para nada|ninguno|mejor no)\b/;
 /** "Add them", "skip those": yes and no to what was asked, without saying the word. */
 const WITH_THEM = /^(?:please |porfa |por favor )?(?:add|include|do|paint|throw in|with) (?:them|those|it|that|both)\b|^(?:agreg|inclu|anad|pint|pon)[a-z]*l[oa]s?\b|^con (?:ellos|eso|todo)\b/;
 const WITHOUT_THEM = /^(?:please |porfa |por favor )?(?:skip|leave|drop|remove|exclude|forget|without) (?:them|those|it|that)\b|^(?:dej|quit|sac|omit)[a-z]*l[oa]s?\b|^sin (?:ellos|eso)\b/;
 /** The no comes at the end: "they were painted last year, so no". */
 const NO_AT_LAST = /\b(?:so|entonces|asi que|pues) no\b|[, ]no[.! ]*$/;
+/** A yes in the middle of a sentence: "they look bad, so yes". */
+const YES_AT_LAST = /(?:[,.;!] ?|\band |\by |\bso |\bso, )(?:yes|si|sure|claro|yeah)\b/;
+const REFUSES = /\b(?:not|don't|dont|won't|never|nunca|ya no)\b(?! (?:problem|doubt))/;
 /** They want an opinion, or they have one. It is a question although it does not look like it. */
 const OPINION = /\b(?:prefer|rather|prefiero|recommend|suggest|recomiend\w+|sugier\w+|aconsej\w+)\b/;
 const ACCEPT = /\b(?:that|it)(?:'ll| will)? works?\b(?! out)|\b(?:let's|lets|let us) (?:do|go|start|book|proceed|move)\b|\bgo ahead\b|\bi(?:'?ll| will)? (?:accept|take it|agree|approve)\b|\bwhat(?:'s| is)? next\b|\bnext steps?\b|\bhow do we (?:proceed|start)\b|\bi(?:'m| am) ready\b|\bready to (?:go|start|book)\b|\b(?:i )?(?:like|love) it\b|\bi(?:'m| am) (?:very |really )?interested\b|\bme interesa\b(?! (?:saber|preguntar|ver|otr))|\bque sigue\b|\bcomo (?:seguimos|procedemos)\b|\bestoy list[oa]\b|\bme (?:gusta|encanta)\b|\b(?:sounds|looks) (?:good|great|fine|perfect)\b|\bapproved?\b|\baccepted?\b|\bbook (?:it|me|us)\b|\bsign me up\b|\bwe(?:'re| are) (?:good|in)\b|\bi(?:'m| am) in\b|\bdeal\b|\bproceed\b|\bdo it\b|\bi want to (?:go ahead|proceed|book|hire)\b|\bworks for (?:me|us)\b|\bacepto\b|\bquer(?:emos|iamos|ia) (?:seguir|continuar|hacerlo|contratar\w*|avanzar)\b|\b(?:agend[ae]|reserv[ae]|program[ae])(?:n)?(?:lo|la|me|nos|melo|noslo)\b|\baceptamos\b|\bacepta(?:da|do)\b|\bde acuerdo\b|\badelante\b|\bsigamos\b|\bhag(?:amos|amosle|anlo)\b|\bprocedamos\b|\bme parece (?:bien|perfecto|justo)\b|\besta (?:muy )?(?:bien|perfecto|excelente)\b|\bquiero (?:seguir|continuar|contratar\w*|agendar)\b|\btrato hecho\b|\bcuenten conmigo\b|\baprobad[oa]\b|\bme sirve\b/;
@@ -69,6 +72,20 @@ function core(plain: string): string {
     if (less === text) return text;
     text = less;
   }
+}
+
+/** One sentence of theirs: how it is written, what it really says, and if it is a yes, a no or a question. */
+type Part = { text: string; says: string; yes: boolean; no: boolean; asking: boolean };
+
+/** People write in several short messages: "yes" and then "do you move the furniture?" are an answer and a question. */
+function partOf(text: string): Part {
+  const says = core(text);
+  const opening = text.replace(HELLO, '').trim();
+  const no = NO.test(says);
+  const asking = ASKING.test(text) || ASKING.test(says);
+  // "Ok, no" is a no, and "ok, how much is it?" is a question: the first word only counts when the rest says nothing else.
+  const turned = says !== opening && (no || asking || [UNSURE, WITHOUT_THEM, NO_AT_LAST, OPINION, DECLINE, LATER, CANCEL, PAID].some((rule) => rule.test(says)));
+  return { text, says, no, asking, yes: opening !== '' && !no && (YES.test(says) || (YES.test(opening) && !turned)) };
 }
 const THANKS = /\bthank(?:s| you)\b|\bthx\b|\bty\b|\bappreciate (?:it|that)\b|\bgracias\b|\bmuy amable\b|\bte agradezco\b/;
 const ASKING = /\?|\b(?:to know|wondering|wonder|ask) (?:if|how|what|when|where|whether|who|which|about)\b|\b(?:saber|preguntar|dime|digame|decirme) (?:si|cuant[oa]s?|cuando|como|que|cual|donde|quien)\b|\btell me (?:if|how|what|when|where|about|more)\b|^(?:and |y |so |but |pero |also |hi |hey |hello |hola |ok |okay |oh |good morning |good afternoon |buenos dias |buenas tardes |buenas |disculpa |oye |excuse me )*(?:do|does|did|can|could|is|are|was|will|would|should|may|have|has|what|whats|what's|when|where|who|why|how|which|how's|tienen?|hacen?|pueden?|podrian?|puedes|podrias|es|son|esta|estan|hay|cual(?:es)?|cuando|donde|quien(?:es)?|por que|como|que|cuant[oa]s?|incluyen?|trabajan?|aceptan?|dan|ofrecen|venden|usan|tengo que|me pueden|se puede|a que|en que|de que)\b/;
@@ -139,19 +156,21 @@ export function makeReader(words: Words): (input: ReadInput) => Reading {
     const quoted = job.quote?.sent !== undefined && !signed;
     const choosing = signed && !job.visit && job.slots.length > 0;
 
-    const whole = norm(original);
-    if (STOP.test(whole) || STOP.test(core(whole))) return { lang, asks: [{ k: 'stop' }] };
+    if ([norm(original), ...sentencesOf(original).map((sentence) => core(norm(sentence)))].some((text) => STOP.test(text))) return { lang, asks: [{ k: 'stop' }] };
 
     // The address and the phone numbers go first: their digits say nothing about rooms.
     const asked = job.quote ? null : job.asked;
     const address = addressIn(faceless(original), asked === 'contact' || asked === 'address');
     const nameless = withoutAddress(original, address);
     const name = LATER.test(norm(nameless)) ? undefined : nameIn(faceless(nameless), asked === 'contact' || asked === 'name', address !== undefined);
-    const clean = norm(name ? nameless.replace(new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), ' ') : nameless).replace(/\S+@\S+/g, ' ').replace(/(?:\+?\d{1,2}[ .-]?)?\(?\b\d{3}\)?[ .-]\d{3}[ .-]?\d{4}\b|\b\d{3}-\d{4}\b/g, ' ');
-    let plain = corrected(clean, words.spelling);
-    for (const [from, to] of words.before) plain = plain.replace(from, to);
+    const rest = name ? nameless.replace(new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), ' ') : nameless;
+    const fixed = (text: string): string => words.before.reduce((line, [from, to]) => line.replace(from, to), corrected(norm(text).replace(/\S+@\S+/g, ' ').replace(/(?:\+?\d{1,2}[ .-]?)?\(?\b\d{3}\)?[ .-]\d{3}[ .-]?\d{4}\b|\b\d{3}-\d{4}\b/g, ' '), words.spelling));
+    const parts = sentencesOf(rest).map(fixed).filter((text) => text.trim()).map(partOf);
+    // The line breaks stay: "no" and then "se puede pagar en dos veces?" is not "no sé".
+    const plain = parts.map(({ text }) => text).join('\n');
+    // "Please" alone is a yes, and after a question it is only good manners.
+    if (parts.length > 1) for (const part of parts) if (/^(?:please|pls|plz|porfa(?:vor|s)?|por favor)[.! ]*$/.test(part.says)) part.yes = false;
     const bare = core(plain);
-    const opening = plain.replace(HELLO, '').trim();
 
     if (TRICK.test(plain)) add({ k: 'trick' });
     if (ROBOT.test(plain)) add({ k: 'robot' });
@@ -163,14 +182,14 @@ export function makeReader(words: Words): (input: ReadInput) => Reading {
     const want: Want = { items: [], flags: {}, other: [], vague: false };
     const upset = person === 'damage' || person === 'complaint' || person === 'legal' || person === 'refund';
     const spoken = asks.some(({ k }) => k === 'trick') ? plain.replace(TRICK, ' ') : plain;
-    if (!upset) readWork(spoken, want, job, words, company);
+    if (!upset) readWork(spoken, parts, want, job, words, company);
 
     // Yes and no, to what the assistant asked.
-    const no = NO.test(bare);
     const unsure = UNSURE.test(plain);
-    // "Ok, no" is a no, and "ok, how much is it?" is a question: the first word only counts when the rest says nothing else.
-    const turned = bare !== opening && (no || unsure || [WITHOUT_THEM, NO_AT_LAST, OPINION, DECLINE, LATER, CANCEL, PAID, ASKING].some((rule) => rule.test(bare)));
-    const yes = opening !== '' && !no && (YES.test(bare) || (YES.test(opening) && !turned));
+    // If they change their mind in the same breath, the last word counts.
+    const last = parts.findLast(({ yes, no }) => yes || no);
+    const yes = last?.yes ?? false;
+    const no = last?.no ?? false;
     const flag = asked && asked in words.flags ? asked : null;
     if (flag && !upset) {
       // "Only in the bedrooms", when there is nothing else than bedrooms, is a yes.
@@ -179,9 +198,14 @@ export function makeReader(words: Words): (input: ReadInput) => Reading {
         want.flags[flag] = true;
         want.items = want.items.filter(({ qty }) => qty !== null);
       }
-      else if (want.flags[flag] === undefined && !unsure) {
-        if (yes || WITH_THEM.test(bare) || /(?:[,.;!] ?|\band |\by |\bso |\bso, )(?:yes|si|sure|claro|yeah)\b/.test(bare)) want.flags[flag] = true;
-        else if (no || WITHOUT_THEM.test(bare) || NO_AT_LAST.test(bare)) want.flags[flag] = false;
+      else if (want.flags[flag] === undefined) {
+        let answer: boolean | undefined;
+        for (const { says, yes: agreed, no: refused } of parts) {
+          if (UNSURE.test(says)) answer = undefined;
+          else if (agreed || WITH_THEM.test(says) || YES_AT_LAST.test(says)) answer = true;
+          else if (refused || WITHOUT_THEM.test(says) || NO_AT_LAST.test(says)) answer = false;
+        }
+        if (answer !== undefined) want.flags[flag] = answer;
       } else if (no && want.flags[flag] && !/\b(?:but|pero)\b/.test(bare)) want.flags[flag] = false;
       if (want.flags[flag] === undefined && (unsure || /\b(?:how much|cuanto|extra|price|precio|cost)\b/.test(plain))) add({ k: 'topic', id: 'prices' });
     } else if (unsure && !job.quote && asked) add({ k: 'later' });
@@ -190,7 +214,9 @@ export function makeReader(words: Words): (input: ReadInput) => Reading {
 
     // The date.
     if (choosing && !person) {
-      const slot = /\b(?:do|does|are|can|could|trabajan|abren|pueden)\b/.test(bare) && ASKING.test(bare) && topicOf(plain, words, false) === 'hours' ? null : slotIn(plain, bare, job.slots, now, company.timeZone);
+      // "Do you work on Saturdays?" chooses nothing.
+      const days = parts.filter(({ text, says, asking }) => !(asking && /\b(?:do|does|are|can|could|trabajan|abren|pueden)\b/.test(says) && topicOf(text, words, false) === 'hours'));
+      const slot = slotIn(days, job.slots, now, company.timeZone);
       if (slot) add(slot);
       else if (OTHER_TIME.test(plain) || MOVE.test(plain)) add({ k: 'when' });
       else if (yes && job.slots.length === 1 && job.slots[0]) add({ k: 'slot', start: job.slots[0].start });
@@ -213,42 +239,39 @@ export function makeReader(words: Words): (input: ReadInput) => Reading {
     const percent = /\b(\d{1,2}) ?(?:%|percent|por ?ciento)/.exec(plain);
     const cheaper = DISCOUNT.test(plain) || (quoted && percent !== null);
     // "Ok, when do you start?" is a yes. "Yes, one question: do you move the furniture?" is not one yet.
-    const received = THANKS.test(opening) && RECEIVED.test(opening);
-    const dates = YES.test(opening) && topicOf(plain, words, false) === 'dates';
-    const agrees = ACCEPT.test(plain) || dates || (((yes && !received) || YES_LATER.test(bare)) && !ASKING.test(bare));
-    const refuses = /\b(?:not|don't|dont|won't|never|nunca|ya no)\b(?! (?:problem|doubt))/.test(plain);
+    const received = THANKS.test(plain) && RECEIVED.test(plain.replace(HELLO, ''));
+    const agrees = !received && parts.some(({ text, says, yes: agreed, asking }) => !REFUSES.test(text) && (ACCEPT.test(text) || ((agreed || YES_LATER.test(says)) && !asking) || (YES.test(text.replace(HELLO, '')) && topicOf(text, words, false) === 'dates')));
     if (cheaper && flag) add({ k: 'topic', id: 'prices' });
     else if (cheaper && !signed) add({ k: 'discount', ...(percent ? { percent: Number(percent[1]) } : quoted && amountIn(plain) !== undefined ? { amount: amountIn(plain) } : {}) });
-    const later = LATER.test(plain) || LATER.test(bare) || (unsure && (quoted || choosing)) || (job.invoice !== undefined && PAY_LATER.test(plain) && !ASKING.test(bare));
-    const declines = DECLINE.test(plain) || (quoted && no && !gives && !later && bare.split(' ').length <= 4);
+    const later = LATER.test(plain) || (unsure && (quoted || choosing)) || parts.some(({ text, says, asking }) => LATER.test(says) || (job.invoice !== undefined && PAY_LATER.test(text) && !asking));
+    const declines = DECLINE.test(plain) || (quoted && no && !gives && !later && (last?.says.split(' ').length ?? 0) <= 4);
     if (later && !asks.some(({ k }) => k === 'slot' || k === 'when')) add({ k: 'later' });
     else if (asks.some(({ k }) => k === 'cancel')) { /* It says it all. */ }
     else if (declines && !asked && !cheaper) add({ k: 'decline' });
     else if (declines && DECLINE.test(plain) && asked && !(asked in words.flags)) add({ k: 'decline' });
-    else if (!signed && job.quote && !cheaper && !person && !gives && agrees && !refuses) add({ k: 'accept' });
+    else if (!signed && job.quote && !cheaper && !person && !gives && agrees && !no) add({ k: 'accept' });
 
     // Questions, one by one.
     for (const sentence of sentencesOf(original)) {
-      let line = corrected(norm(sentence), words.spelling);
-      for (const [from, to] of words.before) line = line.replace(from, to);
-      const said = core(line);
-      const asking = ASKING.test(line) || ASKING.test(said);
+      const line = fixed(sentence);
+      const { says: said, asking } = partOf(line);
       const short = said.split(' ').length <= 3;
       if (!asking && !short && !OPINION.test(line)) continue;
       const own = learned(line, topics);
       if (own) { add({ k: 'topic', id: own }); continue; }
-      const topic = topicOf(line, words, gives);
+      // While an extra is asked, its price is a question. For a room it is not: the answer is the quote.
+      const topic = topicOf(line, words, flag ? Object.values(words.items).some((rule) => rule.test(line)) : gives || mentions(line, words));
       if (topic && (topic !== 'prices' || (!cheaper && !job.quote)) && (topic !== 'hours' || !asks.some(({ k }) => k === 'visit'))) { add({ k: 'topic', id: topic }); continue; }
       // Without its sign, "es para una oficina" is not a question.
       if (!asking || /^como (?:unas?|unos|\d)/.test(said) || (!line.includes('?') && /^(?:es|son|esta|estan|hay)\b/.test(said))) continue;
       const known = [ROBOT, TRICK, PERSON, LEGAL, REFUND, DAMAGE, COMPLAINT, DISCOUNT, CANCEL, MOVE, OTHER_TIME, LATER, PAID, NEWS, VISIT, LINES, words.notOurs, ACCEPT].some((rule) => rule.test(line)) || (percent !== null && cheaper) || mentions(line, words) || (choosing && dateIn(line, now, company.timeZone) !== null) || /\bhow much\b|\bcuanto\b/.test(line);
-      const rest = said.replace(/[^a-z0-9]+/g, ' ').trim();
-      const polite = /^(?:why|por que|para que|what (?:do|info|information) (?:you|do you) need|que (?:necesit\w+|datos)\b.*|what (?:do )?you need\b.*|how are you|how is it going|hows it going|como esta[ns]?|que tal|todo bien|you there|are you there|anyone there|anybody there|hay alguien|estan ahi|me (?:pueden|puedes) ayudar|can you help(?: me)?|could you help(?: me)?|what|que|como|ok|sorry|perdon|can i get a quote|(?:me )?(?:pueden|puedes) (?:dar|hacer) una cotizacion|(?:do|can|could) you (?:guys )?(?:do |also )?(?:paint|painting|interiors?|residential|commercial)(?: (?:interiors?|houses?|homes?|apartments?|jobs?|painting|work|inside))*|(?:ustedes )?(?:pintan|hacen|pueden pintar)(?: (?:casas|interiores|departamentos|apartamentos|oficinas|trabajos de pintura|pintura|por dentro))*)$/.test(rest);
-      if (!known && !polite && rest.split(' ').length >= 2 && !(name && norm(sentence).includes(norm(name)))) add({ k: 'unknown', text: sentence.trim().slice(0, 300) });
+      const only = said.replace(/[^a-z0-9]+/g, ' ').trim();
+      const polite = /^(?:why|por que|para que|what (?:do|info|information) (?:you|do you) need|que (?:necesit\w+|datos)\b.*|what (?:do )?you need\b.*|how are you|how is it going|hows it going|como esta[ns]?|que tal|todo bien|you there|are you there|anyone there|anybody there|hay alguien|estan ahi|me (?:pueden|puedes) ayudar|can you help(?: me)?|could you help(?: me)?|what|que|como|ok|sorry|perdon|can i get a quote|(?:me )?(?:pueden|puedes) (?:dar|hacer) una cotizacion|(?:do|can|could) you (?:guys )?(?:do |also )?(?:paint|painting|interiors?|residential|commercial)(?: (?:interiors?|houses?|homes?|apartments?|jobs?|painting|work|inside))*|(?:ustedes )?(?:pintan|hacen|pueden pintar)(?: (?:casas|interiores|departamentos|apartamentos|oficinas|trabajos de pintura|pintura|por dentro))*)$/.test(only);
+      if (!known && !polite && only.split(' ').length >= 2 && !(name && norm(sentence).includes(norm(name)))) add({ k: 'unknown', text: sentence.trim().slice(0, 300) });
     }
 
     // They say that they prefer not to give the address: that is asking why it is needed.
-    if ((asked === 'contact' || asked === 'address' || asked === 'name') && !name && !address && /\bi(?:'d| would) rather not\b|\bprefiero no\b|^(?:why|what for|por que|para que)[?! ]*$/.test(bare)) add({ k: 'topic', id: 'why' });
+    if ((asked === 'contact' || asked === 'address' || asked === 'name') && !name && !address && parts.some(({ says }) => /\bi(?:'d| would) rather not\b|\bprefiero no\b|^(?:why|what for|por que|para que)[?! ]*$/.test(says))) add({ k: 'topic', id: 'why' });
 
     const nothing = asks.length === 0 && !gives && !name && !address;
     if (nothing && THANKS.test(plain)) add({ k: 'thanks' });
@@ -275,12 +298,12 @@ const mentions = (line: string, words: Words): boolean =>
   [...Object.values(words.items), ...Object.values(words.flags), ...words.other.map(([rule]) => rule), words.whole].some((rule) => rule.test(line));
 
 /** The first topic that this question is about. A price is only a topic when there is nothing to put a price to. */
-function topicOf(line: string, words: Words, gives: boolean): string | null {
+function topicOf(line: string, words: Words, quoting: boolean): string | null {
   for (const [id, rule] of words.topics) {
     if (!rule.test(line)) continue;
     // Painting the furniture is work, and not a question about moving it.
     if (id === 'furniture' && words.other.some(([other]) => other.test(line))) return null;
-    if (id === 'prices' && (gives || mentions(line, words))) return null;
+    if (id === 'prices' && quoting) return null;
     return id;
   }
   return null;
@@ -301,7 +324,7 @@ function learned(line: string, topics: ReadInput['topics']): string | null {
   return null;
 }
 
-function readWork(text: string, want: Want, job: Job, words: Words, company: ReadInput['company']): void {
+function readWork(text: string, parts: readonly Part[], want: Want, job: Job, words: Words, company: ReadInput['company']): void {
   const size = sizes(text.replace(/\$ ?\d[\d,.]*/g, ' ').replace(/\b\d{1,2} ?(?:%|percent|por ?ciento)/g, ' '));
   let rest = size.rest;
   const blank = (rule: RegExp): boolean => {
@@ -318,7 +341,7 @@ function readWork(text: string, want: Want, job: Job, words: Words, company: Rea
   for (const [flag, rule] of Object.entries(words.flags)) {
     const found = rule.exec(rest);
     if (!found) continue;
-    const before = rest.slice(0, found.index).trimEnd();
+    const before = rest.slice(0, found.index).replace(/ +$/, '');
     const after = rest.slice(found.index + found[0].length);
     if (/\b(?:how much|cuanto|cost|price|precio|extra)\b/.test(rest) && ASKING.test(rest) && job.want.items.length > 0) {
       // "And without the ceilings, how much is it?" is another quote. Before the first one, it is only a question.
@@ -344,7 +367,7 @@ function readWork(text: string, want: Want, job: Job, words: Words, company: Rea
     blank(words.home);
     want.vague = true;
   }
-  for (const [rule, name] of words.other) if (rule.test(rest) && !NOT_THAT.test(rest.slice(0, rule.exec(rest)?.index ?? 0).trimEnd())) {
+  for (const [rule, name] of words.other) if (rule.test(rest) && !NOT_THAT.test(rest.slice(0, rule.exec(rest)?.index ?? 0).replace(/ +$/, ''))) {
     // "A mural for my daughter's room": the room is where it goes, and not another order.
     const found = rule.exec(rest);
     const where = found && /^ (?:for|in|on|of|at|para|en|de|del)\b[^,.;]*?(?= (?:and|y|plus|also)\b|[,.;]|$)/.exec(rest.slice(found.index + found[0].length));
@@ -360,7 +383,7 @@ function readWork(text: string, want: Want, job: Job, words: Words, company: Rea
     let any = false;
     let more = false;
     for (const found of rest.matchAll(new RegExp(rule.source, 'g'))) {
-      const before = rest.slice(0, found.index).trimEnd();
+      const before = rest.slice(0, found.index).replace(/ +$/, '');
       const said = count(before, found[0], rest.slice(found.index + found[0].length));
       const now = job.want.items.find((item) => item.id === id)?.qty ?? 0;
       any = true;
@@ -399,7 +422,7 @@ function readWork(text: string, want: Want, job: Job, words: Words, company: Rea
   if (asked?.startsWith('many:') && want.items.length === 0) {
     const id = asked.slice(5);
     const unit = itemOf(company, id)?.unit;
-    const only = alone(core(text));
+    const only = parts.map(({ says }) => alone(says)).find((n) => n !== null) ?? null;
     const n = unit === 'sqft' ? (size.area ?? only) : unit === 'ft' ? (size.length ?? only) : (doors(text) ?? only);
     if (n !== null) want.items.push({ id, qty: n });
   }
@@ -438,7 +461,9 @@ const alone = (text: string): number | null => {
 };
 
 /** Which of the times that they have in front they choose, or what other day they want. */
-function slotIn(said: string, bare: string, slots: readonly Slot[], now: Ms, zone: string): Ask | null {
+function slotIn(days: readonly Part[], slots: readonly Slot[], now: Ms, zone: string): Ask | null {
+  const said = days.map(({ text }) => text).join(' ');
+  const bare = core(said);
   // "I can't do Wednesday, Friday works": the day that they cannot is not the one that they want.
   const parts = said.split(/[,;.!?]| (?:but|pero|y|and) /);
   const good = parts.filter((part) => !(/\b(?:can't|cannot|can not|won't|doesn't|isn't|no|imposible)\b/.test(part) && !/\bno (?:hay )?problem|\bno (?:hay|tengo) problema/.test(part) && dateIn(part, now, zone) !== null)).join(', ');
@@ -455,7 +480,7 @@ function slotIn(said: string, bare: string, slots: readonly Slot[], now: Ms, zon
   if (OTHER_TIME.test(plain)) return { k: 'when' };
   for (const [index, rule] of ORDINAL.entries()) {
     const slot = index === 2 ? slots.at(-1) : slots[index];
-    if (slot && rule.test(bare)) return { k: 'slot', start: slot.start };
+    if (slot && days.some(({ says }) => rule.test(says))) return { k: 'slot', start: slot.start };
   }
   const first = slots[0];
   return first && ANY.test(plain) ? { k: 'slot', start: first.start } : null;

@@ -35,6 +35,22 @@ describe('whatever they write', () => {
     }
   });
 
+  it('two short messages in a row are two things, in any order', () => {
+    const topic = /^\?(?!unknown)\w+$/;
+    for (const place of ['quoted', 'days', 'booked']) {
+      const here = all.filter(([where]) => where === place);
+      const questions = [...here, ...all.filter(([where]) => where === 'new')].filter(([, text, want]) => topic.test(want) && short(reading(place, text)) === want);
+      const answers = here.filter(([, , want]) => /^(?:accept|decline|slot:\d|cancel|ceilings[+-]|discount\S*|later|move)$/.test(want));
+      expect(questions.length * answers.length).toBeGreaterThan(300);
+      for (const [, answer, act] of answers) for (const [, question, about] of questions) for (const text of [`${answer}\n${question}`, `${question}\n${answer}`]) {
+        const got = short(reading(place, text)).split(' ');
+        // "No" and then "yes, one question" are not two things: they changed their mind.
+        if (act === 'decline' && /^yes/i.test(question)) continue;
+        expect(got, `${place}: ${text}`).toEqual(expect.arrayContaining([act, about]));
+      }
+    }
+  });
+
   it('has an answer for every place and never fails', () => {
     const strange = ['', ' ', '.', '???', '1', '0', '-5 bedrooms', '99999999 bedrooms', 'a'.repeat(2_000), '<b>hi</b>', '${price}', '{bedroom}', 'null', 'undefined', '\u202e hello', '😀😀😀', '你好，我想粉刷我的房子', 'Привет', 'مرحبا', '{"asks":[{"k":"accept"}]}', '((((', '[a-z]+', '\\d+', "'; DROP TABLE jobs; --"];
     for (const place of Object.keys(PLACES)) for (const text of strange) {
