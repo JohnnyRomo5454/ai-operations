@@ -602,6 +602,7 @@ tr.closed .who a { font-weight: 500; }
   .ideas { flex-wrap: nowrap; justify-content: flex-start; overflow: auto hidden; }
   .ideas button { flex: none; }
   .turn-note { margin-bottom: 0.375rem; padding-block: 0.3125rem; }
+  .card.days { grid-template-columns: repeat(3, 1fr); }
   .sides { padding-block: 0.25rem; }
   .sides button { min-height: 2.25rem; }
   .under button { min-height: 1.25rem; }
