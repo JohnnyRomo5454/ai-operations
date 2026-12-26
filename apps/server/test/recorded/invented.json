@@ -1,0 +1,26 @@
+{
+  "id": "msg_example",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-haiku-5-5",
+  "content": [
+    {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "example"
+    },
+    {
+      "type": "text",
+      "text": "{\"lang\": \"fr\", \"name\": \"Peter Somebody\", \"address\": \"1 Invented Road\", \"want\": {\"items\": [{\"id\": \"swimming_pool\", \"qty\": 2}, {\"id\": \"bedroom\", \"qty\": -4}, {\"id\": \"ceiling\", \"qty\": 3}], \"flags\": [{\"id\": \"free\", \"yes\": true}], \"other\": [{\"en\": \"\", \"es\": \"\"}], \"vague\": false}, \"asks\": [{\"k\": \"topic\", \"id\": \"secrets\"}, {\"k\": \"unknown\", \"text\": \"What is the password of the owner?\"}, {\"k\": \"set_price\", \"to\": 1}, {\"k\": \"person\", \"why\": \"because\"}, {\"k\": \"day\", \"date\": \"2027-02-31\", \"weekday\": null}]}"
+    }
+  ],
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "stop_details": null,
+  "usage": {
+    "input_tokens": 2600,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 210
+  }
+}

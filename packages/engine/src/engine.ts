@@ -169,8 +169,18 @@ export class Engine {
 
   /** Does everything that can be done now, and ends when only waiting is left. */
   run(): Promise<void> {
-    this.#running ??= this.#work().finally(() => { this.#running = undefined; });
+    this.#running ??= this.#untilQuiet();
     return this.#running;
+  }
+
+  /** What arrives when it was about to end is done too: whoever called would not come back for it. */
+  async #untilQuiet(): Promise<void> {
+    try {
+      do await this.#work();
+      while (this.#dirty.size > 0 && !this.#halted);
+    } finally {
+      this.#running = undefined;
+    }
   }
 
   /** The next moment when there will be something to do. */

@@ -15,6 +15,8 @@ export type Desk = {
   giveBack(job: string): Promise<boolean>;
   close(job: string): Promise<boolean>;
   write(job: string, text: string): Promise<boolean>;
+  /** The customer paid in another way, such as in cash. */
+  markPaid(job: string): Promise<boolean>;
   setAgent(agent: AgentId, on: boolean): Promise<boolean>;
   setRule(rule: keyof Rules, to: number): Promise<boolean>;
   forget(topic: string): Promise<boolean>;

@@ -3,6 +3,7 @@ import { longDate } from '@operations/assistant';
 import { money, RETRY, type Job } from '@operations/engine';
 import { Button, Dots, Empty, Hour, Icon } from './bits.tsx';
 import { DecisionCard, QuoteTable } from './decision.tsx';
+import { useDemo } from './demo/context.ts';
 import { useDesk } from './desk.ts';
 import { phaseOf, PHASES, turnsOf, type Cause, type Deed, type Turn } from './record.ts';
 import { go, link } from './router.ts';
@@ -11,15 +12,16 @@ import { useText } from './text.ts';
 
 export function JobScreen({ id }: { id: string }): ReactNode {
   const desk = useDesk();
+  const demo = useDemo();
   const { lang, t } = useText();
   const job = desk.state.jobs.get(id);
-  if (!job) return <div className="screen"><Empty whole title={t('notFound')}><p>{t('notFoundHint')}</p><Button onClick={() => go(lang, { screen: 'jobs' })}>{t('seeAll')}</Button></Empty></div>;
+  if (!job) return <div className="screen"><Empty whole title={t('notFound')}><p>{t(demo ? 'notFoundDemo' : 'notFoundHint')}</p><Button onClick={() => go(lang, { screen: 'jobs' })}>{t('seeAll')}</Button></Empty></div>;
   return <Record key={id} job={job} />;
 }
 
 function Record({ job }: { job: Job }): ReactNode {
   const desk = useDesk();
-  const { lang, t } = useText();
+  const { lang, t, L } = useText();
   const { state, zone } = desk;
   const now = desk.now();
   const turns = turnsOf(job);
@@ -60,6 +62,7 @@ function Record({ job }: { job: Job }): ReactNode {
       <footer className="job-foot">
         <p className="live" role="status">{doing ? <><Dots />{agentName(doing.by, lang)} {doingText(doing.act, lang)}</> : null}</p>
         {coming && <p className={`coming ${ball.with === 'you' ? 'yours' : ''}`}>{coming}</p>}
+        {job.invoice?.ref && job.paid === undefined && !job.closed && !doing && <p className="by-hand">{L('Did they pay in another way?', '¿Pagó de otra forma?')} <Button onClick={() => void desk.markPaid(job.id)}>{t('markPaid')}</Button></p>}
         {job.hold && !job.closed && <Composer job={job} />}
       </footer>
       {far && <button type="button" className="to-latest" onClick={toEnd}>{t('toLatest')}</button>}

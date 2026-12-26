@@ -115,6 +115,18 @@ textarea { display: block; width: 100%; padding: 0.5rem 0.625rem; font-size: 1re
 .langs button { min-width: 2rem; min-height: 2rem; border-radius: 0.375rem; color: var(--soft); font-weight: 500; }
 .langs button[aria-pressed='true'] { color: var(--ink); font-weight: 700; background: #d6dcea; }
 
+.leave { min-height: 2rem; padding: 0.25rem 0.625rem; }
+.top .langs:only-of-type { margin-left: 0; }
+.no-line { flex: none; margin: 0 1rem 0.625rem; padding: 0.5rem 0.875rem; border-radius: 0.5rem; background: #fbe9ec; color: var(--bad); font-size: 0.875rem; font-weight: 500; }
+
+/* ---------- the door of the owner */
+.enter { display: grid; place-items: center; height: 100%; padding: 1.5rem; }
+.enter form { display: grid; gap: 0.5rem; width: min(100%, 21rem); padding: 1.75rem; background: var(--paper); border: 1px solid var(--line); border-radius: 0.75rem; }
+.enter h1 { font-size: 1.25rem; line-height: 1.25; margin-bottom: 0.75rem; }
+.enter input { width: 100%; min-height: 2.5rem; padding: 0.375rem 0.75rem; border: 1px solid #aab3cb; border-radius: 0.5rem; background: #fff; }
+.enter input[aria-invalid] { border-color: var(--bad); }
+.enter .btn { margin-top: 0.5rem; }
+
 .frame { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 21.5rem; gap: 1.125rem; padding: 0 1.125rem 1rem 1rem; }
 .frame.alone { grid-template-columns: minmax(0, 1fr); padding-right: 1rem; }
 .app { position: relative; display: grid; grid-template-columns: 12.75rem minmax(0, 1fr); background: var(--paper); border: 1px solid var(--line); border-radius: 0.75rem; overflow: hidden; }
@@ -262,6 +274,7 @@ tr.closed .who a { font-weight: 500; }
 .live { font-weight: 500; }
 .coming { color: var(--soft); }
 .coming.yours { color: var(--you); font-weight: 500; }
+.by-hand { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.75rem; margin-top: 0.625rem; color: var(--soft); }
 .composer { margin-top: 0.875rem; display: grid; gap: 0.625rem; }
 .to-latest { position: sticky; bottom: 1rem; align-self: center; margin-top: -2.75rem; padding: 0.4375rem 1rem; border-radius: 1.25rem; background: var(--ink); color: #fff; font-size: 0.875rem; font-weight: 500; z-index: 3; }
 

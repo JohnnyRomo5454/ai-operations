@@ -138,6 +138,7 @@ export function settledText(event: Extract<Event, { type: 'settled' }>, decision
 export function causeText(cause: Cause, job: Job, lang: Lang): string {
   const l = pick(lang);
   const who = firstName(job, lang);
+  if (cause.kind === 'paid' && cause.owner) return l(`You marked ${money(cause.amount)} as paid`, `Marcaste ${money(cause.amount)} como pagado`);
   if (cause.kind === 'paid') return l(`${customerName(job, lang)} paid ${money(cause.amount)}`, `${customerName(job, lang)} pagó ${money(cause.amount)}`);
   if (cause.kind === 'owner') {
     const { event } = cause;

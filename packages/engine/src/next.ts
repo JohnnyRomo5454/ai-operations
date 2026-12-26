@@ -63,8 +63,9 @@ export function next(job: Job, state: State, now: Ms): Step {
   if (job.hold || job.open.some(({ kind }) => kind === 'person')) return { wait: 'owner' };
 
   if (job.unread.length > 0) {
-    // They may write three messages in a row: all of them get one answer.
-    const ready = job.heard + rules.waitSeconds * 1_000;
+    // They may write three messages in a row: all of them get one answer. A touch on a button is already complete.
+    const last = job.messages.findLast(({ id }) => id === job.unread.at(-1));
+    const ready = last?.tap ? job.heard : job.heard + rules.waitSeconds * 1_000;
     return now < ready ? { wait: 'customer', until: ready } : step('read', 'desk', 'ai');
   }
   if (job.asks.length > 0) return step('respond', 'desk');

@@ -10,7 +10,7 @@ const only = (folder, allowed) => ({
 });
 
 export default tseslint.config(
-  { ignores: ['**/dist/**', '**/node_modules/**', 'test-results/**', 'playwright-report/**', '.data/**'] },
+  { ignores: ['**/dist/**', '**/dist-office/**', '**/node_modules/**', 'test-results/**', 'playwright-report/**', '.data/**'] },
   ...tseslint.configs.recommended,
   {
     files: ['**/*.{ts,tsx,js}'],

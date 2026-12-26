@@ -13,6 +13,8 @@ export function read(hash: string): { lang: Lang; place: Place } {
   if (screen === 'job' && id) return { lang, place: { screen, id: decodeURIComponent(id) } };
   return { lang, place: screen === 'needs' || screen === 'agents' || screen === 'connections' || screen === 'log' ? { screen } : { screen: 'jobs' } };
 }
+/** The language of the address, for what is shown before there is a place. */
+export const langHere = (): Lang => read(location.hash).lang;
 export const link = (lang: Lang, place: Place): string => `#${lang}${place.screen === 'jobs' ? '' : place.screen === 'job' ? `/job/${encodeURIComponent(place.id)}` : `/${place.screen}`}`;
 
 export function go(lang: Lang, place: Place, replace = false): void {

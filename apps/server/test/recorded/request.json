@@ -1,0 +1,26 @@
+{
+  "id": "msg_example",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-haiku-5-5",
+  "content": [
+    {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "example"
+    },
+    {
+      "type": "text",
+      "text": "{\"lang\": \"en\", \"name\": \"Dana Whitfield\", \"address\": \"48 Alder Street\", \"want\": {\"items\": [{\"id\": \"bedroom\", \"qty\": 3}, {\"id\": \"living\", \"qty\": 1}], \"flags\": [{\"id\": \"ceilings\", \"yes\": true}], \"other\": [], \"vague\": false}, \"asks\": [{\"k\": \"topic\", \"id\": \"warranty\"}, {\"k\": \"discount\", \"percent\": 10, \"dollars\": null}]}"
+    }
+  ],
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "stop_details": null,
+  "usage": {
+    "input_tokens": 2600,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 210
+  }
+}

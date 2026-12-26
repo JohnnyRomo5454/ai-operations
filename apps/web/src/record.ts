@@ -4,7 +4,7 @@ import type { Decision, Event, Job, Message, Ms } from '@operations/engine';
 export type Cause =
   | { kind: 'message'; at: Ms; key: number; message: Message; repeated?: boolean }
   | { kind: 'owner'; at: Ms; key: number; event: Event; decision?: Decision }
-  | { kind: 'paid'; at: Ms; key: number; amount: number }
+  | { kind: 'paid'; at: Ms; key: number; amount: number; owner: boolean }
   | { kind: 'time'; at: Ms; key: number; why: 'silence' | 'tomorrow' | 'over' | 'back' | 'gave_up' };
 
 /** One step of an agent. The tries of the same thing are together. */
@@ -84,7 +84,7 @@ export function turnsOf(job: Job): Turn[] {
         if (turn.causes.at(-1)?.at !== at || turn.causes.at(-1)?.kind !== 'owner') open({ kind: 'owner', at, key, event });
         break;
       case 'paid':
-        open({ kind: 'paid', at, key, amount: event.amount });
+        open({ kind: 'paid', at, key, amount: event.amount, owner: event.by === 'owner' });
         break;
       case 'closed':
         if (event.by === 'owner') open({ kind: 'owner', at, key, event });

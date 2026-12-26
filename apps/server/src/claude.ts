@@ -1,5 +1,5 @@
 import { norm } from '@operations/assistant';
-import { dayAt, local, ServiceError, type Ask, type Lang, type PersonWhy, type ReadInput, type Reading, type Services, type Want } from '@operations/engine';
+import { local, moment, ServiceError, type Ask, type Lang, type PersonWhy, type ReadInput, type Reading, type Services, type Want } from '@operations/engine';
 import type { Budget } from './budget.ts';
 
 /*
@@ -7,15 +7,20 @@ import type { Budget } from './budget.ts';
  * want and how many. It has no field for a price, a total or a date that was not offered, and every answer goes through
  * `toReading`, that drops what the company does not have and what the customer did not write.
  *
- * Checked in the documentation of the API on 24 December 2026 (see docs/ai.md). Never called with a real key.
+ * Checked in the documentation of the API on 25 December 2026 (see docs/ai.md). Never called with a real key.
  */
 
 export const API_URL = 'https://api.anthropic.com/v1/messages';
 export const API_VERSION = '2026-10-21';
-/** Dollars for each million tokens. */
-export const PRICES = { 'claude-haiku-5-5': { input: 0.1, output: 0.5 }, 'claude-sonnet-5-6': { input: 2, output: 10 }, 'claude-opus-5-6': { input: 4, output: 20 } } as const;
+/** Dollars for each million tokens. With a prompt of more than `over` tokens, all of it costs `times` more. */
+export const PRICES = {
+  'claude-haiku-5-5': { input: 0.1, output: 0.5, long: { over: 100_000, times: 5 } },
+  'claude-sonnet-5-6': { input: 2, output: 10, long: null },
+  'claude-opus-5-6': { input: 4, output: 20, long: null },
+} as const;
 export type Model = keyof typeof PRICES;
-const MAX_TOKENS = 2_048;
+/** The form takes a few hundred. The rest is room for what the model thinks before, that counts too. */
+const MAX_TOKENS = 4_096;
 
 const WHY = ['asked', 'complaint', 'damage', 'refund', 'legal'] as const satisfies readonly PersonWhy[];
 const PLAIN = ['accept', 'decline', 'move', 'cancel', 'stop', 'later', 'paid', 'lines', 'news', 'visit', 'hello', 'thanks', 'fine', 'robot', 'trick', 'not_ours', 'unclear'] as const satisfies readonly Ask['k'][];
@@ -24,7 +29,7 @@ const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'frida
 export const SYSTEM = `You read the messages that customers write to a small company, and you fill in a form that says what they mean.
 You do not answer the customer. You do not decide, calculate, or invent. A program reads your form and decides what happens.
 
-- "want": the work that the new messages ask for, with the ids of the price list. "qty" is null when they do not say how many. Work that is not in the list goes in "other", in English and in Spanish, in a few words. "vague" is true for things like "the whole house". It is null when the new messages say nothing about the work.
+- "want": the work that the new messages ask for, with the ids of the price list. "qty" is how many: 1 for "the kitchen", and null when they do not say it, as in "some doors". Work that is not in the list goes in "other", in English and in Spanish, in a few words. "vague" is true for things like "the whole house". It is null when the new messages say nothing about the work.
 - "flags": yes or no to the questions of the list, only when they say it or answer it.
 - "name" and "address": only as the customer wrote them. Null when they did not.
 - "asks": everything else that they want, in the order in which they wrote it.
@@ -41,6 +46,7 @@ export function question({ company, topics, job, fresh, now }: ReadInput): objec
   const zone = company.timeZone;
   const date = (at: number): string => { const { y, m, d } = local(at, zone); return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`; };
   const ids = new Set(fresh.map(({ id }) => id));
+  const last = fresh.slice(-20);
   return {
     today: `${date(now)}, ${WEEKDAYS[local(now, zone).weekday]}`,
     price_list: company.items.filter(({ extra }) => !extra).map(({ id, name, unit }) => ({ id, name: `${name.en[0]} / ${name.es[0]}`, unit })),
@@ -51,7 +57,7 @@ export function question({ company, topics, job, fresh, now }: ReadInput): objec
     offered_days: job.slots.map(({ start }) => date(start)),
     their_date: job.visit ? date(job.visit.slot.start) : null,
     before: job.messages.filter(({ id }) => !ids.has(id)).slice(-8).map(({ from, text }) => ({ from: from === 'customer' ? 'customer' : 'company', text: text.slice(0, 600) })),
-    new_messages: fresh.map(({ text }) => text),
+    new_messages: last.map(({ text }) => text),
   };
 }
 
@@ -88,7 +94,7 @@ export const requestFor = (input: ReadInput, model: Model): object => ({
   max_tokens: MAX_TOKENS,
   system: SYSTEM,
   messages: [{ role: 'user', content: JSON.stringify(question(input)) }],
-  output_config: { format: { type: 'json_schema', schema: schemaFor(input) } },
+  output_config: { effort: 'low', format: { type: 'json_schema', schema: schemaFor(input) } },
 });
 
 /* ---------- what is believed of the answer ---------- */
@@ -136,8 +142,9 @@ export function toReading(raw: unknown, { company, topics, job, fresh }: ReadInp
       // The model says which day; whether it was offered is seen here.
       if (slot && same.length === 1) reading.asks.push({ k: 'slot', start: slot.start });
       else if (parts) {
-        const noon = Date.UTC(Number(parts[1]), Number(parts[2]) - 1, Number(parts[3]), 12);
-        reading.asks.push(Number.isFinite(noon) ? { k: 'when', from: dayAt(noon, zone, -1, 0) } : { k: 'when' });
+        const from = moment(zone, Number(parts[1]), Number(parts[2]), Number(parts[3]));
+        // The 31st of February is not a day: then it is only known that they want another one.
+        reading.asks.push(local(from, zone).d === Number(parts[3]) ? { k: 'when', from, exact: true } : { k: 'when' });
       } else reading.asks.push(weekday >= 0 ? { k: 'when', weekday } : { k: 'when' });
     } else if (PLAIN.some((plain) => plain === k)) reading.asks.push({ k: k as (typeof PLAIN)[number] });
   }
@@ -163,8 +170,13 @@ function wantOf(raw: Loose, company: ReadInput['company']): Want | null {
 
 /* ---------- the call ---------- */
 
-/** The most that one call can cost: a token is never shorter than a byte. */
-export const mostItCosts = (body: string, model: Model): number => ((new TextEncoder().encode(body).length + 2_000) * PRICES[model].input * 1.25 + MAX_TOKENS * PRICES[model].output) / 1_000_000;
+const times = (prompt: number, model: Model): number => { const { long } = PRICES[model]; return long && prompt > long.over ? long.times : 1; };
+
+/** The most that one call can cost: a token is never shorter than a byte, and the API adds a little to explain the form. */
+export function mostItCosts(body: string, model: Model): number {
+  const prompt = new TextEncoder().encode(body).length + 2_000;
+  return (times(prompt, model) * (prompt * PRICES[model].input * 1.25 + MAX_TOKENS * PRICES[model].output)) / 1_000_000;
+}
 
 export function claude({ key, model, budget, fetch }: { key: string; model: Model; budget: Budget; fetch: typeof globalThis.fetch }): Services['ai'] {
   return {
@@ -209,5 +221,6 @@ export function claude({ key, model, budget, fetch }: { key: string; model: Mode
 function costOf(usage: unknown, model: Model): number {
   if (!isObject(usage)) return Number.NaN;
   const n = (name: string): number => (typeof usage[name] === 'number' ? usage[name] : 0);
-  return ((n('input_tokens') + n('cache_creation_input_tokens') * 1.25 + n('cache_read_input_tokens') * 0.1) * PRICES[model].input + n('output_tokens') * PRICES[model].output) / 1_000_000;
+  const [fresh, written, read] = [n('input_tokens'), n('cache_creation_input_tokens'), n('cache_read_input_tokens')];
+  return (times(fresh + written + read, model) * ((fresh + written * 1.25 + read * 0.1) * PRICES[model].input + n('output_tokens') * PRICES[model].output)) / 1_000_000;
 }

@@ -1,0 +1,59 @@
+import { join } from 'node:path';
+import type { Lang } from '@operations/engine';
+import { PRICES, type Model } from './claude.ts';
+
+export type Settings = {
+  port: number;
+  /** Where the database and its copies are. */
+  folder: string;
+  /** Where the screens are, already built. */
+  screens: string;
+  /** The address where people open it, without a slash at the end. */
+  url: string;
+  lang: Lang;
+  password: string;
+  /** Signs what other systems send here, and what is sent to them. */
+  secret: string;
+  /** There is a proxy in front, that says who is behind each visit. */
+  proxy: boolean;
+  messages?: string;
+  telegram?: { token: string; chat: string };
+  ai?: { key: string; model: Model; dollarsPerDay: number };
+};
+
+/** Reads everything from the environment, and says at once all that is missing, in plain words. */
+export function readSettings(env: Readonly<Record<string, string | undefined>>): Settings | { missing: string[] } {
+  const missing: string[] = [];
+  const get = (name: string): string => env[name]?.trim() ?? '';
+  const need = (ok: boolean, words: string): void => { if (!ok) missing.push(words); };
+  const address = (text: string): boolean => /^https:\/\/[^\s]+[^/\s]$/.test(text) || /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?(?:\/[^\s]*[^/\s])?$/.test(text);
+
+  const port = Number(get('PORT') || '8080');
+  need(Number.isInteger(port) && port > 0 && port < 65_536, 'PORT: a number between 1 and 65535.');
+  const url = get('PUBLIC_URL') || `http://localhost:${port}`;
+  need(address(url), 'PUBLIC_URL: the address where people open it, such as https://office.example.com, without a slash at the end. Only localhost can go without https.');
+  const password = get('OWNER_PASSWORD');
+  need(password.length >= 12, 'OWNER_PASSWORD: the password of the owner, with 12 characters or more.');
+  const secret = get('HOOK_SECRET');
+  need(secret.length >= 32, 'HOOK_SECRET: 32 characters or more, to sign the messages. `openssl rand -hex 32` makes one.');
+  const lang = get('OWNER_LANGUAGE') || 'en';
+  need(lang === 'en' || lang === 'es', 'OWNER_LANGUAGE: en or es.');
+
+  const messages = get('MESSAGES_URL');
+  need(!messages || address(messages), 'MESSAGES_URL: the address that sends the messages, with https.');
+  const [token, chat] = [get('TELEGRAM_TOKEN'), get('TELEGRAM_CHAT')];
+  need(Boolean(token) === Boolean(chat), 'TELEGRAM_TOKEN and TELEGRAM_CHAT go together: the bot, and the conversation of the owner with it.');
+  need(!token || /^\d+:[\w-]{20,}$/.test(token), 'TELEGRAM_TOKEN: it looks like 123456:ABC, as BotFather gives it.');
+  need(!chat || /^-?\d+$/.test(chat), 'TELEGRAM_CHAT: a number.');
+  const key = get('ANTHROPIC_API_KEY');
+  const model = get('AI_MODEL') || 'claude-haiku-5-5';
+  need(Object.hasOwn(PRICES, model), `AI_MODEL: one of ${Object.keys(PRICES).join(', ')}. Its price is needed to respect the budget.`);
+  const dollarsPerDay = Number(get('AI_DOLLARS_PER_DAY') || '1');
+  need(dollarsPerDay > 0 && dollarsPerDay <= 100, 'AI_DOLLARS_PER_DAY: a number up to 100.');
+
+  if (missing.length > 0) return { missing };
+  return {
+    port, url, password, secret, lang: lang as Lang, folder: get('DATA_FOLDER') || '.data', screens: get('SCREENS_FOLDER') || join(import.meta.dirname, '../../web/dist-office'), proxy: get('BEHIND_PROXY') === 'yes',
+    ...(messages ? { messages } : {}), ...(token ? { telegram: { token, chat } } : {}), ...(key ? { ai: { key, model: model as Model, dollarsPerDay } } : {}),
+  };
+}

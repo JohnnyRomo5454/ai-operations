@@ -6,6 +6,7 @@ import { Button, Dots, Icon } from './bits.tsx';
 import { Connections } from './connections.tsx';
 import { useDemo } from './demo/context.ts';
 import type { Demo } from './demo/demo.ts';
+import type { Office } from './office/office.ts';
 import { useDesk } from './desk.ts';
 import { JobScreen } from './job.tsx';
 import { Jobs } from './jobs.tsx';
@@ -17,7 +18,7 @@ import { go, link, useRoute, type Screen } from './router.ts';
 import { agentName, customerName, whenTo } from './tell.ts';
 import { LangContext, useText, word } from './text.ts';
 
-export function App(): ReactNode {
+export function App({ office }: { office?: Office }): ReactNode {
   const { lang, place } = useRoute();
   const desk = useDesk();
   const demo = useDemo();
@@ -57,7 +58,8 @@ export function App(): ReactNode {
   return (
     <LangContext value={lang}>
       <a className="skip" href="#main" onClick={(event) => { event.preventDefault(); main.current?.focus(); }}>{word('skipToContent', lang)}</a>
-      <Top lang={lang} />
+      <Top lang={lang} office={office} />
+      {office?.ready && !office.online && <p className="no-line" role="alert">{word('noLine', lang)}</p>}
       <div className={`frame see-${side} ${demo ? '' : 'alone'}`}>
         <div className="app">
           <Nav lang={lang} at={place.screen} waiting={waiting} />
@@ -97,17 +99,18 @@ function TestStrip({ demo, lang, onOpen }: { demo: Demo; lang: Lang; onOpen: () 
   return <button type="button" className="strip" onClick={() => { setSeen(checks); onOpen(); }}><Icon name={good === checks.length ? 'check' : 'cross'} /><span>{lang === 'en' ? `The test ended: ${good} of ${checks.length} as expected` : `La prueba terminó: ${good} de ${checks.length} como se esperaba`}</span><b>{word('seeResult', lang)}</b></button>;
 }
 
-function Top({ lang }: { lang: Lang }): ReactNode {
+function Top({ lang, office }: { lang: Lang; office?: Office }): ReactNode {
   const demo = useDemo();
   const { place } = useRoute();
   const t = (key: Parameters<typeof word>[0]): string => word(key, lang);
   return (
     <header className="top">
-      <p className="brand"><b>{t('product')}</b><a href={`${HOME}#${lang}`}>{t('by')}</a><span>{t('invented')}</span></p>
+      <p className="brand"><b>{t('product')}</b>{demo && <><a href={`${HOME}#${lang}`}>{t('by')}</a><span>{t('invented')}</span></>}</p>
       {demo && <DemoClock demo={demo} lang={lang} />}
       <div className="langs" role="group" aria-label={t('language')}>
         {(['en', 'es'] as const).map((one) => <button key={one} type="button" aria-pressed={lang === one} lang={one} onClick={() => go(one, place, true)}>{one.toUpperCase()}<span className="hidden">{one === 'en' ? ' English' : ' Español'}</span></button>)}
       </div>
+      {office && <Button kind="quiet" className="leave" onClick={() => void office.leave()}>{t('leave')}</Button>}
     </header>
   );
 }

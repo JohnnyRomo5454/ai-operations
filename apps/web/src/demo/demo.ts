@@ -77,6 +77,10 @@ export class Demo implements Desk {
   giveBack = (job: string): Promise<boolean> => this.#do(() => this.engine.giveBack(job));
   close = (job: string): Promise<boolean> => this.#do(() => this.engine.close(job));
   write = (job: string, text: string): Promise<boolean> => this.#do(() => this.engine.write(job, text));
+  markPaid = (job: string): Promise<boolean> => this.#do(() => {
+    const invoice = this.state.jobs.get(job)?.invoice;
+    return invoice ? this.engine.pay({ external: `owner-${invoice.number}`, number: invoice.number, amount: invoice.total, by: 'owner' }) : Promise.resolve(false);
+  });
   setAgent = (agent: AgentId, on: boolean): Promise<boolean> => this.#do(() => this.engine.setAgent(agent, on));
   setRule = (rule: keyof Rules, to: number): Promise<boolean> => this.#do(() => this.engine.setRule(rule, to));
   forget = (topic: string): Promise<boolean> => this.#do(() => this.engine.forget(topic));
