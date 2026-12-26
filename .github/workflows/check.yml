@@ -33,7 +33,12 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium firefox webkit
+      # Sometimes a download stops and never ends: it is cut, and tried again.
+      - run: |
+          for try in 1 2 3; do
+            timeout --kill-after=10s 5m npx playwright install --with-deps chromium firefox webkit && exit 0
+          done
+          exit 1
       - run: npm run e2e
         env:
           OPS_EVERY_BROWSER: '1'
