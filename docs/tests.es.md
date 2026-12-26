@@ -2,7 +2,7 @@
 
 [English](tests.md) · **Español**
 
-Qué se promete, cómo se prueba y qué no se ha probado. `npm run check` corre todo menos el navegador, en medio minuto. `npm run e2e` corre el navegador, en cuatro.
+Qué se promete, cómo se prueba y qué no se ha probado. `npm run check` corre todo menos el navegador, en un minuto. `npm run e2e` corre el navegador, en cuatro.
 
 ## Nada se pierde y nada se hace dos veces
 

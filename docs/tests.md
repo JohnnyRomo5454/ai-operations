@@ -2,7 +2,7 @@
 
 **English** · [Español](tests.es.md)
 
-What is promised, how it is tested, and what has not been tested. `npm run check` runs all of it but the browser, in half a minute. `npm run e2e` runs the browser, in four.
+What is promised, how it is tested, and what has not been tested. `npm run check` runs all of it but the browser, in a minute. `npm run e2e` runs the browser, in four.
 
 ## Nothing is lost, and nothing is done twice
 
