@@ -11,7 +11,7 @@ A model that writes quotes is right almost always, and “almost” is not enoug
 Each one can be read, translated and corrected before anybody gets it. None of them promises something that the company does not do. **What it costs:** the assistant sounds correct and not brilliant, and does not improvise.
 
 ## Events, and not a table with the present
-A table that is updated forgets how it got there. With events, the record and the reasons are not an extra: they are the data. **What it costs:** more space (some 6 kB for each job) and one more idea to learn for whoever reads the code.
+A table that is updated forgets how it got there. With events, the record and the reasons are not an extra: they are the data. **What it costs:** more space (some 9 kB for each job) and one more idea to learn for whoever reads the code.
 
 ## `next` in the place of a queue of tasks
 A queue has to be kept in agreement with reality: tasks that are left over, that are missing, that run twice. Here what is next is calculated each time from what happened. **What it costs:** after each step all the job is looked at again. It takes microseconds.

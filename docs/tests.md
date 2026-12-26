@@ -76,13 +76,13 @@ Each screen in English and Spanish, in 12 sizes from 320 to 2560 pixels, looking
 
 | `node tools/crowd.ts 1000` | 1,000 customers write to the real program as fast as it lets them, with its database on the disk |
 |---|---|
-| All the messages were taken | in 0.9 s, and half of them in less than 36 ms |
-| Each customer had a quote | after 4.6 s |
+| All the messages were taken | in 0.9 s, and half of them in less than 37 ms |
+| Each customer had a quote | after 4.9 s |
 | Repeated | 0 |
 
 | `node tools/year.ts .data/years 30000 1825` | Five years of a company with 16 new jobs a day, lived with a fast clock |
 |---|---|
-| Size | 948,000 events, 252 MB on the disk |
+| Size | 992,000 events, 258 MB on the disk |
 | The server opens | in 0.6 s, with 160 MB of memory |
 | The list is on the screen | 0.4 s after entering |
 | A job of three years ago is found | in 0.1 s |

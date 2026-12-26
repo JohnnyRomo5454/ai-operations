@@ -76,13 +76,13 @@ Cada pantalla en inglés y español, en 12 tamaños de 320 a 2560 píxeles, busc
 
 | `node tools/crowd.ts 1000` | 1,000 clientes le escriben al programa real tan rápido como los deja, con su base de datos en el disco |
 |---|---|
-| Recibió todos los mensajes | en 0.9 s, y la mitad en menos de 36 ms |
-| Cada cliente tuvo su cotización | a los 4.6 s |
+| Recibió todos los mensajes | en 0.9 s, y la mitad en menos de 37 ms |
+| Cada cliente tuvo su cotización | a los 4.9 s |
 | Repetidos | 0 |
 
 | `node tools/year.ts .data/years 30000 1825` | Cinco años de una empresa con 16 trabajos nuevos al día, vividos con un reloj rápido |
 |---|---|
-| Tamaño | 948,000 eventos, 252 MB en el disco |
+| Tamaño | 992,000 eventos, 258 MB en el disco |
 | El servidor abre | en 0.6 s, con 160 MB de memoria |
 | La lista está en la pantalla | 0.4 s después de entrar |
 | Un trabajo de hace tres años se encuentra | en 0.1 s |

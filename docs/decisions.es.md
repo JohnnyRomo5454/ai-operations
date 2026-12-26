@@ -11,7 +11,7 @@ Un modelo que escribe cotizaciones acierta casi siempre, y con dinero «casi» n
 Cada una se puede leer, traducir y corregir antes de que le llegue a alguien. Ninguna promete algo que la empresa no hace. **Lo que cuesta:** el asistente suena correcto y no brillante, y no improvisa.
 
 ## Eventos, y no una tabla con el presente
-Una tabla que se actualiza olvida cómo llegó ahí. Con eventos, el registro y los motivos no son un extra: son los datos. **Lo que cuesta:** más espacio (unos 6 kB por trabajo) y una idea más que aprender para quien lea el código.
+Una tabla que se actualiza olvida cómo llegó ahí. Con eventos, el registro y los motivos no son un extra: son los datos. **Lo que cuesta:** más espacio (unos 9 kB por trabajo) y una idea más que aprender para quien lea el código.
 
 ## `next` en lugar de una cola de tareas
 Una cola hay que mantenerla de acuerdo con la realidad: tareas que sobran, que faltan, que corren dos veces. Aquí lo que sigue se calcula cada vez, a partir de lo que pasó. **Lo que cuesta:** después de cada paso se vuelve a mirar todo el trabajo. Toma microsegundos.

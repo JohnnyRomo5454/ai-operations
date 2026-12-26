@@ -52,7 +52,7 @@ En una máquina de dos núcleos, con reglas en lugar de un modelo real y un serv
 | | |
 |---|---|
 | Escriben 1,000 clientes a la vez | El servidor recibe todos los mensajes en 0.9 s, y cada cliente tiene su cotización en menos de 5 s |
-| Cinco años de trabajo: 30,000 trabajos, 948,000 eventos | Abre en 0.6 s con 160 MB de memoria, y la lista está en pantalla en 0.4 s |
+| Cinco años de trabajo: 30,000 trabajos, 992,000 eventos | Abre en 0.6 s con 160 MB de memoria, y la lista está en pantalla en 0.4 s |
 | La página de la demo | 167 kB. Lista en 0.9 s en un teléfono lento simulado |
 
 Con `node tools/crowd.ts 1000` y `node tools/year.ts` lo repites en tu máquina.
