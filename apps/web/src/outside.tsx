@@ -18,7 +18,7 @@ export function Outside({ seen, tab, onTab, onDecide, onShow, onJob }: { seen: b
   const job = demo?.jobOf();
   const touched = demo?.touched ?? false;
   const only = useNarrow() && seen;
-  const paid = job?.closed?.as === 'paid';
+  const paid = (job?.closed?.as ?? job?.aside) === 'paid';
   const decided = job?.settled.filter(({ settled }) => settled && settled.how !== 'replaced').length ?? 0;
   return (
     <div className="outside" role={only ? 'main' : 'complementary'} aria-label={t('theirSide')}>

@@ -15,12 +15,14 @@ const PEOPLE = ['Dana Whitfield, 48 Alder Street', 'Leo Grant, 12 Birch Avenue',
 type Idea = { text: string; tap?: Tap };
 
 /** What the customer could say now. The first one always takes the story to the next step. */
-function ideasFor(job: Job | undefined, turn: number, lang: Lang): Idea[] {
+export function ideasFor(job: Job | undefined, turn: number, lang: Lang): Idea[] {
   const L = (en: string, es: string): string => (lang === 'en' ? en : es);
   const say = (...texts: string[]): Idea[] => texts.map((text) => ({ text }));
   if (!job) return say(L('Hi! I need three bedrooms painted', 'Hola, necesito pintar tres cuartos'), L('How much for a kitchen?', '¿Cuánto cuesta una cocina?'), L('Do you paint house exteriors?', '¿Pintan casas por fuera?'));
   if (job.hold || job.open.some(({ kind }) => kind === 'person')) return [];
-  if (job.closed) return job.closed.as === 'paid' ? say(L('Thank you!', '¡Gracias!')) : say(L('I changed my mind, I want one bedroom painted', 'Cambié de opinión, quiero pintar un cuarto'));
+  const ended = job.closed?.as ?? job.aside;
+  if (ended === 'paid') return say(L('Thank you!', '¡Gracias!'));
+  if (ended) return say(...(ended === 'declined' && job.quote ? [L('Actually, yes. Let’s do it', 'Mejor sí, hagámoslo')] : []), L('I changed my mind, I want one bedroom painted', 'Cambié de opinión, quiero pintar un cuarto'));
   const { quote, asked } = job;
   if (!quote) {
     switch (asked) {
@@ -40,7 +42,7 @@ function ideasFor(job: Job | undefined, turn: number, lang: Lang): Idea[] {
   if (quote.sent === undefined) return [];
   if (quote.accepted === undefined) return job.open.length > 0 ? [] : say(L('Can I get 10% off?', '¿Me hacen 10% de descuento?'), L('Let me think about it', 'Déjame pensarlo'));
   if (!job.visit) return job.slots.length > 0 ? say(L('Another day, please', 'Otro día, por favor')) : [];
-  if (job.done === undefined) return say(L('What time do they arrive?', '¿A qué hora llegan?'), L('Can we change the date?', '¿Podemos cambiar la fecha?'));
+  if (job.done === undefined) return say(L('What time do they arrive?', '¿A qué hora llegan?'), L('Can we change the date?', '¿Podemos cambiar la fecha?'), ...(job.settled.some(({ kind }) => kind === 'note') || job.open.some(({ kind }) => kind === 'note') ? [] : [L('The gate code is 4471', 'El código del portón es 4471')]));
   return [];
 }
 

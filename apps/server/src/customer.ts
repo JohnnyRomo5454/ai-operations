@@ -29,8 +29,9 @@ export function customerPage(job: Job, state: State): string {
     : '';
   const show = (name: string, body: string): string => page(lang, company.name, name, body);
 
-  if (job.closed?.as === 'paid') return show(L('Paid', 'Pagado'), `${title(L('Paid. Thank you!', 'Pagado. ¡Gracias!'), invoice ? `${L('Invoice', 'Factura')} ${invoiceName(invoice.number)}, ${money(invoice.total)}` : '')}${table}`);
-  if (job.closed) return show(L('Closed', 'Cerrado'), title(L('This job is closed', 'Este trabajo está cerrado'), L('If you need us, write to us in the conversation.', 'Si nos necesitas, escríbenos en la conversación.')));
+  // They may have asked something after the end: this page still says how it ended.
+  if (job.paid !== undefined || job.aside === 'paid') return show(L('Paid', 'Pagado'), `${title(L('Paid. Thank you!', 'Pagado. ¡Gracias!'), invoice ? `${L('Invoice', 'Factura')} ${invoiceName(invoice.number)}, ${money(invoice.total)}` : '')}${table}`);
+  if (job.closed || job.aside) return show(L('Closed', 'Cerrado'), title(L('This job is closed', 'Este trabajo está cerrado'), L('If you need us, write to us in the conversation.', 'Si nos necesitas, escríbenos en la conversación.')));
   if (invoice?.ref) {
     const how = state.topics.find(({ id }) => id === 'payment');
     return show(L('Invoice', 'Factura'), `${title(`${L('Invoice', 'Factura')} ${invoiceName(invoice.number)}`, how ? topicText(how, company, lang) : '')}${table}`);
