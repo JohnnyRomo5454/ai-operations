@@ -13,9 +13,19 @@
     <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body>
-    <div id="app"></div>
-    <noscript><p>This demo needs JavaScript. Esta demo necesita JavaScript.</p></noscript>
     <script src="./start.js"></script>
+    <!-- Inside: what is seen while the code arrives, with everything in the place where it is going to be. -->
+    <div id="app">
+      <header class="top"><p class="brand"><b><span class="in-en">AI operations center</span><span class="in-es">Centro de operaciones con IA</span></b></p></header>
+      <div class="frame see-company">
+        <div class="app">
+          <nav class="nav"><p class="company-name"><i>L</i>Larkmere Painting</p></nav>
+          <main><p class="screen" role="status"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="in-en">Opening the company</span><span class="in-es">Abriendo la empresa</span></p></main>
+        </div>
+        <div class="outside"><div class="tabs"></div><div class="phone"><div class="glass"></div></div></div>
+      </div>
+    </div>
+    <noscript><p>This demo needs JavaScript. Esta demo necesita JavaScript.</p></noscript>
     <script type="module" src="./src/main.tsx"></script>
   </body>
 </html>

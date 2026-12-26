@@ -91,4 +91,6 @@ One program with one file of SQLite, and nothing else to install.
 
 React, without any other library. They ask a `Desk` ([`desk.ts`](../apps/web/src/desk.ts)) for the state and tell it what the owner does. There are two: `Demo`, with an engine inside the page, and `Office`, with the one of the server. The screens do not know which one they have.
 
+If an add-on of the browser breaks the page, it draws itself again ([`draw.ts`](../apps/web/src/draw.ts)). Nothing is lost, because the work lives in the engine and not in the screen.
+
 What they say comes from [`tell.ts`](../apps/web/src/tell.ts) and [`record.ts`](../apps/web/src/record.ts), that turn each event into a sentence. Nothing on the screen is written by hand for a case.

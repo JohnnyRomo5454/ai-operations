@@ -70,7 +70,9 @@ Passwords by guessing, a cookie that another page tries to use, a form sent from
 
 ## It works for everybody
 
-Each screen in English and Spanish, in 12 sizes from 320 to 2560 pixels, looking for what goes out of its place or gets cut. With axe, for the accessibility rules WCAG 2.2 AA. A decision taken only with the keyboard. The published demo is also opened in the engines of Safari and Firefox.
+Each screen in English and Spanish, in 15 sizes from 320 to 2560 pixels, looking for what goes out of its place, does not fit or touches what it has beside it. Again with the letters of the browser a quarter bigger, as people who see less use them. With axe, for the accessibility rules WCAG 2.2 AA. A decision taken only with the keyboard. The published demo is also opened in the engines of Safari and Firefox.
+
+What comes from outside the page is in [`outside.spec.ts`](../e2e/outside.spec.ts): a translator that writes over it, the memory of the browser closed or full, code that takes long or never arrives, and a page that is left open for a night.
 
 ## It holds the weight
 

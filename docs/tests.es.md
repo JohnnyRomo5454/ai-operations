@@ -70,7 +70,9 @@ Contraseñas adivinando, una cookie que otra página intenta usar, un formulario
 
 ## Funciona para todos
 
-Cada pantalla en inglés y español, en 12 tamaños de 320 a 2560 píxeles, buscando lo que se sale de su lugar o se corta. Con axe, para las reglas de accesibilidad WCAG 2.2 AA. Una decisión tomada solo con el teclado. La demo publicada también se abre en los motores de Safari y Firefox.
+Cada pantalla en inglés y español, en 15 tamaños de 320 a 2560 píxeles, buscando lo que se sale de su lugar, no cabe o toca lo que tiene al lado. Otra vez con la letra del navegador un cuarto más grande, como la usa quien ve menos. Con axe, para las reglas de accesibilidad WCAG 2.2 AA. Una decisión tomada solo con el teclado. La demo publicada también se abre en los motores de Safari y Firefox.
+
+Lo que llega de fuera de la página está en [`outside.spec.ts`](../e2e/outside.spec.ts): un traductor que escribe encima, la memoria del navegador cerrada o llena, el código que tarda o nunca llega, y una página que se queda abierta una noche.
 
 ## Aguanta el peso
 

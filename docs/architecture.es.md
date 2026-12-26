@@ -91,4 +91,6 @@ Un programa con un archivo de SQLite, y nada más que instalar.
 
 React, sin ninguna otra librería. Le piden el estado a un `Desk` ([`desk.ts`](../apps/web/src/desk.ts)) y le dicen lo que hace el dueño. Hay dos: `Demo`, con un motor dentro de la página, y `Office`, con el del servidor. Las pantallas no saben cuál tienen.
 
+Si un complemento del navegador rompe la página, ella se vuelve a dibujar ([`draw.ts`](../apps/web/src/draw.ts)). No se pierde nada, porque el trabajo vive en el motor y no en la pantalla.
+
 Lo que dicen sale de [`tell.ts`](../apps/web/src/tell.ts) y [`record.ts`](../apps/web/src/record.ts), que convierten cada evento en una frase. En la pantalla no hay nada escrito a mano para un caso.

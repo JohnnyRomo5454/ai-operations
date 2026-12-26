@@ -85,3 +85,25 @@ test('left open for a night: it goes on where the time is, without anything twic
   await expect(phone(page).locator('.bubble')).toHaveCount(before + 1);
   expect(problems).toEqual([]);
 });
+
+test('while the code arrives, everything has its place already', async ({ page }) => {
+  let arrive = (): void => undefined;
+  const code = new Promise<void>((resolve) => { arrive = resolve; });
+  await page.route(/assets\/index-.*\.js$/, async (route) => { await code; await route.continue(); });
+  await page.goto('./#es', { waitUntil: 'commit' });
+  await expect(page.getByRole('status')).toHaveText('Abriendo la empresa', { useInnerText: true });
+  const places = (): Promise<number[][]> => page.evaluate(() => ['.top', '.brand b', '.app', '.nav', 'main', '.tabs', '.phone'].map((place) => {
+    const { left, top, width, height } = (document.querySelector(place) as Element).getBoundingClientRect();
+    return [left, top, width, height].map(Math.round);
+  }));
+  const before = await places();
+  arrive();
+  await expect(page.locator('.list tbody tr').first()).toBeVisible();
+  expect(await places()).toEqual(before);
+});
+
+test('when the code does not arrive, it is said in words', async ({ page }) => {
+  await page.route(/assets\/index-.*\.js$/, (route) => route.abort());
+  await page.goto('./#es');
+  await expect(page.getByRole('alert')).toHaveText('La página no pudo abrir. Recárgala o ábrela en un navegador más nuevo.');
+});

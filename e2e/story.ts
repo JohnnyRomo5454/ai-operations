@@ -11,7 +11,8 @@ export function listen(page: Page): string[] {
 
 export const open = async (page: Page, hash = '#en', query = ''): Promise<void> => {
   await page.goto(`./${query}${hash}`);
-  await expect(page.getByRole('main')).toBeVisible();
+  // The empty places are seen from the beginning. The languages come with the code.
+  await expect(page.locator('.langs')).toBeVisible();
 };
 /** The phone of the customer. */
 export const phone = (page: Page) => page.locator('.phone');
