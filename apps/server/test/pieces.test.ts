@@ -154,6 +154,8 @@ describe('the settings', () => {
   it('work with only two, and everything else is optional', () => {
     expect(readSettings(right)).toMatchObject({ port: 8080, url: 'http://localhost:8080', lang: 'en', proxy: false });
     expect(readSettings(right)).not.toHaveProperty('ai');
+    expect(readSettings(right)).toMatchObject({ folder: join(import.meta.dirname, '../../../.data'), screens: join(import.meta.dirname, '../../web/dist-office') });
+    expect(readSettings({ ...right, DATA_FOLDER: '/srv/data' })).toMatchObject({ folder: '/srv/data' });
     expect(readSettings({ ...right, PUBLIC_URL: 'https://office.example.test', TELEGRAM_TOKEN: '123456:abcdefghijklmnopqrstuvwx', TELEGRAM_CHAT: '-7001', ANTHROPIC_API_KEY: 'k', AI_DOLLARS_PER_DAY: '2.5', OWNER_LANGUAGE: 'es', BEHIND_PROXY: 'yes' })).toMatchObject({ lang: 'es', proxy: true, telegram: { chat: '-7001' }, ai: { model: 'claude-haiku-5-5', dollarsPerDay: 2.5 } });
   });
 

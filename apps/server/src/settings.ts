@@ -1,4 +1,4 @@
-import { join } from 'node:path';
+import { resolve } from 'node:path';
 import type { Lang } from '@operations/engine';
 import { PRICES, type Model } from './claude.ts';
 import type { TwilioAccount } from './twilio.ts';
@@ -23,6 +23,9 @@ export type Settings = {
   telegram?: { token: string; chat: string };
   ai?: { key: string; model: Model; dollarsPerDay: number };
 };
+
+/** A folder without a beginning is counted from here, wherever the program was started. */
+const ROOT = resolve(import.meta.dirname, '../../..');
 
 /** Reads everything from the environment, and says at once all that is missing, in plain words. */
 export function readSettings(env: Readonly<Record<string, string | undefined>>): Settings | { missing: string[] } {
@@ -62,7 +65,7 @@ export function readSettings(env: Readonly<Record<string, string | undefined>>):
 
   if (missing.length > 0) return { missing };
   return {
-    port, url, password, secret, lang: lang as Lang, folder: get('DATA_FOLDER') || '.data', screens: get('SCREENS_FOLDER') || join(import.meta.dirname, '../../web/dist-office'), proxy: get('BEHIND_PROXY') === 'yes',
+    port, url, password, secret, lang: lang as Lang, folder: resolve(ROOT, get('DATA_FOLDER') || '.data'), screens: resolve(ROOT, get('SCREENS_FOLDER') || 'apps/web/dist-office'), proxy: get('BEHIND_PROXY') === 'yes',
     ...(messages ? { messages } : {}), ...(some === 3 ? { twilio } : {}), ...(token ? { telegram: { token, chat } } : {}), ...(key ? { ai: { key, model: model as Model, dollarsPerDay } } : {}),
   };
 }
