@@ -25,7 +25,7 @@ export function customerPage(job: Job, state: State): string {
   const day = (at: number): string => { const text = longDate(at, zone, lang); return text.charAt(0).toUpperCase() + text.slice(1); };
   const title = (text: string, below = ''): string => `<h1>${escape(text)}</h1>${below ? `<p>${escape(below)}</p>` : ''}`;
   const table = quote && quote.total !== null
-    ? `<table><tbody>${quote.lines.map((line) => `<tr><th scope="row">${escape(line.name[lang])}${line.qty > 1 ? ` × ${line.qty.toLocaleString('en-US')}` : ''}</th><td>${money(lineTotal(line) ?? 0)}</td></tr>`).join('')}${quote.off > 0 ? `<tr><th scope="row">${L(`${quote.off}% off`, `${quote.off}% de descuento`)}</th><td>−${money((sum(quote.lines) ?? 0) - quote.total)}</td></tr>` : ''}</tbody><tfoot><tr><th scope="row">${L('Total before tax', 'Total antes de impuestos')}</th><td>${money(quote.total)}</td></tr></tfoot></table>`
+    ? `<table><tbody>${quote.lines.map((line) => `<tr><th scope="row">${escape(line.name[lang])}${line.qty > 1 ? ` ×\u00a0${line.qty.toLocaleString('en-US')}` : ''}</th><td>${money(lineTotal(line) ?? 0)}</td></tr>`).join('')}${quote.off > 0 ? `<tr><th scope="row">${L(`${quote.off}% off`, `${quote.off}% de descuento`)}</th><td>−${money((sum(quote.lines) ?? 0) - quote.total)}</td></tr>` : ''}</tbody><tfoot><tr><th scope="row">${L('Total before tax', 'Total antes de impuestos')}</th><td>${money(quote.total)}</td></tr></tfoot></table>`
     : '';
   const show = (name: string, body: string): string => page(lang, company.name, name, body);
 

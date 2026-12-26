@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { clock, invoiceName, longDate, shortDate } from '@operations/assistant';
 import { lineTotal, money, sum, type Card, type Job, type Lang, type Tap } from '@operations/engine';
 import type { Bubble } from '@operations/sandbox';
@@ -6,6 +6,7 @@ import { Button, Dots, Icon } from './bits.tsx';
 import { useDemo } from './demo/context.ts';
 import type { Demo } from './demo/demo.ts';
 import { useDesk } from './desk.ts';
+import { useFollow } from './follow.ts';
 import { ballOf } from './tell.ts';
 import { useText } from './text.ts';
 
@@ -61,10 +62,7 @@ export function Phone({ onDecide }: { onDecide?: () => void }): ReactNode {
   // With the owner thinking, there is one thing to do, and it is not here.
   const ideas = demo && !typing && !mine && waiting.length === 0 && thread.at(-1)?.mine !== true ? ideasFor(job, demo.phones.length - 1, lang) : [];
 
-  useLayoutEffect(() => {
-    const element = list.current;
-    if (element) element.scrollTo({ top: element.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-  }, [thread.length, typing, ideas.length, waiting.length, demo?.phone]);
+  useFollow(list, [thread.length, typing, ideas.length, waiting.length, demo?.phone].join('/'), { always: true });
 
   if (!demo) return null;
   const say = (idea: Idea): void => {
@@ -130,7 +128,7 @@ function CardRow({ card, job, demo }: { card: Card; job: Job; demo: Demo }): Rea
     return (
       <div className="card">
         <ul>
-          {written.lines.map((line, index) => <li key={index}><span>{line.name[lang]}{line.qty > 1 ? ` × ${line.qty.toLocaleString('en-US')}` : ''}</span><b>{money(lineTotal(line) ?? 0)}</b></li>)}
+          {written.lines.map((line, index) => <li key={index}><span>{line.name[lang]}{line.qty > 1 && <> <i>× {line.qty.toLocaleString('en-US')}</i></>}</span><b>{money(lineTotal(line) ?? 0)}</b></li>)}
           {written.off > 0 && <li><span>{L(`${written.off}% off`, `${written.off}% de descuento`)}</span><b>−{money((sum(written.lines) ?? 0) - (written.total ?? 0))}</b></li>}
         </ul>
         <p className="card-total"><span>{t('total')}</span><b>{money(written.total ?? 0)}</b></p>

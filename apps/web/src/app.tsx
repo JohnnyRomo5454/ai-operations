@@ -130,9 +130,10 @@ function DemoClock({ demo, lang }: { demo: Demo; lang: Lang }): ReactNode {
   const next = own !== null && own - now > 60_000 ? own : demo.nextMoment();
   const far = next !== null && next - now > 60_000 ? next : null;
   const busy = demo.hurry !== 'no' || demo.off || demo.busy.size > 0 || demo.bench.running !== null;
+  const [hour, ...half] = clock(now, demo.zone, lang).split(/(?=\s)/);
   return (
     <div className="clock">
-      <time dateTime={new Date(now).toISOString()}><span>{shortDate(now, demo.zone, lang)}</span> <b>{clock(now, demo.zone, lang)}</b></time>
+      <time dateTime={new Date(now).toISOString()}><span>{shortDate(now, demo.zone, lang)}</span> <b>{hour}<i>{half}</i></b></time>
       <Button disabled={busy || far === null} onClick={() => { if (far !== null) void demo.jump(far + 1_000); }} title={far === null ? undefined : whenTo(far, now, demo.zone, lang)}><Icon name="next" />{word('skipAhead', lang)}</Button>
     </div>
   );

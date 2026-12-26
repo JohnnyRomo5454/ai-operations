@@ -1,9 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { money, RETRY, type Job } from '@operations/engine';
 import { Button, Dots, Empty, Hour, Icon } from './bits.tsx';
 import { DecisionCard, QuoteTable } from './decision.tsx';
 import { useDemo } from './demo/context.ts';
 import { useDesk } from './desk.ts';
+import { useFollow } from './follow.ts';
 import { phaseOf, PHASES, turnsOf, type Cause, type Deed, type Turn } from './record.ts';
 import { go, link } from './router.ts';
 import { agentName, ballOf, causeText, comingUp, customerName, dayOf, deedText, doingText, stageName, whatIsIt, wordsOf } from './tell.ts';
@@ -45,7 +46,7 @@ function Record({ job }: { job: Job }): ReactNode {
   const coming = doing ? null : comingUp(job, state, now, zone, lang);
   const phase = phaseOf(job);
   const box = useRef<HTMLDivElement>(null);
-  const { far, toEnd } = useFollow(box, `${job.log.length}/${doing?.act ?? ''}`);
+  const { far, toEnd } = useFollow(box, `${job.log.length}/${doing?.act ?? ''}`, { inner: '.story' });
 
   return (
     <div className="screen job" ref={box}>
@@ -84,41 +85,6 @@ function Record({ job }: { job: Job }): ReactNode {
       </div>
     </div>
   );
-}
-
-/** Stays at the end while new things arrive, unless the person went up to read. Then it only says that there is more. */
-function useFollow(box: React.RefObject<HTMLDivElement | null>, mark: string): { far: boolean; toEnd: () => void } {
-  const near = useRef(true);
-  const [far, setFar] = useState(false);
-  /** With room, only the story moves. In a small panel, everything does. */
-  const mover = (): Element | null => {
-    const story = box.current?.querySelector('.story') ?? null;
-    return story && getComputedStyle(story).overflowY === 'auto' ? story : box.current;
-  };
-  useEffect(() => {
-    const parts = [box.current, box.current?.querySelector('.story')].filter((part): part is Element => part instanceof Element);
-    const look = (): void => {
-      const element = mover();
-      if (!element) return;
-      near.current = element.scrollHeight - element.scrollTop - element.clientHeight < 160;
-      if (near.current) setFar(false);
-    };
-    for (const part of parts) part.addEventListener('scroll', look, { passive: true });
-    return () => { for (const part of parts) part.removeEventListener('scroll', look); };
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- it only reads the box, that is always the same
-  }, [box]);
-  const first = useRef(true);
-  const toEnd = (): void => {
-    const element = mover();
-    element?.scrollTo({ top: element.scrollHeight, behavior: first.current || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-  };
-  useLayoutEffect(() => {
-    if (near.current) toEnd();
-    else setFar(true);
-    first.current = false;
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- it moves when there is something new, and only then
-  }, [mark]);
-  return { far, toEnd };
 }
 
 function TurnRow({ turn, before, job, last }: { turn: Turn; before?: Turn; job: Job; last: boolean }): ReactNode {
@@ -177,9 +143,9 @@ function DeedRow({ deed, job }: { deed: Deed; job: Job }): ReactNode {
         <p className="deed-title">{told.agent && <b>{agentName(told.agent, lang)} </b>}{told.title}</p>
         {told.why && <p className="why">{told.why}</p>}
         {attempts && <ul className="tries">{attempts.map((text) => <li key={text}>{text}</li>)}</ul>}
-        {event.type === 'quoted' && !job.open.some(({ version }) => version === event.version) && <QuoteTable lines={event.lines} off={event.off} total={event.total} />}
       </div>
       <Hour at={deed.at} />
+      {event.type === 'quoted' && !job.open.some(({ version }) => version === event.version) && <QuoteTable lines={event.lines} off={event.off} total={event.total} />}
     </li>
   );
 }

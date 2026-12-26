@@ -56,7 +56,7 @@ export function Empty({ title, whole = false, children }: { title: string; whole
   return <div className="empty">{whole ? <h1>{title}</h1> : <h2>{title}</h2>}{children}</div>;
 }
 
-const NARROW = '(max-width: 1139px)';
+const NARROW = '(max-width: 71.1875em)';
 const onNarrow = (listener: () => void): (() => void) => {
   const query = matchMedia(NARROW);
   query.addEventListener('change', listener);
