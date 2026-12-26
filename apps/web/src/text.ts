@@ -81,6 +81,7 @@ const WORDS = {
   yourAnswer: ['Your answer', 'Tu respuesta'],
   useAgain: ['Use this answer the next time someone asks', 'Usar esta respuesta la próxima vez que alguien pregunte'],
   sendAnswer: ['Send the answer', 'Enviar la respuesta'],
+  gotIt: ['Got it', 'Entendido'],
   iWrite: ['I’ll write to them', 'Yo le escribo'],
   letAgent: ['Let the agents continue', 'Que sigan los agentes'],
   yesDone: ['Yes, send the invoice', 'Sí, enviar la factura'],

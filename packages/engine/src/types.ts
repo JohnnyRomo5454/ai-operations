@@ -98,6 +98,8 @@ export type PersonWhy = 'asked' | 'complaint' | 'damage' | 'refund' | 'legal' | 
 export type Ask =
   | { k: 'topic'; id: string }
   | { k: 'unknown'; text: string }
+  /** Something that the crew has to know, and that no agent can use: where the key is, the code of the door. */
+  | { k: 'note'; text: string }
   /** A percent off, or the amount that they want to pay. */
   | { k: 'discount'; percent?: number; amount?: Cents }
   | { k: 'person'; why: PersonWhy }
@@ -169,6 +171,7 @@ export type Line =
   | { say: 'nudge'; about: 'question' | 'quote' | 'times' | 'invoice'; n: number; last: boolean; number?: number }
   | { say: 'person'; why: PersonWhy }
   | { say: 'finding_out' }
+  | { say: 'passing_on' }
   | { say: 'still_asking' }
   | { say: 'lines' }
   | { say: 'fine' }
@@ -224,7 +227,7 @@ export type Quote = {
   until?: Ms;
 };
 
-export type DecisionKind = 'quote' | 'price' | 'discount' | 'answer' | 'person' | 'done';
+export type DecisionKind = 'quote' | 'price' | 'discount' | 'answer' | 'note' | 'person' | 'done';
 export type Decision = {
   id: string;
   kind: DecisionKind;
@@ -250,6 +253,7 @@ export type Settlement =
   | { how: 'change'; prices?: (Cents | null)[]; off?: number }
   | { how: 'refuse' }
   | { how: 'answer'; text: string; keep: boolean }
+  | { how: 'seen' }
   | { how: 'take' }
   | { how: 'let' }
   | { how: 'done' }

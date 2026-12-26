@@ -1,7 +1,7 @@
 import { add, isEmpty, nothing } from './trade.ts';
 import { DAY } from './zone.ts';
 import { LATER } from './rules.ts';
-import type { Company, Event, Job, ServiceId, ServiceState, Settlement, State } from './types.ts';
+import type { Company, Event, Job, ServiceId, ServiceState, Settlement, State, Want } from './types.ts';
 
 const SERVICES: ServiceId[] = ['ai', 'messages', 'calendar', 'payments', 'alerts'];
 
@@ -113,7 +113,9 @@ function change(job: Job, event: Event, state: State): Job {
       if (reading.want || reading.name || reading.address) job.asked = null;
       if (reading.want && !isEmpty({ ...reading.want, vague: job.closed || job.aside ? reading.want.vague : false })) {
         // Somebody whose job has ended wants another one: it goes in the same conversation, and starts from zero.
-        if (job.closed || job.aside) job = again(job);
+        // "And without the living room?", after saying no to the quote, is still about that one.
+        if ((job.closed || job.aside) && !aboutQuote(job, reading.want, event.at)) job = again(job);
+        job.closed = undefined;
         const want = add(job.want, reading.want);
         // The price that they had was for something else.
         if (JSON.stringify([want.items, want.flags, want.other]) !== JSON.stringify([job.want.items, job.want.flags, job.want.other])) job = replaceQuote(job, event);
@@ -332,6 +334,10 @@ function settled(job: Job, event: Event): Job {
   }
   return job;
 }
+
+/** They change how many of something that is in a quote that they never accepted, and that is still good. */
+const aboutQuote = ({ quote, want }: Job, more: Want, now: number): boolean =>
+  quote !== undefined && quote.accepted === undefined && (quote.until ?? 0) > now && more.items.length > 0 && more.other.length === 0 && more.items.every(({ id }) => want.items.some((item) => item.id === id));
 
 /** The same customer and the same conversation, with nothing of the job that ended. */
 const again = (job: Job): Job => ({

@@ -32,6 +32,7 @@ for await (const line of createInterface({ input: process.stdin })) {
     if (text.startsWith('/off') && open) await engine.settle(open.id, { how: 'change', off: Number(text.split(' ')[1]) });
     if (text === '/no' && open) await engine.settle(open.id, { how: 'refuse' });
     if (text === '/let' && open) await engine.settle(open.id, { how: 'let' });
+    if (text === '/seen' && open) await engine.settle(open.id, { how: 'seen' });
     if (text.startsWith('/say') && open) await engine.settle(open.id, { how: 'answer', text: text.slice(5), keep: true });
     if (text.startsWith('/day')) now += Number(text.split(' ')[1] ?? 1) * 86_400_000;
     await engine.run();

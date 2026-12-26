@@ -137,6 +137,7 @@ export function settledText(event: Extract<Event, { type: 'settled' }>, decision
     case 'change': return decision?.kind === 'discount' ? l(`You gave ${settlement.off ?? 0}% off`, `Diste ${settlement.off ?? 0}% de descuento`) : decision?.kind === 'price' ? l('You set the price', 'Pusiste el precio') : l('You changed the quote and approved it', 'Cambiaste la cotización y la aprobaste');
     case 'refuse': return decision?.kind === 'discount' ? l('You kept the price', 'Mantuviste el precio') : l('You rejected the quote and took over', 'Rechazaste la cotización y tomaste la conversación');
     case 'answer': return settlement.keep ? l('You answered, and the assistant learned it', 'Respondiste, y el asistente lo aprendió') : l('You answered', 'Respondiste');
+    case 'seen': return l('You read the note', 'Leíste el aviso');
     case 'take': return l('You took over', 'Tomaste la conversación');
     case 'let': return l('You let the agents continue', 'Dejaste que sigan los agentes');
     case 'done': return l('You said the work is done', 'Dijiste que el trabajo está terminado');
@@ -166,6 +167,7 @@ export function askText(ask: Ask, state: State, zone: string, lang: Lang): strin
   switch (ask.k) {
     case 'topic': return l(`asks about: ${state.topics.find(({ id }) => id === ask.id)?.name.en.toLowerCase() ?? ''}`, `pregunta por: ${state.topics.find(({ id }) => id === ask.id)?.name.es.toLowerCase() ?? ''}`);
     case 'unknown': return l('asks something new', 'pregunta algo nuevo');
+    case 'note': return l('leaves a note for the crew', 'deja un aviso para el equipo');
     case 'discount': return ask.percent ? l(`asks for ${ask.percent}% off`, `pide ${ask.percent}% de descuento`) : ask.amount ? l(`offers ${money(ask.amount)}`, `ofrece ${money(ask.amount)}`) : l('asks for a better price', 'pide un mejor precio');
     case 'person': return l(PERSON[ask.why][0], PERSON[ask.why][1]);
     case 'accept': return l('accepts the quote', 'acepta la cotización');
@@ -224,6 +226,7 @@ function lineText(line: Line, state: State, zone: string, lang: Lang): string | 
     case 'nudge': return line.last ? l('wrote again, for the last time', 'volvió a escribir, por última vez') : l('wrote again', 'volvió a escribir');
     case 'person': return l('passed the conversation to a person', 'pasó la conversación a una persona');
     case 'finding_out': return l('said it doesn’t know, and asked you', 'dijo que no lo sabe, y te preguntó');
+    case 'passing_on': return l('passed the note on to you', 'te pasó el aviso');
     case 'still_asking': return l('said your answer is still on its way', 'dijo que todavía falta tu respuesta');
     case 'asking_discount': return l('said it can’t change a price, and asked you', 'dijo que no puede cambiar un precio, y te preguntó');
     case 'no_discount': return l('explained that the price stays', 'explicó que el precio se mantiene');

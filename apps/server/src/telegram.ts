@@ -25,7 +25,7 @@ type Options = {
 };
 
 /** What can be decided with one touch. The rest needs words or prices, and opens the screen. */
-const TOUCH: Partial<Record<Decision['kind'], readonly ('approve' | 'refuse' | 'done' | 'not_yet' | 'take' | 'let')[]>> = { quote: ['approve', 'refuse'], done: ['done', 'not_yet'], person: ['take', 'let'] };
+const TOUCH: Partial<Record<Decision['kind'], readonly ('approve' | 'refuse' | 'done' | 'not_yet' | 'seen' | 'take' | 'let')[]>> = { quote: ['approve', 'refuse'], done: ['done', 'not_yet'], note: ['seen', 'take'], person: ['take', 'let'] };
 type Touch = NonNullable<(typeof TOUCH)[Decision['kind']]>[number];
 
 type Button = { text: string; callback_data?: string; url?: string };
@@ -34,8 +34,8 @@ type Update = { update_id: number; callback_query?: Press };
 
 export function telegram({ token, chat, lang, url, db, notes, fetch, state, settle, wait, report }: Options): { alerts: Services['alerts']; listen: (signal: AbortSignal) => Promise<void> } {
   const L = (en: string, es: string): string => (lang === 'en' ? en : es);
-  const NAMES: Record<Touch, string> = { approve: L('Approve and send', 'Aprobar y enviar'), refuse: L('Reject', 'Rechazar'), done: L('Yes, send the invoice', 'Sí, enviar la factura'), not_yet: L('Not yet', 'Todavía no'), take: L('Take over', 'Tomar la conversación'), let: L('Let the agents continue', 'Que sigan los agentes') };
-  const DONE: Record<Touch, string> = { approve: L('Approved', 'Aprobada'), refuse: L('Rejected. The conversation is yours', 'Rechazada. La conversación es tuya'), done: L('The invoice is on its way', 'La factura va en camino'), not_yet: L('I’ll ask you again', 'Te vuelvo a preguntar'), take: L('The conversation is yours', 'La conversación es tuya'), let: L('The agents continue', 'Siguen los agentes') };
+  const NAMES: Record<Touch, string> = { approve: L('Approve and send', 'Aprobar y enviar'), refuse: L('Reject', 'Rechazar'), done: L('Yes, send the invoice', 'Sí, enviar la factura'), not_yet: L('Not yet', 'Todavía no'), seen: L('Got it', 'Entendido'), take: L('Take over', 'Tomar la conversación'), let: L('Let the agents continue', 'Que sigan los agentes') };
+  const DONE: Record<Touch, string> = { approve: L('Approved', 'Aprobada'), refuse: L('Rejected. The conversation is yours', 'Rechazada. La conversación es tuya'), done: L('The invoice is on its way', 'La factura va en camino'), not_yet: L('I’ll ask you again', 'Te vuelvo a preguntar'), seen: L('Read', 'Leído'), take: L('The conversation is yours', 'La conversación es tuya'), let: L('The agents continue', 'Siguen los agentes') };
 
   /** The address has the token in it, so no error may carry it. */
   async function call(method: string, body: object, { ms = 15_000, signal }: { ms?: number; signal?: AbortSignal } = {}): Promise<unknown> {
@@ -59,7 +59,7 @@ export function telegram({ token, chat, lang, url, db, notes, fetch, state, sett
     if (alert.about === 'decision') {
       const { decision, job, again } = alert;
       const { title, why } = decisionText(decision, job, state(), lang);
-      const said = decision.kind === 'answer' || decision.kind === 'person' ? job.messages.findLast(({ from }) => from === 'customer')?.text : undefined;
+      const said = decision.kind === 'answer' || decision.kind === 'note' || decision.kind === 'person' ? job.messages.findLast(({ from }) => from === 'customer')?.text : undefined;
       const text = [`${again ? L('Still waiting. ', 'Todavía te espera. ') : ''}${title}`, `${customerName(job, lang)}. ${whatIsIt(job, state(), lang)}`, ...lines(job, decision, lang), ...(said ? [`«${said.slice(0, 600)}»`] : []), why].join('\n');
       const touches = (TOUCH[decision.kind] ?? []).filter((how) => choicesOf(decision).includes(how)).map((how): Button => ({ text: NAMES[how], callback_data: `${how}:${decision.id}` }));
       return { text, buttons: [touches, open(job.id)].filter((row) => row.length > 0) };

@@ -14,7 +14,7 @@ const SERVICES: readonly ServiceId[] = ['ai', 'messages', 'calendar', 'payments'
 export function settlementFrom(raw: unknown): Settlement | null {
   if (!isObject(raw)) return null;
   switch (raw['how']) {
-    case 'approve': case 'refuse': case 'take': case 'let': case 'done': case 'not_yet': return { how: raw['how'] };
+    case 'approve': case 'refuse': case 'seen': case 'take': case 'let': case 'done': case 'not_yet': return { how: raw['how'] };
     case 'answer': {
       const words = text(raw['text']);
       return words?.trim() ? { how: 'answer', text: words, keep: raw['keep'] === true } : null;

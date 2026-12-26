@@ -49,7 +49,7 @@ describe('a whole conversation', () => {
         "Of course, let’s find another day.",
         "The crew can also start on Wednesday January 6, Thursday January 7 or Friday January 8, at 8:00 AM. Which day works for you?",
         "You’re booked, Dana: Friday, January 8, at 8:00 AM, at 48 Alder Street. I’ll write to you the day before.",
-        "Sorry, I didn’t understand that.",
+        "Sorry, I didn’t understand that. The crew comes on Friday, January 8, at 8:00 AM, to 48 Alder Street.",
         "You don’t have to be home. You can leave us a key or a door code.",
       ]
     `);
@@ -70,7 +70,7 @@ describe('a whole conversation', () => {
         "Claro, busquemos otro día.",
         "El equipo también puede empezar el miércoles 6 de enero, el jueves 7 de enero o el viernes 8 de enero, a las 8:00 a. m. ¿Qué día te queda bien?",
         "Quedó agendado, Marta: viernes 8 de enero a las 8:00 a. m., en Calle Los Pinos 482. Te escribo el día antes.",
-        "Disculpa, no te entendí.",
+        "Disculpa, no te entendí. El equipo va el viernes 8 de enero a las 8:00 a. m., a Calle Los Pinos 482.",
         "No tienes que quedarte en casa. Puedes dejarnos una llave o el código de la puerta.",
       ]
     `);
@@ -91,10 +91,10 @@ describe('the words', () => {
     { say: 'hello' }, ...['ceilings', 'contact', 'name', 'address', 'work', 'rooms', 'many:cabinet', 'many:deck', 'many:bedroom'].flatMap((what): Line[] => [{ say: 'ask', what, want }, { say: 'ask', what, want, again: true }]),
     ...larkmere.topics.map(({ id }): Line => ({ say: 'topic', id })), { say: 'checking' }, { say: 'still_checking' }, { say: 'quote', version: 1, total: 168_000, want, until }, { say: 'quote', version: 2, total: 168_000, want, until, changed: true },
     { say: 'quote_again', version: 2 }, { say: 'expired' }, { say: 'times', days: 1, slots, first: true }, { say: 'times', days: 2, slots }, { say: 'times', days: 2, slots: slots.slice(0, 1), full: true }, { say: 'taken', slots }, { say: 'booked', slot: slots[2] ?? { start: 0, end: 0 } },
-    { say: 'moving' }, { say: 'which_day' }, { say: 'visit_soon', slot: slots[0] ?? { start: 0, end: 0 } }, { say: 'invoice', number: 2001, total: 168_000 }, { say: 'paid', total: 168_000 },
+    { say: 'visit', slot: slots[2] ?? { start: 0, end: 0 } }, { say: 'moving' }, { say: 'which_day' }, { say: 'pay', number: 2001, total: 168_000 }, { say: 'go_ahead' }, { say: 'noted' }, { say: 'later', pay: true }, { say: 'visit_soon', slot: slots[0] ?? { start: 0, end: 0 } }, { say: 'invoice', number: 2001, total: 168_000 }, { say: 'paid', total: 168_000 },
     ...(['question', 'quote', 'times', 'invoice'] as const).flatMap((about): Line[] => [{ say: 'nudge', about, n: 1, last: false, number: 2001 }, { say: 'nudge', about, n: 2, last: true, number: 2001 }]),
-    ...(['asked', 'complaint', 'damage', 'refund', 'legal', 'unclear', 'says_paid', 'late_change', 'more_work', 'no_times'] as const).map((why): Line => ({ say: 'person', why })),
-    { say: 'finding_out' }, { say: 'still_asking' }, { say: 'lines' }, { say: 'fine' }, { say: 'asking_discount' }, { say: 'no_discount' }, { say: 'discount_later' }, { say: 'robot' }, { say: 'trick' }, { say: 'not_ours' }, { say: 'welcome' }, { say: 'how_can_i_help' },
+    ...(['asked', 'complaint', 'damage', 'refund', 'legal', 'unclear', 'says_paid', 'late_change', 'more_work', 'new_address', 'no_times'] as const).map((why): Line => ({ say: 'person', why })),
+    { say: 'finding_out' }, { say: 'passing_on' }, { say: 'still_asking' }, { say: 'lines' }, { say: 'fine' }, { say: 'asking_discount' }, { say: 'no_discount' }, { say: 'discount_later' }, { say: 'robot' }, { say: 'trick' }, { say: 'not_ours' }, { say: 'welcome' }, { say: 'how_can_i_help' },
     { say: 'later' }, { say: 'later', until }, { say: 'declined' }, { say: 'cancelled' }, { say: 'stopped' }, { say: 'unclear' }, { say: 'service_down', service: 'ai' }, { say: 'service_down', service: 'calendar' },
   ];
   const job = { id: 'J', n: 1, at: NOW, changed: NOW, phone: '555-0142', want, messages: [], unread: [], heard: NOW, met: true, asks: [], asked: 'ceilings', misses: 0, open: [], settled: [], slots: [], hold: false, nudges: 0, log: [], address: '48 Alder Street', invoice: { number: 2001, total: 168_000, at: NOW }, quote: { version: 1, at: NOW, lines: [], off: 0, total: 168_000, approved: true, until } };

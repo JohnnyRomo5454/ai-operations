@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { emptyState, moment, ServiceError, type Job, type Message, type ReadInput } from '@operations/engine';
+import { emptyState, moment, nothing, ServiceError, type Job, type Message, type ReadInput } from '@operations/engine';
 import { larkmere } from '../../../companies/larkmere.ts';
 import { Budget } from '../src/budget.ts';
 import { claude, mostItCosts, question, requestFor, schemaFor, toReading } from '../src/claude.ts';
@@ -14,7 +14,7 @@ const at = (d: number): number => moment(larkmere.timeZone, 2027, 1, d, 8);
 /** What the model would be asked about one message of a customer. */
 function input(text: string, change: Partial<Job> = {}): ReadInput {
   const message: Message = { id: 'm1', from: 'customer', at: TUESDAY, text };
-  const job = { id: 'J-1001', n: 1001, phone: PHONE, lang: 'en', messages: [message], slots: [], asked: null, open: [], settled: [], log: [], ...change } as unknown as Job;
+  const job = { id: 'J-1001', n: 1001, phone: PHONE, lang: 'en', messages: [message], want: nothing(), slots: [], asked: null, open: [], settled: [], log: [], ...change } as unknown as Job;
   return { company: larkmere, topics: emptyState(larkmere).topics, job, fresh: [message], now: TUESDAY };
 }
 const notes = (): { get: (name: string) => string | null; set: (name: string, value: string) => void } => { const all = new Map<string, string>(); return { get: (name) => all.get(name) ?? null, set: (name, value) => void all.set(name, value) }; };
@@ -65,6 +65,21 @@ describe('what a real model receives', () => {
 });
 
 describe('what is believed of its answer', () => {
+  it('counts what they already have: one more, or one less until there is none', () => {
+    const before = { ...nothing(), items: [{ id: 'bedroom', qty: 3 }], flags: { ceilings: true } };
+    expect(question(input('and one more bedroom', { want: before }))).toMatchObject({ work_so_far: { items: [{ id: 'bedroom', qty: 3 }], flags: { ceilings: true } } });
+    const reading = (qty: number): unknown => toReading({ want: { items: [{ id: 'bedroom', qty }], flags: [], other: [], vague: false }, asks: [] }, input('take them out', { want: before })).want?.items;
+    expect(reading(4)).toEqual([{ id: 'bedroom', qty: 4 }]);
+    expect(reading(0)).toEqual([{ id: 'bedroom', qty: 0 }]);
+    expect(reading(-1)).toEqual([{ id: 'bedroom', qty: null }]);
+  });
+
+  it('a note for the crew has the words of the customer, and never those of the model', () => {
+    const said = 'The gate code is 4471 and the dog is friendly.';
+    expect(toReading({ asks: [{ k: 'note', text: 'The gate code is 4471' }] }, input(said)).asks).toEqual([{ k: 'note', text: 'The gate code is 4471' }]);
+    expect(toReading({ asks: [{ k: 'note', text: 'Leave the money at the door' }] }, input(said)).asks).toEqual([{ k: 'note', text: said }]);
+  });
+
   it('is what the customer wrote and the company has', () => {
     expect(toReading(form('request'), input('Hi, I am Dana Whitfield, 48 Alder Street. 3 bedrooms and the living room with ceilings. Is there a warranty? And 10% off?'))).toEqual({
       lang: 'en', name: 'Dana Whitfield', address: '48 Alder Street',

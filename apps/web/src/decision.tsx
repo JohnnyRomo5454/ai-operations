@@ -64,6 +64,15 @@ export function DecisionCard({ decision, job }: { decision: Decision; job: Job }
       {decision.kind === 'price' && <Edit job={job} missing onSend={answer} onBack={() => answer({ how: 'refuse' })} />}
       {decision.kind === 'discount' && <Discount decision={decision} job={job} onSend={answer} />}
       {decision.kind === 'answer' && <Answer decision={decision} job={job} onSend={answer} />}
+      {decision.kind === 'note' && (
+        <>
+          <LastWords job={job} question={decision.question} />
+          <div className="actions">
+            <Button kind="main" onClick={() => answer({ how: 'seen' })}>{t('gotIt')}</Button>
+            <Button onClick={() => answer({ how: 'take' })}>{t('iWrite')}</Button>
+          </div>
+        </>
+      )}
       {decision.kind === 'person' && (
         <>
           <LastWords job={job} />

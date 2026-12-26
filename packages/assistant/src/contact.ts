@@ -15,7 +15,8 @@ export function addressIn(text: string, asked: boolean): string | undefined {
   const rooms = /\b(?:bed|bath|living|dining|kitchen|room|wall|ceiling|door|cabinet|cuarto|baño|sala|cocina|pared|techo|puerta|sq|feet|foot|day|days|hours?|weeks?|coats?|color)/i;
   // "Calle Roble 45. Los techos también": the period after the number ends the address.
   const found = EN.exec(text)?.[0] ?? ES.exec(text)?.[0].replace(/(\d[\w-]*)\.\s+(?!(?:casa|apto?|apt|depto|departamento|dpto|piso|edif\w*|torre|bloque|mz|manzana|lote|villa|int|unidad)\b)[^]*$/iu, '$1');
-  if (found && (!rooms.test(found) || /\d/.test(found)) && !/^\d+ (?:bed|bath|room|cuarto|baño|sq|square)/i.test(found)) return tidy(found);
+  // "Está cerrada con llave" is not a street. Without a number, it is only an address if they were asked for it.
+  if (found && (asked || /\d/.test(found)) && (!rooms.test(found) || /\d/.test(found)) && !/^\d+ (?:bed|bath|room|cuarto|baño|sq|square)/i.test(found)) return tidy(found);
   if (!asked) return undefined;
   const loose = LOOSE.exec(text)?.[0];
   return loose && !rooms.test(loose) ? tidy(loose) : undefined;

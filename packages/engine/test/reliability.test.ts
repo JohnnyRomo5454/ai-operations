@@ -325,7 +325,7 @@ describe('many at once', () => {
 
 const anAsk: fc.Arbitrary<Ask> = fc.oneof(
   // What needs a person goes more often: that is where two things can cross.
-  { weight: 2, arbitrary: fc.constantFrom<Ask>({ k: 'unknown', text: 'Murals?' }, { k: 'person', why: 'damage' }) },
+  { weight: 2, arbitrary: fc.constantFrom<Ask>({ k: 'unknown', text: 'Murals?' }, { k: 'person', why: 'damage' }, { k: 'note', text: 'The code is 4471.' }) },
   { weight: 4, arbitrary: fc.constantFrom<Ask>({ k: 'accept' }, { k: 'decline' }, { k: 'move' }, { k: 'cancel' }, { k: 'stop' }, { k: 'later' }, { k: 'paid' }, { k: 'hello' }, { k: 'thanks' }, { k: 'robot' }, { k: 'trick' }, { k: 'not_ours' }, { k: 'unclear' }, { k: 'person', why: 'asked' }, { k: 'topic', id: 'hours' }, { k: 'unknown', text: 'Murals?' }, { k: 'when', weekday: 4 }, { k: 'when' }) },
   { weight: 1, arbitrary: fc.record({ k: fc.constant('discount' as const), percent: fc.integer({ min: 1, max: 100 }) }) },
 );
@@ -345,7 +345,7 @@ const aMove: fc.Arbitrary<Move> = fc.oneof(
   { weight: 5, arbitrary: fc.record({ do: fc.constant('write' as const), reading: aReading, phone }) },
   { weight: 4, arbitrary: fc.record({ do: fc.constantFrom('accept' as const, 'slot' as const, 'pay' as const), phone }) },
   { weight: 1, arbitrary: fc.record({ do: fc.constantFrom('take' as const, 'give' as const, 'close' as const, 'restart' as const), phone }) },
-  { weight: 4, arbitrary: fc.record({ do: fc.constant('settle' as const), phone, how: fc.constantFrom<Settlement>({ how: 'approve' }, { how: 'change', prices: [10_000, 20_000, 30_000, 40_000] }, { how: 'change', off: 5 }, { how: 'refuse' }, { how: 'take' }, { how: 'let' }, { how: 'done' }, { how: 'not_yet' }, { how: 'answer', text: 'Yes.', keep: true }) }) },
+  { weight: 4, arbitrary: fc.record({ do: fc.constant('settle' as const), phone, how: fc.constantFrom<Settlement>({ how: 'approve' }, { how: 'change', prices: [10_000, 20_000, 30_000, 40_000] }, { how: 'change', off: 5 }, { how: 'refuse' }, { how: 'take' }, { how: 'let' }, { how: 'seen' }, { how: 'done' }, { how: 'not_yet' }, { how: 'answer', text: 'Yes.', keep: true }) }) },
   { weight: 3, arbitrary: fc.record({ do: fc.constant('pass' as const), hours: fc.constantFrom(1, 26, 80) }) },
   { weight: 1, arbitrary: fc.record({ do: fc.constant('rest' as const) }) },
   { weight: 1, arbitrary: fc.record({ do: fc.constantFrom('break' as const, 'mend' as const), service: fc.constantFrom('ai' as const, 'messages' as const, 'calendar' as const, 'payments' as const, 'alerts' as const) }) },

@@ -87,6 +87,7 @@ const EN: Phrases = {
     return `Of course. I’m passing you to a person. ${here}`;
   },
   finding_out: () => 'I don’t have that answer, and I don’t want to guess. I’m asking a person, and I’ll write to you here.',
+  passing_on: () => 'Thanks. I’ll pass that on to the crew.',
   still_asking: () => 'A person still has to answer that. I’ll write to you here as soon as they do.',
   lines: () => 'Here is your quote again, line by line.',
   fine: () => 'Great! I’m here if you need anything.',
@@ -154,6 +155,7 @@ const ES: Phrases = {
     return `Claro. Te paso con una persona. ${here}`;
   },
   finding_out: () => 'Esa respuesta no la tengo, y no quiero inventarla. Le pregunto a una persona y te escribo por aquí.',
+  passing_on: () => 'Gracias. Se lo paso al equipo.',
   still_asking: () => 'Todavía falta que una persona responda eso. Te escribo por aquí en cuanto lo haga.',
   lines: () => 'Aquí está otra vez tu cotización, línea por línea.',
   fine: () => '¡Perfecto! Aquí estoy si necesitas algo.',
@@ -179,8 +181,10 @@ const ES: Phrases = {
 export const voice: Voice = (lines, about) => {
   const { lang } = about.job;
   const phrases = lang === 'en' ? EN : ES;
+  // In a message that begins with "Hi Dana!", nobody says her name again.
+  const greeted = lines.some(({ say }) => say === 'hello') ? { ...about.job, name: undefined } : about.job;
   return lines
-    .map((line) => (phrases[line.say] as Say<Line['say']>)(line as never, { ...about, lang }, lines))
+    .map((line) => (phrases[line.say] as Say<Line['say']>)(line as never, { ...about, job: line.say === 'hello' ? about.job : greeted, lang }, lines))
     .filter(Boolean)
     .map(upper)
     .join(' ');

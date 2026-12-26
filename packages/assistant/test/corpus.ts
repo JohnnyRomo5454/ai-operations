@@ -55,6 +55,7 @@ export function short({ name, address, want, asks }: Reading): string {
   for (const ask of asks) {
     if (ask.k === 'topic') parts.push(`?${ask.id.startsWith('own-') ? 'learned' : ask.id}`);
     else if (ask.k === 'unknown') parts.push('?unknown');
+    else if (ask.k === 'note') parts.push('note');
     else if (ask.k === 'person') parts.push(`person:${ask.why}`);
     else if (ask.k === 'discount') parts.push(`discount${ask.percent ? `:${ask.percent}%` : ask.amount ? `:$${ask.amount / 100}` : ''}`);
     else if (ask.k === 'slot') parts.push(`slot:${SLOTS.findIndex(({ start }) => start === ask.start) + 1}`);

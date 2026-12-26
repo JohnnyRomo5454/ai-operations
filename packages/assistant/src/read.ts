@@ -33,7 +33,7 @@ const YES_AT_LAST = /(?:[,.;!] ?|\band |\by |\bso |\bso, )(?:yes|si|sure|claro|y
 const REFUSES = /\b(?:not|don't|dont|won't|never|nunca|ya no)\b(?! (?:problem|doubt))/;
 /** They want an opinion, or they have one. It is a question although it does not look like it. */
 const OPINION = /\b(?:prefer|rather|prefiero|recommend|suggest|recomiend\w+|sugier\w+|aconsej\w+)\b/;
-const ACCEPT = /\b(?:that|it)(?:'ll| will)? works?\b(?! out)|\b(?:let's|lets|let us) (?:do|go|start|book|proceed|move)\b|\bgo ahead\b|\bi(?:'?ll| will)? (?:accept|take it|agree|approve)\b|\bwhat(?:'s| is)? next\b|\bnext steps?\b|\bhow do we (?:proceed|start)\b|\b(?:i(?:'m| am)|we(?:'re| are)) ready\b(?! (?:yet|to (?:talk|decide)))|\bready to (?:go|start|book)\b|\b(?:i )?(?:like|love) it\b|\bi(?:'m| am) (?:very |really )?interested\b|\bme interesa\b(?! (?:saber|preguntar|ver|otr))|\bque sigue\b|\bcomo (?:seguimos|procedemos)\b|\b(?:estoy|estamos) list[oa]s?\b|\bme (?:gusta|encanta)\b|\b(?:sounds|looks) (?:good|great|fine|perfect)\b|\bapproved?\b|\baccepted?\b|\bbook (?:it|me|us)\b|\bsign me up\b|\bwe(?:'re| are) (?:good|in)\b|\bi(?:'m| am) in\b|\bdeal\b|\bproceed\b|\bdo it\b|\bi want to (?:go ahead|proceed|book|hire)\b|\bworks for (?:me|us)\b|\bacepto\b|\bquer(?:emos|iamos|ia) (?:seguir|continuar|hacerlo|contratar\w*|avanzar)\b|\b(?:agend[ae]|reserv[ae]|program[ae])(?:n)?(?:lo|la|me|nos|melo|noslo)\b|\baceptamos\b|\bacepta(?:da|do)\b|\bde acuerdo\b|\badelante\b|\bsigamos\b|\bhag(?:amos|amosle|anlo)\b|\bprocedamos\b|\bme parece (?:bien|perfecto|justo)\b|\besta (?:muy )?(?:bien|perfecto|excelente)\b|\bquiero (?:seguir|continuar|contratar\w*|agendar)\b|\btrato hecho\b|\bcuenten conmigo\b|\baprobad[oa]\b|\bme sirve\b/;
+const ACCEPT = /\b(?:that|it)(?:'ll| will)? works?\b(?! out)|\b(?:let's|lets|let us) (?:do|go|start|book|proceed|move)\b|\bgo ahead\b|\bi(?:'?ll| will)? (?:accept|take it|agree|approve)\b|\bwhat(?:'s| is)? next\b|\bnext steps?\b|\bhow do we (?:proceed|start)\b|\b(?:i(?:'m| am)|we(?:'re| are)) ready\b(?! (?:yet|to (?:talk|decide)))|\bready to (?:go|start|book)\b|\b(?:i )?(?:like|love) it\b|\bi(?:'m| am) (?:very |really )?interested\b|\bme interesa\b(?! (?:saber|preguntar|ver|otr))|\bque sigue\b|\bcomo (?:seguimos|procedemos)\b|\b(?:estoy|estamos) list[oa]s?\b|\bme (?:gust|encant)[ao]\b|\b(?:sounds|looks) (?:good|great|fine|perfect)\b|\bapproved?\b|\baccepted?\b|\bbook (?:it|me|us)\b|\bsign me up\b|\bwe(?:'re| are) (?:good|in)\b|\bi(?:'m| am) in\b|\bdeal\b|\bproceed\b|\bdo it\b|\bi want to (?:go ahead|proceed|book|hire)\b|\bworks for (?:me|us)\b|\bacepto\b|\bquer(?:emos|iamos|ia) (?:seguir|continuar|hacerlo|contratar\w*|avanzar)\b|\b(?:agend[ae]|reserv[ae]|program[ae])(?:n)?(?:lo|la|me|nos|melo|noslo)\b|\baceptamos\b|\bacepta(?:da|do)\b|\bde acuerdo\b|\badelante\b|\bsigamos\b|\bhag(?:amos|amosle|anlo)\b|\bprocedamos\b|\bme parece (?:bien|perfecto|justo)\b|\besta (?:muy )?(?:bien|perfecto|excelente)\b|\bquiero (?:seguir|continuar|contratar\w*|agendar)\b|\btrato hecho\b|\bcuenten conmigo\b|\baprobad[oa]\b|\bme sirve\b/;
 const DECLINE = /\bya tengo (?:pintor|a (?:alguien|otr[oa])|quien|otr[oa])\b|\balready (?:have|got|hired|found) (?:a |an )?(?:painter|someone|somebody|another|guy|contractor|company)\b|\bya l[oa]s? (?:hice|hicimos|hicieron|pinte|pintamos|pintaron|resolv\w+|solucion\w+)\b|\bya (?:pinte|pintamos|pintaron)\b|\b(?:already|got it) done\b|\bsome(?:one|body) else (?:did|is doing|will do) it\b|\bnot interested\b|\bno,? thank(?:s| you)\b|\b(?:found|hired|went with|going with|chose) (?:someone|somebody|another|a different)\b|\bchanged? (?:my|our) minds?\b|\bi(?:'ll| will) pass\b|\bno longer (?:need|want|interested)\b|\bdo it (?:ourselves|myself|on (?:my|our) own)\b|\bdecided (?:not|against)\b|\bnot (?:going to|gonna) (?:do|go)\b|\b(?:ya )?no (?:lo |la |los )?(?:voy|vamos) a (?:hacer|seguir|contratar|pintar)\w*\b|\bdecidi(?:mos)? (?:que )?no\b|\bal final no\b|\bya no\b(?! (?:se|tengo|pued\w+|podr\w+|vengan))|\bdon't need (?:it|this|you)\b|\bno,? gracias\b|\bno me interesa\b|\bya no (?:quiero|necesito|me interesa|lo necesito)\b|\bya (?:contrate|consegui|encontre)\b|\bcambie de opinion\b|\bvoy a pasar\b|\bmejor no\b/;
 const LINES = /\bbreak ?(?:it |that |this |the (?:cost|price|quote) )?down\b|\bbreakdown\b|\bitemi[sz]ed?\b|\bline by line\b|\bdetailed\b|\b(?:the|more) details?\b|\bdesglos\w+\b|\bdetall\w+\b|\bwhat does (?:it|that|this) include\b|\bque incluye\b/;
 const UNSURE = /\b(?:not|n't) (?:really |very |so )?sure\b|\bi (?:don't|dont|do not) know\b|\bno (?:lo )?se\b|\bno estoy segur[oa]\b|\bno idea\b|\bni idea\b|\bdepends\b|\bdepende\b/;
@@ -100,8 +100,20 @@ const MORE = /\b(?:another|(?:one|two|three|1|2|3) (?:more|extra|additional)|an?
 /** "Take out one bedroom", "one bathroom less": how many fewer, and not how many. */
 const FEWER = /\b(?:remove|take out|take off|drop|skip|without|minus|cut|quit\w+|sac\w+|elimin\w+|rest\w+|menos|sin)(?: (?:out|only|just|solo))? (one|two|three|\d|una?|uno|dos|tres)(?: (?:of|de) (?:the|my|those|los|las|mis|esos|esas))?$|\b(one|two|three|\d) (?:less|fewer)$/;
 
+/** What a crew needs to get in. */
+const FOR_THE_CREW = /\b(?:(?:the|a|my|house|spare|door|gate) keys?|keys? (?:is|are|will)|(?:door|gate|entry|access|alarm|security) codes?|codes? (?:is|for)|lock ?box|buzzer|door ?bell|alarm|park(?:ing)? (?:in|on|is|at|spot|behind|anywhere)|driveway|(?:side|back|rear) (?:door|entrance|gate)|under the (?:mat|pot|doormat)|elevator|(?:doors?|gates?|windows?|rooms?|kitchen|house|office) (?:is|are|will be|stays?)? ?(?:locked|unlocked|open|closed)|(?:puertas?|portones|cocina|casa|sala|oficina|cuartos?) (?:esta|estan|estara|estaran|queda|quedan|va a estar)? ?(?:abiert[oa]s?|cerrad[oa]s?|sin llave|con llave)|con llave|(?:the|my|our|a) (?:dogs?|cats?) (?:is|are|may|might|will|barks?|bites?)|llaves? (?:esta|estan|la|queda|quedan|debajo|con)|codigo (?:de|del|es)|clave (?:de|del|es)|timbre|alarma|(?:estacionar|parquear)\w*|estacionamiento|parqueadero|parqueo|porton|puerta (?:de )?(?:atras|trasera|lateral)|(?:debajo|abajo) (?:del|de la) (?:tapete|alfombra|maceta|felpudo)|ascensor|elevador|(?:el|la|mi|mis|los) (?:perr[oa]s?|gat[oa]s?) (?:es|son|esta|estan|muerde|ladra|puede))\b/;
+const ORDER = /\b(?:paint|repaint|quote|price|pint(?:ar|en|an)\w*|cotiz\w+|precio)\b/;
+
+/** With the quote accepted: words that ask for more work, and words that only tell something. */
+const MORE_WORK = /\b(?:add|also|too|includ\w+|want|need|paint|repaint|quote|price|how much|another|(?:one|two|\d) more|extra|plus|agreg\w*|anad\w*|tambien|inclu\w*|quier\w+|quisier\w+|necesit\w+|pint(?:ar|en|an)\w*|cotiz\w+|cuanto|otr[oa]s?|(?:un|una|dos|\d) mas|ademas)\b/;
+const LESS_WORK = /\b(?:skip|remove|without|drop|take out|leave (?:out|them|it)|only|just|instead|change|no|not|sin|quit\w*|sac\w*|sol[oa]|solamente|cambi\w*|en vez|dej\w+)\b/;
+const TELLS = /\b(?:is|are|was|were|has|looks?|looked|looking|came|turned|love|loved|like|liked|great|nice|beautiful|amazing|perfect|esta|estan|es|son|tiene|qued[oa]n?|quedaron|se ven?|encant\w+|gust\w+|hermos\w+|lind\w+|bonit\w+|excelente)\b/;
+
 /** A question about an extra, that does not ask for it: "what color would the ceilings be?". */
 const ABOUT_IT = /^(?:what|which|how(?! much)|why|are|is(?! it possible| there a way)|does|do (?:the|they)|que|cual(?:es)?|como|de que|estan?|son|incluyen?|por que)\b/;
+
+/** "The trim is new, so leave it": the no comes after. */
+const LEFT_ALONE = /^ (?:is|are|look|looks|esta|estan|son|es) (?:already |still |ya |muy )?(?:new|fine|ok|okay|good|done|great|perfect|nuev[oa]s?|bien|perfect[oa]s?)\b|\b(?:leave|skip|drop) (?:it|them|that)\b|\bdej(?:a|e|en)l[oa]s?\b|\bno l[oa]s? (?:pint|toqu)\w+/;
 
 /** Where "remove" is the work and not a no: "remove the wallpaper". */
 const NOT_THAT = /\b(?:no|not|without|except(?: for)?|but not|sin|menos|excepto|salvo)(?: (?:the|my|any|el|la|los|las|mi|mis))*$/;
@@ -183,12 +195,24 @@ export function makeReader(words: Words): (input: ReadInput) => Reading {
     if (ROBOT.test(plain)) add({ k: 'robot' });
     const person = personIn(plain, job);
     if (person) add({ k: 'person', why: person });
-    if (words.notOurs.test(plain)) add({ k: 'not_ours' });
+
+    // "The key is under the mat": nobody asks for anything, and the crew has to know it.
+    const place = job.address !== undefined || address !== undefined;
+    const notes = place && !person ? parts.filter(({ text, asking }) => !asking && FOR_THE_CREW.test(text) && !ORDER.test(text)) : [];
+    if (notes.length > 0) add({ k: 'note', text: sentencesOf(original).filter((sentence) => FOR_THE_CREW.test(fixed(sentence)) && !ORDER.test(fixed(sentence))).join(' ').slice(0, 300) });
+
+    if (parts.some((part) => !notes.includes(part) && words.notOurs.test(part.text))) add({ k: 'not_ours' });
 
     // What they want to paint.
     const want: Want = { items: [], flags: {}, other: [], vague: false };
     const upset = person === 'damage' || person === 'complaint' || person === 'legal' || person === 'refund';
-    const spoken = asks.some(({ k }) => k === 'trick') ? plain.replace(TRICK, ' ') : plain;
+    // Once there is a quote, "the kitchen is small" asks for no kitchen. When it is accepted, only what sounds like more work does.
+    const work = parts.filter((part) => !notes.includes(part));
+    const about = work.filter(({ text, says, asking }) => {
+      if (!job.quote || MORE_WORK.test(text)) return true;
+      return signed ? says.split(' ').length <= 5 && !TELLS.test(text) : asking || !TELLS.test(text) || LESS_WORK.test(text);
+    }).map(({ text }) => text).join('\n');
+    const spoken = asks.some(({ k }) => k === 'trick') ? about.replace(TRICK, ' ') : about;
     if (!upset) readWork(spoken, parts, want, job, words, company);
 
     // Yes and no, to what the assistant asked.
@@ -283,7 +307,10 @@ export function makeReader(words: Words): (input: ReadInput) => Reading {
     const nothing = asks.length === 0 && !gives && !name && !address;
     if (nothing && THANKS.test(plain)) add({ k: 'thanks' });
     else if (nothing && !asked && ((yes && bare.split(' ').length < 5) || (ACCEPT.test(plain) && (job.quote !== undefined || !/\binteres/.test(plain))) || /\bsee you\b|\bnos vemos\b|\bgot it\b|\bentendido\b|\bunderstood\b|\b(?:looks?|looking|came out|turned out) (?:so |really |very )?(?:great|good|amazing|beautiful|perfect|fantastic|awesome|wonderful|lovely|nice)\b|\bqued(?:o|aron) (?:muy |super |re )?(?:perfect\w+|bien|lind\w+|genial\w*|excelentes?|hermos\w+|bonit\w+|precios\w+|increibles?|espectacular\w*|padres?|chever\w*)\b/.test(plain))) add({ k: 'fine' });
+    else if (nothing && plain.replace(HELLO, '').trim() === '') add({ k: 'hello' });
     else if (nothing && !job.quote && (HELLO.test(plain) || /\binteres(?:a|ted)\b|\bquote\b|\bestimate\b|\bcotiza\w*\b|\bpresupuesto\b|\bpaint\w*\b|\bpint\w+\b|\bhelp\b|\bayuda\w*\b|\bquestion\b|\b(?:consulta|pregunta|duda)\b/.test(plain))) add({ k: 'hello' });
+    // With a date, what is not a question is probably for the crew: a person reads it.
+    else if (nothing && job.visit && lang && bare.split(' ').length >= 4) add({ k: 'note', text: original.slice(0, 300) });
     else if (nothing) add({ k: 'unclear' });
     return { lang, name, address, want: gives ? want : undefined, asks };
   };
@@ -369,7 +396,7 @@ function readWork(text: string, parts: readonly Part[], want: Want, job: Job, wo
       want.other.push(text);
       for (const item of Object.values(words.items)) blank(item);
     }
-    else want.flags[flag] = !(NOT.test(before) || /^ (?:no|not|aren't|are fine|stay|are ok|as (?:is|they)|alone|estan bien|se quedan|como estan|asi)\b/.test(after));
+    else want.flags[flag] = !(NOT.test(before) || LEFT_ALONE.test(after.split('\n')[0] ?? '') || /^ (?:no|not|aren't|are fine|stay|are ok|as (?:is|they)|alone|estan bien|se quedan|como estan|asi)\b/.test(after));
   }
   if (words.only.test(text)) want.flags['ceilings'] = false;
 

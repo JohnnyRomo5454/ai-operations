@@ -84,6 +84,13 @@ export function respond(job: Job, state: State, now: Ms): Answer {
     facts.push(...aside);
   }
 
+  const notes = asks.flatMap((ask) => (ask.k === 'note' ? [ask.text] : []));
+  if (notes.length > 0) {
+    decisions.push({ kind: 'note', by: 'desk', question: notes.join(' ') });
+    lines.push({ say: 'passing_on' });
+    if (unknown.length === 0) facts.push(...aside);
+  }
+
   const early = visit?.ref !== undefined && visit.slot.start - now > LATE;
   const signed = quote?.accepted !== undefined;
   const finished = job.done !== undefined;
@@ -246,6 +253,7 @@ const CHOICES: Record<DecisionKind, readonly Settlement['how'][]> = {
   price: ['change', 'refuse', 'take'],
   discount: ['change', 'refuse', 'take'],
   answer: ['answer', 'take'],
+  note: ['seen', 'take'],
   person: ['take', 'let'],
   done: ['done', 'not_yet'],
 };

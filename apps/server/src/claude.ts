@@ -34,6 +34,7 @@ You do not answer the customer. You do not decide, calculate, or invent. A progr
 - "name" and "address": only as the customer wrote them. Null when they did not.
 - "asks": everything else that they want, in the order in which they wrote it.
   - "topic": a question that one of the topics answers. "unknown": a question that no topic answers, with their own words in "text".
+  - "note": something that the crew has to know, with their own words in "text": where the key is, the code of the door, a dog.
   - "day": they choose or want a day. "date" is YYYY-MM-DD, or null with only "weekday".
   - "discount": they want to pay less. "person": they want a person, complain, say that something was damaged, want their money back, or talk about lawyers.
   - "accept": they accept the quote. "decline": they do not want it. "later": they need time. "paid": they say that they paid. "lines": they want the detail of the quote. "news": they ask how it is going. "visit": they ask about their date. "move" or "cancel": their date. "stop": no more messages.
@@ -81,7 +82,7 @@ export function schemaFor({ company, topics }: Pick<ReadInput, 'company' | 'topi
     })),
     asks: list({ anyOf: [
       form({ k: one(['topic']), id: one(topics.map(({ id }) => id)) }),
-      form({ k: one(['unknown']), text }),
+      form({ k: one(['unknown', 'note']), text }),
       form({ k: one(['discount']), percent: nullable({ type: 'number' }), dollars: nullable({ type: 'number' }) }),
       form({ k: one(['person']), why: one(WHY) }),
       form({ k: one(['day']), date: nullable(text), weekday: nullable(one(WEEKDAYS)) }),
@@ -126,10 +127,10 @@ export function toReading(raw: unknown, { company, topics, job, fresh }: ReadInp
     if (!isObject(ask)) continue;
     const k = ask['k'];
     if (k === 'topic' && topics.some(({ id }) => id === ask['id'])) reading.asks.push({ k: 'topic', id: String(ask['id']) });
-    else if (k === 'unknown') {
+    else if (k === 'unknown' || k === 'note') {
       const asked = words(ask['text'], 300);
       // Its own words, or the whole message: never a question that the model wrote.
-      reading.asks.push({ k: 'unknown', text: asked && theirs(asked) ? asked : (fresh.at(-1)?.text ?? '') });
+      reading.asks.push({ k, text: asked && theirs(asked) ? asked : (fresh.at(-1)?.text ?? '') });
     } else if (k === 'discount') {
       const percent = Number(ask['percent']);
       const dollars = Number(ask['dollars']);

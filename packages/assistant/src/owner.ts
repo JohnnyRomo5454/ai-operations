@@ -56,6 +56,7 @@ export function decisionText(decision: Decision, job: Job, state: State, lang: L
       };
     }
     case 'answer': return { title: l(`${who} asks something the assistant doesn’t know`, `${who} pregunta algo que el asistente no sabe`), why: l('It isn’t among its topics, so it didn’t guess.', 'No está entre sus temas, así que no adivinó.') };
+    case 'note': return { title: l(`${who} left a note for the crew`, `${who} dejó un aviso para el equipo`), why: l('Agents can’t do anything with it, so it’s for you.', 'Los agentes no pueden hacer nada con esto, así que es para ti.') };
     case 'person': {
       const [en, es, whyEn, whyEs] = PERSON[decision.why ?? 'asked'];
       const { amount } = decision;
@@ -70,7 +71,7 @@ export function decisionText(decision: Decision, job: Job, state: State, lang: L
 /** What it is waiting for from the owner, beside "You". */
 export function neededText(decision: Decision, lang: Lang): string {
   const l = pick(lang);
-  return { quote: l('Your approval', 'Tu aprobación'), price: l('A price', 'Un precio'), discount: l('A discount', 'Un descuento'), answer: l('An answer', 'Una respuesta'), person: l('A person', 'Una persona'), done: l('Is it done?', '¿Terminó?') }[decision.kind];
+  return { quote: l('Your approval', 'Tu aprobación'), price: l('A price', 'Un precio'), discount: l('A discount', 'Un descuento'), answer: l('An answer', 'Una respuesta'), note: l('To read', 'Para leer'), person: l('A person', 'Una persona'), done: l('Is it done?', '¿Terminó?') }[decision.kind];
 }
 
 /** In a list, in a few words. */
@@ -81,6 +82,7 @@ export function decisionShort(decision: Decision, job: Job, lang: Lang): string 
     case 'price': return l('Missing price', 'Falta un precio');
     case 'discount': return l('A discount', 'Un descuento');
     case 'answer': return l('A question', 'Una pregunta');
+    case 'note': return l('A note for the crew', 'Un aviso para el equipo');
     case 'person': return l('Needs a person', 'Necesita una persona');
     case 'done': return l('Is it done?', '¿Terminó?');
   }

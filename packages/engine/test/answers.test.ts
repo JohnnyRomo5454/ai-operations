@@ -22,7 +22,7 @@ const MOMENTS: Record<string, () => Promise<World>> = {
 const slotOf = (w: World): number => [...w.engine.state.jobs.values()][0]?.slots[1]?.start ?? w.now + 3 * DAY;
 const MESSAGES: Record<string, string | ((w: World) => string)> = {
   ...Object.fromEntries((['accept', 'decline', 'move', 'cancel', 'stop', 'later', 'paid', 'lines', 'news', 'visit', 'hello', 'thanks', 'fine', 'robot', 'trick', 'not_ours', 'unclear', 'when'] as const).map((k) => [k, asks({ k })])),
-  'a topic': asks({ k: 'topic', id: 'hours' }), 'a new question': asks({ k: 'unknown', text: 'What?' }), 'a discount': asks({ k: 'discount' }), '10% off': asks({ k: 'discount', percent: 10 }), 'a person': asks({ k: 'person', why: 'asked' }),
+  'a topic': asks({ k: 'topic', id: 'hours' }), 'a new question': asks({ k: 'unknown', text: 'What?' }), 'a note for the crew': asks({ k: 'note', text: 'The code is 4471.' }), 'a discount': asks({ k: 'discount' }), '10% off': asks({ k: 'discount', percent: 10 }), 'a person': asks({ k: 'person', why: 'asked' }),
   'one of the days': (w) => asks({ k: 'slot', start: slotOf(w) }), 'another day': asks({ k: 'when', weekday: 1 }), 'nothing': says({}), 'more work': says({ want: want({ kitchen: 1 }) }), 'an extra': says({ want: want({}, { trim: true }) }), 'the same work': says({ want: want({ bedroom: 3 }, { ceilings: true }) }),
   'their name': says(WHO), 'another address': says({ address: '7 Other Street' }), 'a whole house': says({ want: { ...want({}), vague: true } }),
 };
@@ -68,6 +68,19 @@ describe('they go on writing', () => {
     await w.write(says({ want: want({}, { ceilings: false }) }));
     expect(w.job().closed).toBeUndefined();
     expect(w.job().quote).toMatchObject({ version: 2, total: 126_000 });
+  });
+
+  it('they said no, and then with less: it is the same job, and with something new it is another one', async () => {
+    const less = await after(sent, { k: 'decline' })();
+    await less.write(says({ want: want({ bedroom: 2 }) }));
+    expect(less.job().quote).toMatchObject({ version: 2, total: 112_000 });
+    const other = await after(sent, { k: 'decline' })();
+    await other.write(says({ want: want({ bathroom: 1 }) }));
+    expect(other.job().want.items).toEqual([{ id: 'bathroom', qty: 1 }]);
+    const late = await silent(after(sent, { k: 'decline' }))();
+    await late.pass(20 * DAY);
+    await late.write(says({ want: want({ bedroom: 2 }) }));
+    expect(late.job().want).toMatchObject({ items: [{ id: 'bedroom', qty: 2 }], flags: {} });
   });
 
   it('they said no, and then a question: they get the answer, and nobody insists with the quote', async () => {
@@ -116,6 +129,22 @@ describe('they go on writing', () => {
     expect(w.job().open).toEqual([]);
     await w.write(says({ address: '7 Other Street' }));
     expect(w.job().open).toMatchObject([{ kind: 'person', why: 'new_address' }]);
+  });
+});
+
+describe('a note for the crew', () => {
+  it('gets to a person, and stops nothing', async () => {
+    const w = await sent();
+    await w.write(asks({ k: 'note', text: 'The code of the gate is 4471.' }));
+    expect(w.heard().at(-1)).toBe('passing_on');
+    expect(w.job().open).toMatchObject([{ kind: 'note', question: 'The code of the gate is 4471.' }]);
+    await w.tap({ k: 'accept', version: 1 });
+    expect(w.heard().at(-1)).toBe('times');
+    const heard = w.heard().length;
+    await w.engine.settle(pending(w), { how: 'seen' });
+    await w.engine.run();
+    expect(w.job()).toMatchObject({ open: [], hold: false });
+    expect(w.heard()).toHaveLength(heard);
   });
 });
 
