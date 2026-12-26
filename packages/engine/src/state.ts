@@ -268,7 +268,7 @@ function change(job: Job, event: Event, state: State): Job {
         job.asks = [];
         job.asked = null;
         // What an agent wrote and has not gone out does not go out after a person takes the conversation.
-        job.messages = job.messages.map((message) => (message.from !== 'customer' && message.from !== 'owner' && message.sent === undefined ? { ...message, dropped: true } : message));
+        job.messages = job.messages.map((message) => (message.from !== 'customer' && message.from !== 'owner' && message.sent === undefined ? { ...message, dropped: 'taken' } : message));
       } else {
         job.misses = 0;
         job.turn = event.at;
@@ -283,8 +283,8 @@ function change(job: Job, event: Event, state: State): Job {
       job.trouble = undefined;
       // It is not going to arrive, so it does not stay in the queue.
       if (event.act === 'deliver') {
-        const id = job.messages.find((message) => message.from !== 'customer' && message.sent === undefined && !message.dropped)?.id;
-        job.messages = job.messages.map((message) => (message.id === id ? { ...message, dropped: true } : message));
+        const id = event.message ?? job.messages.find((message) => message.from !== 'customer' && message.sent === undefined && !message.dropped)?.id;
+        job.messages = job.messages.map((message) => (message.id === id ? { ...message, dropped: event.message ? 'undelivered' : 'refused' } : message));
       }
       return job;
 

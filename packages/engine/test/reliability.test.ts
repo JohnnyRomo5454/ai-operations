@@ -164,6 +164,39 @@ describe('a service that does not answer', () => {
   });
 });
 
+describe('a message that was sent and never arrived', () => {
+  const refs = (w: World): string[] => w.job().log.flatMap((event) => (event.type === 'delivered' ? [event.ref] : []));
+
+  it('goes to a person, once', async () => {
+    const w = await world();
+    await w.write(says({ want: want({ bedroom: 1 }) }));
+    await w.write(says({ want: want({}, { ceilings: false }) }));
+    const [first = '', second = ''] = refs(w);
+    expect(await w.engine.notDelivered({ ref: 'nobody', reason: 'x' })).toBe(false);
+    expect(await w.engine.notDelivered({ ref: first, reason: 'undelivered (30003)' })).toBe(true);
+    expect(await w.engine.notDelivered({ ref: first, reason: 'undelivered (30003)' })).toBe(false);
+    // The next one is lost too: it is written, and it is the same decision.
+    expect(await w.engine.notDelivered({ ref: second, reason: 'undelivered (30003)' })).toBe(true);
+    await w.engine.run();
+    expect(w.job().open).toMatchObject([{ kind: 'person', why: 'refused' }]);
+    expect(w.job().messages.filter(({ from }) => from !== 'customer').map(({ dropped }) => dropped)).toEqual(['undelivered', 'undelivered']);
+    // It is not sent again by itself, and it does not stop the rest.
+    expect(w.heard()).toHaveLength(2);
+    await w.engine.settle(pending(w), { how: 'let' });
+    await w.write(says(WHO));
+    expect(w.heard().at(-1)).toBe('quote');
+  });
+
+  it('of a job that ended is only written down', async () => {
+    const w = await world();
+    await w.write(says({ want: want({ bedroom: 1 }) }));
+    await w.engine.close(w.job().id);
+    expect(await w.engine.notDelivered({ ref: refs(w)[0] ?? '', reason: 'failed' })).toBe(true);
+    expect(w.job().open).toEqual([]);
+    expect(w.facts().at(-1)).toBe('refused');
+  });
+});
+
 describe('what arrives twice', () => {
   it('a message with the same name is read once', async () => {
     const w = await world();

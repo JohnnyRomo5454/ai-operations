@@ -3,7 +3,7 @@ import { mkdirSync } from 'node:fs';
 import type { Server } from 'node:http';
 import { join } from 'node:path';
 import { makeReader, voice, type Words } from '@operations/assistant';
-import { DAY, Engine, type Company, type Services } from '@operations/engine';
+import { DAY, Engine, local, type Company, type Services } from '@operations/engine';
 import { Budget } from './budget.ts';
 import { claude } from './claude.ts';
 import { copyToday, nextCopy } from './copies.ts';
@@ -50,8 +50,8 @@ export async function openOffice(settings: Settings, { company, words, fetch, no
   });
   const reader = makeReader(words);
   const services: Services = {
-    ai: settings.ai ? claude({ ...settings.ai, fetch, budget: new Budget({ notes, dollarsPerDay: settings.ai.dollarsPerDay, today: () => new Date(now()).toISOString().slice(0, 10) }) }) : { read: async (input) => reader(input) },
-    messages: settings.twilio ? twilioMessages({ ...settings.twilio, db, fetch, link }) : settings.messages ? httpMessages({ url: settings.messages, secret: settings.secret, fetch, link }) : printedMessages({ db, print, link }),
+    ai: settings.ai ? claude({ ...settings.ai, fetch, budget: new Budget({ notes, dollarsPerDay: settings.ai.dollarsPerDay, today: () => { const { y, m, d } = local(now(), company.timeZone); return `${y}-${m}-${d}`; } }) }) : { read: async (input) => reader(input) },
+    messages: settings.twilio ? twilioMessages({ ...settings.twilio, db, fetch, link, ...(settings.url.startsWith('https://') ? { tell: `${settings.url}/hooks/twilio` } : {}) }) : settings.messages ? httpMessages({ url: settings.messages, secret: settings.secret, fetch, link }) : printedMessages({ db, print, link }),
     calendar: calendar(db, company),
     payments: invoices(db, now),
     // Without a bot, what waits for the owner is seen in the screens, and nowhere else.

@@ -62,7 +62,7 @@ export function Agents(): ReactNode {
         does: L('Finds a day when a crew is free, and looks after it.', 'Encuentra un día con un equipo libre y se encarga de él.'),
         today: `${times(day.booked, L('date booked', 'fecha agendada'), L('dates booked', 'fechas agendadas'))}, ${times(day.reminded, L('reminder', 'recordatorio'), L('reminders', 'recordatorios'))}`,
         alone: [L('Offers the free days and books the one they choose', 'Ofrece los días libres y agenda el que elijan'), L('Moves or cancels up to 24 hours before', 'Mueve o cancela hasta 24 horas antes'), L('Reminds the customer the day before', 'Le recuerda al cliente el día antes')],
-        asks: [L('For a change with less than 24 hours', 'Si es un cambio con menos de 24 horas'), L('If the work is done, when the last day ends', 'Si la obra terminó, al final del último día')],
+        asks: [L('For a change with less than 24 hours', 'Si es un cambio con menos de 24 horas'), L('If the work is done, when the last day ends', 'Si el trabajo terminó, al final del último día')],
         never: [L('Gives the same crew to two jobs', 'Le da el mismo equipo a dos trabajos'), L('Writes first at night', 'Escribe primero de noche')],
       };
     })(),
@@ -74,7 +74,7 @@ export function Agents(): ReactNode {
         today: `${money(day.money)} ${L('received', 'recibidos')}`,
         alone: [L('Sends the invoice for the accepted amount, to the cent', 'Envía la factura por el monto aceptado, al centavo'), L('Reminds every 3 days', 'La recuerda cada 3 días')],
         asks: [L('When an invoice isn’t paid', 'Si una factura no se paga'), L('When a payment doesn’t match', 'Si un pago no coincide')],
-        never: [L('Sends an invoice before you say the work is done', 'Envía una factura antes de que digas que la obra terminó'), L('Gives money back', 'Devuelve dinero')],
+        never: [L('Sends an invoice before you say the work is done', 'Envía una factura antes de que digas que el trabajo terminó'), L('Gives money back', 'Devuelve dinero')],
       };
     })(),
   ];

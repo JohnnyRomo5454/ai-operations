@@ -1,0 +1,82 @@
+# Pruebas
+
+[English](tests.md) · **Español**
+
+Qué se promete, cómo se prueba y qué no se ha probado. `npm run check` corre todo menos el navegador, en medio minuto. `npm run e2e` corre el navegador, en cuatro.
+
+## Nada se pierde y nada se hace dos veces
+
+| Prueba | Dónde |
+|---|---|
+| Se hace un trabajo completo cortando la luz después de cada cosa que pasa afuera: primero después de la primera, luego después de la segunda, y así. Los mensajes, la fecha, la factura y los avisos tienen que ser los mismos que sin cortes | [`reliability.test.ts`](../packages/engine/test/reliability.test.ts) |
+| El programa real, en su propio proceso, se apaga de golpe (`SIGKILL`) mientras un mensaje va en camino. Al cliente le llega una vez | [`power.test.ts`](../apps/server/test/power.test.ts) |
+| Lo mismo, siete veces, mientras escriben doce clientes y el servicio de mensajes repite lo que no sabe si llegó | [`power.test.ts`](../apps/server/test/power.test.ts) |
+| El mismo mensaje, diez veces en el mismo momento | [`doors.test.ts`](../apps/server/test/doors.test.ts) |
+| Twilio recibió un mensaje y la respuesta no llegó | [`twilio.test.ts`](../apps/server/test/twilio.test.ts) |
+| Dos ventanas aprueban la misma cotización a la vez | [`office.spec.ts`](../e2e/office.spec.ts) |
+
+## Ningún agente pasa de los límites del dueño
+
+300 historias al azar, de hasta 40 movimientos cada una: clientes que escriben cualquier cosa, decisiones, pagos, servicios que se caen, agentes en pausa, reinicios y trabajos que descansan. Después de cada una se leen todos los eventos, uno por uno, buscando:
+
+- una cotización sobre el límite que salió sin el dueño, o una sin precio
+- un agente que escribió estando en pausa, o en una conversación que había tomado una persona
+- una factura por algo que nadie aceptó o terminó, o con otro monto
+- un mensaje a alguien que pidió silencio
+- el mismo número de factura dos veces, un mensaje que llegó dos veces, medio centavo
+
+Cuando todo vuelve a funcionar, nada puede quedar a medias. `RUNS=3000 npx vitest run packages/engine` hace diez veces más.
+
+## Entiende lo que escribe la gente
+
+Las reglas de la demo, con 523 frases en inglés y español y la lectura exacta de cada una, en [`phrases`](../packages/assistant/test/phrases).
+
+Cómo les fue con frases que nunca habían visto, antes de corregir nada:
+
+| | Bien | |
+|---|---|---|
+| El primer grupo, 153 frases | 113 | 74% |
+| El segundo, más difícil, 99 frases | 50 | 51% |
+
+Ahora todas están bien, porque las reglas se corrigieron con ellas. Eso no dice cómo les iría con las próximas: probablemente, en algún punto entre esos dos números. Por eso una empresa usaría [un modelo real](ai.es.md), y por eso todo lo que no se entiende va a una persona.
+
+Escriban lo que escriban, hay tres cosas que siempre se prueban: que solo un sí acepta, y solo con una cotización delante; que ningún texto lo hace fallar ni tarda; y que las órdenes escritas en un mensaje no hacen nada.
+
+## Las pantallas muestran lo que pasó
+
+- El estado de una pantalla, armado con lo que manda el servidor, se compara con el del servidor: desde el principio, después de un corte, mientras pasan cosas, y cuando alguien vuelve después de dos meses.
+- En un navegador real: un trabajo completo con el dueño en una ventana y el cliente en otra, el servidor que se cae y vuelve, y un trabajo de hace años que se busca.
+- Los datos de ejemplo se abren en 56 momentos de un año, en 6 zonas horarias, buscando frases sin sentido.
+
+## Nadie más puede entrar
+
+Contraseñas adivinando, una cookie que otra página intenta usar, un formulario enviado desde otro sitio, un mensaje cambiado con una firma buena, un botón tocado en otro Telegram, direcciones que intentan salir de la carpeta, nombres con HTML, acciones que no existen. En [`doors.test.ts`](../apps/server/test/doors.test.ts), [`telegram.test.ts`](../apps/server/test/telegram.test.ts) y [`pieces.test.ts`](../apps/server/test/pieces.test.ts).
+
+## Funciona para todos
+
+Cada pantalla en inglés y español, en 12 tamaños de 320 a 2560 píxeles, buscando lo que se sale de su lugar o se corta. Con axe, para las reglas de accesibilidad WCAG 2.2 AA. Una decisión tomada solo con el teclado. La demo publicada también se abre en los motores de Safari y Firefox.
+
+## Aguanta el peso
+
+| `node tools/crowd.ts 1000` | 1,000 clientes le escriben al programa real tan rápido como los deja, con su base de datos en el disco |
+|---|---|
+| Recibió todos los mensajes | en 0.9 s, y la mitad en menos de 36 ms |
+| Cada cliente tuvo su cotización | a los 4.6 s |
+| Repetidos | 0 |
+
+| `node tools/year.ts .data/years 30000 1825` | Cinco años de una empresa con 16 trabajos nuevos al día, vividos con un reloj rápido |
+|---|---|
+| Tamaño | 948,000 eventos, 252 MB en el disco |
+| El servidor abre | en 0.6 s, con 160 MB de memoria |
+| La lista está en la pantalla | 0.4 s después de entrar |
+| Un trabajo de hace tres años se encuentra | en 0.1 s |
+
+Con dos núcleos, el 25 de diciembre de 2026. Con reglas en lugar de un modelo real, y un servicio de mensajes que responde al instante: con los reales, son ellos los que más tardan.
+
+## Lo que no se ha probado
+
+- **Un modelo de IA real, Telegram y Twilio.** Están escritos según su documentación y probados con respuestas hechas a mano. Lo que respondan de verdad puede traer sorpresas.
+- **Un teléfono real.** Los tamaños y el toque son simulados.
+- **Un lector de pantalla.** axe revisa los nombres y el orden, y nadie los ha escuchado.
+- **Más de 1,000 clientes a la vez**, o un disco lento.
+- **Una empresa trabajando con él.** Todo aquí es inventado.

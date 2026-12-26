@@ -154,7 +154,7 @@ function CauseRow({ cause, job }: { cause: Cause; job: Job }): ReactNode {
     <article className={`message ${theirs ? 'theirs' : message.from === 'owner' ? 'owner' : 'ours'}`}>
       <header><b>{name}</b><Hour at={message.at} /></header>
       <p>{wordsOf(message, lang, !message.alt)}</p>
-      {!theirs && message.dropped && <small className="state">{L('Not sent: you took over', 'No se envió: tomaste la conversación')}</small>}
+      {!theirs && message.dropped && <small className="state">{message.dropped === 'taken' ? L('Not sent: you took over', 'No se envió: tomaste la conversación') : message.dropped === 'refused' ? L('Not sent: the message service said no', 'No se envió: el servicio de mensajes dijo que no') : L('It didn’t arrive', 'No llegó')}</small>}
       {!theirs && !message.dropped && message.sent === undefined && <small className="state">{L('Sending', 'Enviando')}</small>}
     </article>
   );

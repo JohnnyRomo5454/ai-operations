@@ -44,7 +44,7 @@ office('the door: a wrong password, the right one, and leaving', async ({ page, 
   expect((await page.request.get(`${company.server.base}/api/company`)).status()).toBe(401);
 });
 
-office('a whole job: the owner in one window, the customer in their phone, and nobody reloads', async ({ page, browser, company }) => {
+office('a whole job: the owner in one window, the customer in their phone, and nobody reloads', { tag: '@anywhere' }, async ({ page, browser, company }) => {
   const { server, phone } = company;
   await enter(page, company);
   const problems = listen(page);
@@ -56,7 +56,7 @@ office('a whole job: the owner in one window, the customer in their phone, and n
   await page.getByRole('button', { name: 'Approve and send' }).click();
   await expect.poll(() => link(company)).toContain('/c/');
 
-  const pocket = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const pocket = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const theirs = await pocket.newPage();
   await theirs.goto(link(company));
   await expect(theirs.getByRole('row', { name: /Total/ })).toContainText('$1,680.00');

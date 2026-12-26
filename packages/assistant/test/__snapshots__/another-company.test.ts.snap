@@ -1,0 +1,67 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`another company is another file > a whole job of windows, in en 1`] = `
+[
+  "Hi! I’m the AI assistant at Fernhollow Window Care. What would you like us to clean?",
+  "How many windows does it have, more or less?",
+  "I can write you a quote for 24 windows. Should we clean them on the inside too?",
+  "Got it: 24 windows, inside too, with the screens. What’s your name, and the address of the job?",
+  "Thanks, Noel. Your quote is ready. Someone here checks it before it goes out, and you’ll get it in this chat.",
+  "Here is your quote, Noel: 24 windows, inside too, with the screens, $444.00 before tax. It’s good until January 19. Shall we go ahead?",
+  "Thanks, Noel. Your quote is ready. Someone here checks it before it goes out, and you’ll get it in this chat.",
+  "Here is your new quote, Noel: 24 windows, inside too, with the screens, $421.80 before tax. It’s good until January 19. Shall we go ahead?",
+  "Great, Noel! It takes one day of work. The crew can start on Wednesday January 6, Thursday January 7 or Friday January 8, at 9:00 AM. Which day works for you?",
+  "You’re booked, Noel: Thursday, January 7, at 9:00 AM, at 7 Quarry Lane. I’ll write to you the day before.",
+  "Light rain doesn’t matter. With strong wind or a storm, we move the visit at no cost. A window is $9.00 outside and $6.00 more inside. A skylight is $22.00. We only clean windows and gutters, so I can’t help with that part.",
+  "Hi Noel. A reminder: the crew arrives tomorrow, Thursday, at 9:00 AM. If something changes, tell me here.",
+  "The work is done, Noel. This is invoice #2001, for $421.80. You can pay it right here.",
+  "We got your payment of $421.80. Thank you, Noel!",
+]
+`;
+
+exports[`another company is another file > a whole job of windows, in en 2`] = `
+[
+  "Send this quote for $444.00?",
+  "It’s above the $400 that Sales can send without you.",
+  "24 windows, inside too, with the screens",
+  "Send this quote for $421.80?",
+  "It’s above the $400 that Sales can send without you.",
+  "24 windows, inside too, with the screens",
+  "Is the work done?",
+  "Billing never sends an invoice until you say so.",
+  "24 windows, inside too, with the screens",
+]
+`;
+
+exports[`another company is another file > a whole job of windows, in es 1`] = `
+[
+  "¡Hola! Soy el asistente de IA de Fernhollow Window Care. ¿Qué te gustaría que limpiemos?",
+  "¿Cuántas ventanas tiene, más o menos?",
+  "Te hago la cotización de 24 ventanas. ¿Las limpiamos también por dentro?",
+  "Anotado: 24 ventanas, también por dentro, con los mosquiteros. ¿Cuál es tu nombre y la dirección del trabajo?",
+  "Gracias, Noel. Tu cotización ya está lista. Una persona la revisa antes de enviarla, y te llega por este chat.",
+  "Aquí está tu cotización, Noel: 24 ventanas, también por dentro, con los mosquiteros, $444.00 antes de impuestos. Vale hasta el 19 de enero. ¿Seguimos?",
+  "Gracias, Noel. Tu cotización ya está lista. Una persona la revisa antes de enviarla, y te llega por este chat.",
+  "Aquí está tu nueva cotización, Noel: 24 ventanas, también por dentro, con los mosquiteros, $421.80 antes de impuestos. Vale hasta el 19 de enero. ¿Seguimos?",
+  "¡Perfecto, Noel! Es un día de trabajo. El equipo puede empezar el miércoles 6 de enero, el jueves 7 de enero o el viernes 8 de enero, a las 9:00 a. m. ¿Qué día te queda bien?",
+  "Quedó agendado, Noel: jueves 7 de enero a las 9:00 a. m., en 7 Quarry Lane. Te escribo el día antes.",
+  "Una lluvia ligera no importa. Con viento fuerte o tormenta, cambiamos la visita sin costo. Una ventana cuesta $9.00 por fuera y $6.00 más por dentro. Un tragaluz, $22.00. Solo limpiamos ventanas y canaletas, así que con esa parte no puedo ayudarte.",
+  "Hola Noel. Te recuerdo que el equipo llega mañana, jueves, a las 9:00 a. m. Si algo cambia, dímelo por aquí.",
+  "El trabajo está terminado, Noel. Esta es la factura #2001, por $421.80. La puedes pagar aquí mismo.",
+  "Recibimos tu pago de $421.80. ¡Gracias, Noel!",
+]
+`;
+
+exports[`another company is another file > a whole job of windows, in es 2`] = `
+[
+  "¿Enviar esta cotización por $444.00?",
+  "Pasa de los $400 que Ventas puede enviar sin ti.",
+  "24 ventanas, también por dentro, con los mosquiteros",
+  "¿Enviar esta cotización por $421.80?",
+  "Pasa de los $400 que Ventas puede enviar sin ti.",
+  "24 ventanas, también por dentro, con los mosquiteros",
+  "¿El trabajo está terminado?",
+  "Cobros nunca envía una factura hasta que tú lo digas.",
+  "24 ventanas, también por dentro, con los mosquiteros",
+]
+`;

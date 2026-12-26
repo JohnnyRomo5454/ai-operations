@@ -123,6 +123,19 @@ describe('the doors of other systems', () => {
     expect(office.engine.state.jobs.size).toBe(1);
   });
 
+  it('tell which messages never arrived', async () => {
+    const office = await open();
+    await office.hears('Can you paint a bedroom?', 'a');
+    const [job] = office.engine.state.jobs.values();
+    const sent = job?.log.find((event) => event.type === 'delivered');
+    const ref = sent?.type === 'delivered' ? sent.ref : '';
+    expect((await office.hook('undelivered', { reason: 'x' })).status).toBe(400);
+    expect(await (await office.hook('undelivered', { ref: 'another' })).json()).toEqual({ changed: false });
+    expect(await (await office.hook('undelivered', { ref })).json()).toEqual({ changed: true });
+    await office.quiet();
+    expect([...office.engine.state.jobs.values()][0]?.open).toMatchObject([{ why: 'refused' }]);
+  });
+
   it('leave a payment of another amount in the hands of the owner', async () => {
     const office = await open();
     expect(await (await office.hook('payments', { id: 'p', number: 404, amount: 1 })).json()).toEqual({ changed: false });

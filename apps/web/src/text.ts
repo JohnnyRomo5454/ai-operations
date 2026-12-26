@@ -59,7 +59,7 @@ const WORDS = {
   request: ['Request', 'Pedido'],
   quote: ['Quote', 'Cotización'],
   booking: ['Date', 'Fecha'],
-  work: ['Work', 'Obra'],
+  work: ['Work', 'Trabajo'],
   payment: ['Payment', 'Pago'],
   you: ['You', 'Tú'],
   nextStep: ['Next', 'Lo que sigue'],

@@ -64,7 +64,7 @@ export type Company = {
   owner: string;
   timeZone: string;
   items: readonly Item[];
-  /** `rooms` is asked to who wants "the whole house". The others are the `asks` of the price list. */
+  /** `work` is asked to who has not said what they want, and `rooms` to who says "the whole house". The others are the `asks` of the price list. */
   questions: Record<string, Question>;
   topics: readonly Topic[];
   /** What this company does not do, in a sentence that can be said to a customer. */
@@ -192,8 +192,8 @@ export type Message = {
   tap?: Tap;
   /** A message of ours waits here until the service says that it has it. */
   sent?: Ms;
-  /** A person took the conversation before it went out. */
-  dropped?: boolean;
+  /** It never got there: a person took the conversation before it went out, the service said no, or it was lost on the way. */
+  dropped?: 'taken' | 'refused' | 'undelivered';
 };
 
 /** `cents` is null when the price list does not have it: then only a person can put the price. */
@@ -334,7 +334,7 @@ export type Fact =
   | { type: 'hold'; on: boolean }
   | { type: 'failed'; act: string; service: ServiceId; attempt: number; next: Ms | null }
   /** The service answered that no: trying again would change nothing. */
-  | { type: 'refused'; act: string; service: ServiceId; reason: string }
+  | { type: 'refused'; act: string; service: ServiceId; reason: string; /** A message that the service had taken, and that never arrived. */ message?: string }
   | { type: 'sorry'; service: ServiceId }
   | { type: 'expired'; version: number }
   /** The owner was told: of a decision, of a service that does not answer, or of how the day went. */
@@ -343,8 +343,7 @@ export type Fact =
   | { type: 'rule'; rule: keyof Rules; from: number; to: number }
   | { type: 'service'; service: ServiceId; ok: boolean; probe?: Ms }
   | { type: 'learned'; topic: Topic }
-  | { type: 'forgot'; topic: string }
-  | { type: 'restarted' };
+  | { type: 'forgot'; topic: string };
 
 export type Event = { seq: number; at: Ms; job: string | null; by: Who } & Fact;
 

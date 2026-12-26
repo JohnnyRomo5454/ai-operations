@@ -75,7 +75,7 @@ export function stageName(job: Job, lang: Lang): string {
   const l = pick(lang);
   if (job.closed) return ({ paid: l('Paid', 'Pagado'), no_answer: l('No answer', 'Sin respuesta'), declined: l('Said no', 'Dijo que no'), cancelled: l('Cancelled', 'Cancelado'), stopped: l('Opted out', 'Pidió no recibir más'), by_owner: l('Closed by you', 'Lo cerraste tú') })[job.closed.as];
   if (job.invoice) return l('Invoice sent', 'Factura enviada');
-  if (job.done !== undefined) return l('Work done', 'Obra terminada');
+  if (job.done !== undefined) return l('Work done', 'Trabajo terminado');
   if (job.visit?.ref) return l('Booked', 'Agendado');
   if (job.quote?.accepted !== undefined) return l('Choosing a date', 'Elige la fecha');
   if (job.quote?.sent !== undefined) return l('Quote sent', 'Cotización enviada');
@@ -113,7 +113,7 @@ function nextFor(job: Job, state: State, now: Ms, zone: string, lang: Lang): str
   }
   const { visit } = job;
   if (visit && visit.reminded === undefined && step.until < visit.slot.start) return l(`Scheduling sends ${who} a reminder ${at}.`, `Agenda le recuerda la fecha a ${who} ${at}.`);
-  return l(`${at.charAt(0).toUpperCase()}${at.slice(1)}, you’ll be asked if the work is done.`, `${at.charAt(0).toUpperCase()}${at.slice(1)} se te preguntará si la obra terminó.`);
+  return l(`${at.charAt(0).toUpperCase()}${at.slice(1)}, you’ll be asked if the work is done.`, `${at.charAt(0).toUpperCase()}${at.slice(1)} se te preguntará si el trabajo terminó.`);
 }
 
 /** "today at 5:00 PM", "tomorrow at 10:00 AM", "on Tue, Jan 5 at 10:00 AM". */
@@ -136,8 +136,8 @@ export function settledText(event: Extract<Event, { type: 'settled' }>, decision
     case 'answer': return settlement.keep ? l('You answered, and the assistant learned it', 'Respondiste, y el asistente lo aprendió') : l('You answered', 'Respondiste');
     case 'take': return l('You took over', 'Tomaste la conversación');
     case 'let': return l('You let the agents continue', 'Dejaste que sigan los agentes');
-    case 'done': return l('You said the work is done', 'Dijiste que la obra está terminada');
-    case 'not_yet': return l('You said the work isn’t done yet', 'Dijiste que la obra todavía no termina');
+    case 'done': return l('You said the work is done', 'Dijiste que el trabajo está terminado');
+    case 'not_yet': return l('You said the work isn’t done yet', 'Dijiste que el trabajo todavía no termina');
   }
 }
 
@@ -154,7 +154,7 @@ export function causeText(cause: Cause, job: Job, lang: Lang): string {
     if (event.type === 'hold') return event.on ? l('You took over', 'Tomaste la conversación') : l('You handed it back to the agents', 'Devolviste la conversación a los agentes');
     return l('You closed the job', 'Cerraste el trabajo');
   }
-  if (cause.kind === 'time') return ({ silence: l(`${who} hasn’t answered`, `${who} no ha respondido`), tomorrow: l('The visit is tomorrow', 'La fecha es mañana'), over: l('The last day of work ended', 'Terminó el último día de la obra'), back: l('The service is back', 'El servicio volvió'), gave_up: l('Five days without an answer', 'Cinco días sin respuesta') })[cause.why].replace(/^./, (letter) => letter.toUpperCase());
+  if (cause.kind === 'time') return ({ silence: l(`${who} hasn’t answered`, `${who} no ha respondido`), tomorrow: l('The visit is tomorrow', 'La fecha es mañana'), over: l('The last day of work ended', 'Terminó el último día de trabajo'), back: l('The service is back', 'El servicio volvió'), gave_up: l('Five days without an answer', 'Cinco días sin respuesta') })[cause.why].replace(/^./, (letter) => letter.toUpperCase());
   return '';
 }
 
@@ -281,7 +281,7 @@ export function deedText(event: Event, job: Job, state: State, zone: string, lan
       : done(l(`wrote the quote: ${money(event.total)}`, `escribió la cotización: ${money(event.total)}`), l('Prices come from your list. The math is done by code, not by the AI.', 'Los precios salen de tu lista. La suma la hace el código, no la IA.'));
     case 'asked_owner': {
       const { why } = decisionText(decision ?? event.decision, job, state, lang);
-      return { agent, title: (decision ?? event.decision).kind === 'done' ? l('asked if the work is done', 'preguntó si la obra terminó') : l('stopped and asked you', 'se detuvo y te preguntó'), why, tone: 'you' };
+      return { agent, title: (decision ?? event.decision).kind === 'done' ? l('asked if the work is done', 'preguntó si el trabajo terminó') : l('stopped and asked you', 'se detuvo y te preguntó'), why, tone: 'you' };
     }
     case 'times': return done(l(`checked the calendar: ${event.slots.length} free ${event.slots.length === 1 ? 'day' : 'days'}`, `revisó la agenda: ${event.slots.length} ${event.slots.length === 1 ? 'día libre' : 'días libres'}`), l('Only days when a crew is free.', 'Solo días con un equipo libre.'));
     case 'booked': return event.repeated
@@ -295,7 +295,8 @@ export function deedText(event: Event, job: Job, state: State, zone: string, lan
     case 'delivered': return { agent, title: l('found the message already sent', 'encontró el mensaje ya enviado'), why: l('It went out before the interruption. It isn’t sent twice.', 'Salió antes de la interrupción. No se envía dos veces.'), tone: 'note' };
     case 'heard_again': return { title: l('The same message arrived again', 'El mismo mensaje llegó otra vez'), why: l('It was already read, so it isn’t answered twice.', 'Ya estaba leído, así que no se responde dos veces.'), tone: 'note' };
     case 'paid_again': return { title: l('The same payment arrived again', 'El mismo pago llegó otra vez'), why: l('It’s counted once.', 'Se cuenta una sola vez.'), tone: 'note' };
-    case 'refused': return { agent, title: l(`was told no by ${serviceIn(event.service, lang)}`, `recibió un no de ${serviceIn(event.service, lang)}`), why: event.reason, tone: 'bad' };
+    case 'refused': if (event.message) return { title: l('A message didn’t arrive', 'Un mensaje no llegó'), why: event.reason, tone: 'bad' };
+      return { agent, title: l(`was told no by ${serviceIn(event.service, lang)}`, `recibió un no de ${serviceIn(event.service, lang)}`), why: event.reason, tone: 'bad' };
     case 'failed': return { agent, title: l(`got no answer from ${serviceIn(event.service, lang)}`, `no recibió respuesta de ${serviceIn(event.service, lang)}`), tone: 'bad' };
     case 'closed': return event.as === 'paid' ? done(l('closed the job', 'cerró el trabajo'), l('Accepted, done and paid.', 'Aceptado, terminado y pagado.')) : done(l('closed the job', 'cerró el trabajo'), stageName({ ...job, closed: { as: event.as, at: event.at } }, lang));
     default: return done(event.type);

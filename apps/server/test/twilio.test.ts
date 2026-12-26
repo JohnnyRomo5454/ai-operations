@@ -152,6 +152,30 @@ describe('the whole server with Twilio', () => {
     expect(twilio.messages[0]?.body).toMatch(/cotización.*\$840\.00.*\nhttps:\/\/office\.test\/c\//s);
   });
 
+  it('hears from Twilio which messages never arrived, and tells the owner', async () => {
+    const twilio = new Twilio();
+    const outside = new Outside();
+    const other = outside.fetch;
+    outside.fetch = async (input, init) => (String(input).startsWith('https://api.twilio.com/') ? twilio.fetch(input as string, init) : other(input, init));
+    const office = await open({ settings: { messages: undefined, twilio: ACCOUNT }, outside });
+    await calls(office, { From: '+15550142', Body: 'Can you paint 2 bedrooms?', MessageSid: 'SM-in-1', NumMedia: '0' });
+    office.clock.now += 1_500;
+    await office.quiet();
+    const sent = twilio.messages[0]?.sid ?? '';
+    expect(twilio.calls[0]?.body.get('StatusCallback')).toBe('https://office.test/hooks/twilio');
+    const status = (MessageStatus: string, more: Record<string, string> = {}): Promise<Response> => calls(office, { MessageSid: sent, SmsSid: sent, MessageStatus, From: '+15550100', To: '+15550142', ...more });
+    for (const good of ['queued', 'sent', 'delivered', 'read']) await status(good);
+    const job = () => [...office.engine.state.jobs.values()][0];
+    expect(office.engine.state.jobs.size).toBe(1);
+    expect(job()?.open).toEqual([]);
+    await status('undelivered', { ErrorCode: '30003' });
+    await status('undelivered', { ErrorCode: '30003' });
+    await office.quiet();
+    expect(job()?.open).toMatchObject([{ kind: 'person', why: 'refused' }]);
+    expect(job()?.log.filter(({ type }) => type === 'refused')).toMatchObject([{ reason: 'Twilio: undelivered (30003)' }]);
+    expect(outside.alerts().at(-1)?.text).toContain('could not be reached');
+  });
+
   it('without Twilio, its door does not exist', async () => {
     const office = await open();
     expect((await calls(office, { From: '+15550142', MessageSid: 'SM1', Body: 'Hi' })).status).toBe(401);

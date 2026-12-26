@@ -12,6 +12,8 @@ export default defineConfig({
   webServer: { command: 'node node_modules/vite/bin/vite.js preview apps/web --port 4181 --strictPort', url: 'http://localhost:4181', reuseExistingServer: false },
   projects: [
     { name: 'computer', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } }, testIgnore: /phone\.spec/ }, // It has the tests of the server too: they set their own sizes.
+    // `OPS_EVERY_BROWSER=1`: the whole job, also in the engines of Firefox and Safari.
+    ...(process.env['OPS_EVERY_BROWSER'] ? (['firefox', 'webkit'] as const).map((browserName) => ({ name: browserName, use: { browserName, viewport: { width: 1440, height: 900 } }, grep: /@anywhere/ })) : []),
     { name: 'phone', use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } }, testMatch: /(phone|every-screen)\.spec/ },
   ],
 });

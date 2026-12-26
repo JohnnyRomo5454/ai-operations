@@ -34,7 +34,14 @@ export function messageFrom(form: URLSearchParams): { from: string; text: string
   return { from, text: text || (Number(form.get('NumMedia')) > 0 ? '[photo]' : ''), external };
 }
 
-export function twilioMessages({ account, token, from, db, fetch, link }: TwilioAccount & { db: Database; fetch: typeof globalThis.fetch; link: (job: string) => string }): Services['messages'] {
+/** What happened to a message that was sent. Only what never arrived is news. */
+export function lostFrom(form: URLSearchParams): { ref: string; reason: string } | null {
+  const [ref, status, code] = [form.get('MessageSid'), form.get('MessageStatus') ?? '', form.get('ErrorCode')];
+  return ref && ['undelivered', 'failed'].includes(status) ? { ref, reason: `Twilio: ${status}${code ? ` (${code})` : ''}` } : null;
+}
+
+/** `tell` is the address where Twilio says later what happened to each one. It has to be on the internet. */
+export function twilioMessages({ account, token, from, db, fetch, link, tell }: TwilioAccount & { db: Database; fetch: typeof globalThis.fetch; link: (job: string) => string; tell?: string }): Services['messages'] {
   const known = db.prepare("SELECT ref, at FROM done WHERE service = 'messages' AND key = ?");
   const begin = db.prepare("INSERT INTO done (service, key, ref, at) VALUES ('messages', ?, '', ?) ON CONFLICT DO NOTHING");
   const end = db.prepare("UPDATE done SET ref = ? WHERE service = 'messages' AND key = ?");
@@ -80,7 +87,7 @@ export function twilioMessages({ account, token, from, db, fetch, link }: Twilio
         }
       } else begin.run(key, Date.now());
       const sender: Record<string, string> = from.startsWith('MG') ? { MessagingServiceSid: from } : { From: to.startsWith('whatsapp:') ? `whatsapp:${from}` : from };
-      const { sid } = await call(address, new URLSearchParams({ To: to, ...sender, Body: body.slice(0, 1_600) }));
+      const { sid } = await call(address, new URLSearchParams({ To: to, ...sender, Body: body.slice(0, 1_600), ...(tell ? { StatusCallback: tell } : {}) }));
       const ref = typeof sid === 'string' ? sid : key;
       end.run(ref, key);
       return { ref };

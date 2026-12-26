@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { card, listen, open, phone, write } from './story.ts';
 
-test('a whole job: from the first message to the payment', async ({ page }) => {
+test('a whole job: from the first message to the payment', { tag: '@anywhere' }, async ({ page }) => {
   const problems = listen(page);
   await open(page);
   await phone(page).getByRole('button', { name: 'Hi! I need three bedrooms painted' }).click();

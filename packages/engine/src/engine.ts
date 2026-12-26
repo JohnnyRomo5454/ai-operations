@@ -117,6 +117,25 @@ export class Engine {
     }, () => (this.#invoices.has(payment.number) ? undefined : this.#wakeUp({ invoice: payment.number })));
   }
 
+  /**
+   * The service took a message, and later says that it never arrived: a phone that is off, or one that does not get messages.
+   * Writing again to the same place may be useless, so a person looks at it.
+   */
+  async notDelivered({ ref, reason }: { ref: string; reason: string }): Promise<boolean> {
+    return this.#commit(() => {
+      for (const job of this.state.jobs.values()) {
+        const sent = job.log.findLast((event) => event.type === 'delivered' && event.ref === ref);
+        if (sent?.type !== 'delivered') continue;
+        if (job.messages.some(({ id, dropped }) => id === sent.id && dropped)) return [];
+        const drafts: Draft[] = [{ job: job.id, by: sent.by, fact: { type: 'refused', act: 'deliver', service: 'messages', reason: reason.slice(0, 200), message: sent.id } }];
+        // One decision is enough, however many messages are lost.
+        if (!job.closed && !job.hold && !job.open.some(({ why }) => why === 'refused')) drafts.push(this.#ask(job.id, { kind: 'person', by: AGENTS.find((agent) => agent === sent.by) ?? 'desk', why: 'refused' }));
+        return drafts;
+      }
+      return [];
+    });
+  }
+
   /* ---------- what the owner does ---------- */
 
   /** Answers a decision. If somebody already did, nothing happens and it says so. */

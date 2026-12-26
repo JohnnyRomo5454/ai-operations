@@ -8,7 +8,7 @@ import { customerPage, PAGE_STYLE, tapFrom } from './customer.ts';
 import { isSigned } from './messages.ts';
 import type { Doors } from './office.ts';
 import type { Sessions } from './sessions.ts';
-import { isFromTwilio, messageFrom } from './twilio.ts';
+import { isFromTwilio, lostFrom, messageFrom } from './twilio.ts';
 
 export type OfficeOptions = {
   engine: Engine;
@@ -192,7 +192,9 @@ export function createOffice(options: OfficeOptions): Server {
     if (name === 'twilio' && twilio) {
       const form = new URLSearchParams(body);
       if (!isFromTwilio({ token: twilio, url: `${url}/hooks/twilio`, form, given: request.headers['x-twilio-signature'] })) return answer(response, 401, { problem: 'The signature is not right' });
-      const message = messageFrom(form);
+      const lost = lostFrom(form);
+      if (lost) await engine.notDelivered(lost);
+      const message = form.has('MessageStatus') ? null : messageFrom(form);
       // Its language is seen in what they write. Until then, the one of the owner is the best guess.
       if (message) await engine.receive({ ...message, lang });
       go();
@@ -217,6 +219,13 @@ export function createOffice(options: OfficeOptions): Server {
       const { id, number, amount } = data;
       if (typeof id !== 'string' || !id || !Number.isInteger(number) || !Number.isInteger(amount)) return answer(response, 400, { problem: 'It needs: id, number (of the invoice), and amount (in cents)' });
       const changed = await engine.pay({ external: id, number: number as number, amount: amount as number });
+      go();
+      return answer(response, 202, { changed });
+    }
+    if (name === 'undelivered') {
+      const { ref, reason } = data;
+      if (typeof ref !== 'string' || !ref || (reason !== undefined && typeof reason !== 'string')) return answer(response, 400, { problem: 'It needs: ref (what you answered when it was sent), and reason if you know it' });
+      const changed = await engine.notDelivered({ ref, reason: reason?.trim() || 'The message service says that it did not arrive' });
       go();
       return answer(response, 202, { changed });
     }

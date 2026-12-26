@@ -1,3 +1,5 @@
+import { copyFileSync, readdirSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { apply, DAY, emptyState, knows, type Event, type State } from '@operations/engine';
 import { larkmere } from '../../../companies/larkmere.ts';
@@ -80,6 +82,25 @@ describe('after two months', () => {
     expect(jobOf(after, '+15550199')?.id).toBe('J-1004');
     await after.hears('I changed my mind: 1 bathroom, no ceilings', 'back');
     expect(jobOf(after, PHONE)?.id).toBe('J-1001');
+  });
+
+  it('the company goes back to the copy of one night, as the guide says', async () => {
+    const before = await open();
+    await before.hears('Can you paint 1 bedroom? No ceilings. Dana Whitfield, 48 Alder Street', 'a');
+    await before.until(before.clock.now + DAY);
+    const known = structuredClone(before.engine.state.jobs.get('J-1001'));
+    await before.hears('Can you paint 2 doors?', 'b', OTHER);
+    const { outside, clock, data } = before;
+    await before.close();
+    // The steps of docs/run.md.
+    for (const file of ['operations.db', 'operations.db-wal', 'operations.db-shm']) rmSync(join(data, file), { force: true });
+    copyFileSync(join(data, 'copies', readdirSync(join(data, 'copies')).at(-1) ?? ''), join(data, 'operations.db'));
+    const after = await open({ outside, clock, data });
+    expect([...after.engine.state.jobs.keys()]).toEqual(['J-1001']);
+    expect(after.engine.state.jobs.get('J-1001')?.quote).toEqual(known?.quote);
+    // Whoever wrote after that copy writes again, and the work goes on.
+    await after.hears('Can you paint 2 doors?', 'c', OTHER);
+    expect(jobOf(after, OTHER)?.id).toBe('J-1002');
   });
 
   it('what happens while a window gets a long history waits for its turn', async () => {

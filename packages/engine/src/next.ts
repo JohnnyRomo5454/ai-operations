@@ -22,7 +22,7 @@ const REMIND_HOUR = 10;
  * The whole process, in one function that only looks. It gets a job as it is and says what is next, so there is no list of
  * pending tasks that can be lost or done twice: after a power cut, the same job gives the same answer.
  *
- * To add a step to the process, add it here, say in `rules.ts` who may take it, and in `steps.ts` how it is done.
+ * To add a step to the process, add it here, say in `rules.ts` who may take it, and in `engine.ts` how it is done.
  */
 export function next(job: Job, state: State, now: Ms): Step {
   const { company, rules } = state;

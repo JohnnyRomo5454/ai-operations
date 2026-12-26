@@ -36,6 +36,9 @@ function questionText(what: string, { job, company, lang }: About): string {
   return lang === 'en' ? 'What’s your name, and the address of the job?' : '¿Cuál es tu nombre y la dirección del trabajo?';
 }
 
+/** While one extra is asked, the others are not told: "with trim. Should we paint the ceilings too?" says two things at once. */
+const asking = (what: string, want: Want, { company }: About): Want => (company.questions[what]?.yes ? { ...want, flags: {} } : want);
+
 /** Without the comma of the English dates: in a list, it would separate the day from its number. */
 const days = (slots: readonly Slot[], { company, lang }: About): string => list(slots.map(({ start }) => (lang === 'en' ? longDate(start, company.timeZone, lang).replace(',', '') : `el ${longDate(start, company.timeZone, lang)}`)), lang === 'en' ? 'or' : 'o');
 const hour = (slots: readonly Slot[], { company, lang }: About): string => atHour(slots[0]?.start ?? 0, company.timeZone, lang);
@@ -45,7 +48,7 @@ const EN: Phrases = {
   ask: ({ what, want, again }, about) => {
     const ask = questionText(what, about);
     if (again || nothingYet(want)) return ask;
-    const it = describe({ ...want, flags: what === 'ceilings' ? {} : want.flags }, about.company, 'en');
+    const it = describe(asking(what, want, about), about.company, 'en');
     return what === 'contact' || what === 'name' || what === 'address' ? (about.job.name || about.job.address ? ask : `Got it: ${it}. ${ask}`) : what.startsWith('many:') ? ask : `I can write you a quote for ${it}. ${ask}`;
   },
   topic: ({ id }, { topics, company }) => { const topic = topics.find((one) => one.id === id); return topic ? topicText(topic, company, 'en') : ''; },
@@ -107,7 +110,7 @@ const ES: Phrases = {
   ask: ({ what, want, again }, about) => {
     const ask = questionText(what, about);
     if (again || nothingYet(want)) return ask;
-    const it = describe({ ...want, flags: what === 'ceilings' ? {} : want.flags }, about.company, 'es');
+    const it = describe(asking(what, want, about), about.company, 'es');
     return what === 'contact' || what === 'name' || what === 'address' ? (about.job.name || about.job.address ? ask : `Anotado: ${it}. ${ask}`) : what.startsWith('many:') ? ask : `Te hago la cotización de ${it}. ${ask}`;
   },
   topic: ({ id }, { topics, company }) => { const topic = topics.find((one) => one.id === id); return topic ? topicText(topic, company, 'es') : ''; },

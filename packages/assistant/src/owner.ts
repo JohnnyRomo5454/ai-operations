@@ -57,7 +57,7 @@ export function decisionText(decision: Decision, job: Job, state: State, lang: L
       const [en, es, whyEn, whyEs] = PERSON[decision.why ?? 'asked'];
       return { title: l(`${who} ${en}`, `${who} ${es}`), why: l(whyEn, whyEs) };
     }
-    case 'done': return { title: l('Is the work done?', '¿La obra está terminada?'), why: l('Billing never sends an invoice until you say so.', 'Cobros nunca envía una factura hasta que tú lo digas.') };
+    case 'done': return { title: l('Is the work done?', '¿El trabajo está terminado?'), why: l('Billing never sends an invoice until you say so.', 'Cobros nunca envía una factura hasta que tú lo digas.') };
   }
 }
 
