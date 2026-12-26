@@ -28,6 +28,8 @@ No hay una lista de tareas pendientes. Una función, [`next(job, state, now)`](.
 
 El motor da el paso, escribe lo que pasó y vuelve a preguntar.
 
+Un trabajo que terminó no es una pared. Si su cliente pregunta algo, se abre solo para responderle y termina otra vez como había terminado: nadie insiste a quien ya dijo que no. Un sí, otra fecha o más trabajo lo ponen otra vez en marcha.
+
 ```
 heard ─▶ read ─▶ responded ─▶ said ─▶ delivered
               ─▶ quoted ─▶ asked_owner … settled ─▶ said ─▶ delivered

@@ -16,7 +16,7 @@ export const contact = (job: Job): string | null => (job.name ? (job.address ? n
 export const question = (job: Job, company: Company): string | null => missing(job.want, company) ?? contact(job);
 
 /** It ended, and nothing of it is left to do. Somebody whose job ended can write again, so to be closed is not enough. */
-export const atRest = (job: Job): boolean => job.closed !== undefined && job.unread.length === 0 && job.asks.length === 0 && !(job.visit?.ref && job.done === undefined);
+export const atRest = (job: Job): boolean => job.closed !== undefined && job.unread.length === 0 && job.asks.length === 0 && !(job.visit && job.done === undefined);
 
 /** The hour of the reminder, the day before. */
 const REMIND_HOUR = 10;
@@ -64,7 +64,7 @@ export function next(job: Job, state: State, now: Ms): Step {
 
   if (atRest(job)) return { wait: 'nobody' };
   // Nobody is sent to a job that ended. It goes before reading what they write next, that can be about another job.
-  if (job.closed && job.visit?.ref && job.done === undefined) return step('unbook', 'scheduling', 'calendar');
+  if (job.closed && job.visit && job.done === undefined) return step('unbook', 'scheduling', 'calendar');
   if (job.hold || job.open.some(({ kind }) => kind === 'person')) return { wait: 'owner' };
 
   if (job.unread.length > 0) {

@@ -85,8 +85,8 @@ export class Sandbox {
         this.bookings.set(key, { ref, slot, crew });
         return { ref };
       }),
-      cancel: ({ ref }) => this.#once('calendar', ref, () => {
-        for (const [key, booking] of this.bookings) if (booking.ref === ref) this.bookings.delete(key);
+      cancel: ({ key: name, ...which }) => this.#once('calendar', name, () => {
+        for (const [key, { ref }] of this.bookings) if ('ref' in which ? ref === which.ref : key === which.booking) this.bookings.delete(key);
       }),
     },
     payments: {

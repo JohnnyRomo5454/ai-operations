@@ -185,6 +185,22 @@ describe('the owner closes a job', () => {
     expect(w.heard()).toHaveLength(heard);
   });
 
+  it('when the calendar took the day and its answer was lost: the day is free too', async () => {
+    const w = await days();
+    const start = w.job().slots[1]?.start ?? 0;
+    // The day is in the calendar, and nobody here knows it yet.
+    w.box.afterDoing = (service) => { if (service === 'calendar') { w.box.off.add('calendar'); throw new Error('The line was cut'); } };
+    await w.tap({ k: 'slot', start });
+    expect(w.box.bookings.size).toBe(1);
+    expect(w.job().visit?.ref).toBeUndefined();
+    await w.engine.close(w.job().id);
+    w.box.afterDoing = undefined;
+    w.box.off.delete('calendar');
+    await w.pass(HOUR);
+    expect(w.box.bookings.size).toBe(0);
+    expect(w.job().visit).toBeUndefined();
+  });
+
   it('and then the payment arrives: it is counted, and they get the thanks', async () => {
     const w = await done();
     await w.engine.close(w.job().id);

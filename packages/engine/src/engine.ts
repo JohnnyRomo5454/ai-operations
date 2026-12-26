@@ -445,10 +445,11 @@ export class Engine {
       }
       case 'unbook': {
         const { visit, leaving } = job;
-        if (!visit?.ref || !(leaving || job.closed)) return;
+        if (!visit || !(leaving || job.closed)) return;
         const { ref, slot } = visit;
+        const which = ref ? { ref } : { booking: `${job.id}/visit/${visit.at}` };
         return call(
-          () => services.calendar.cancel({ key: `${job.id}/leave/${ref}`, ref }),
+          () => services.calendar.cancel({ key: `${job.id}/leave/${ref ?? visit.at}`, ...which }),
           (_done, now) => [{ type: 'unbooked', slot, why: leaving ?? 'closed' }, ...(leaving === 'cancel' ? [{ type: 'closed', as: 'cancelled' } satisfies Fact, this.#said(now, by, [{ say: 'cancelled' }])] : [])],
         );
       }

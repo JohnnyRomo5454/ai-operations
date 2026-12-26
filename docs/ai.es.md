@@ -20,7 +20,7 @@ Una función lo decide: `question`, en [`claude.ts`](../apps/server/src/claude.t
 
 - Los mensajes nuevos, hasta 20, y los 8 anteriores.
 - La lista de precios sin sus precios, los nombres de los temas sin sus respuestas, y las preguntas.
-- Lo último que se preguntó, si hay una cotización, y los días que se ofrecieron.
+- Lo que han pedido hasta ahora, lo último que se preguntó, si hay una cotización, y los días que se ofrecieron.
 
 El teléfono del cliente no se envía, y tampoco los montos, los límites del dueño ni los demás trabajos. Una prueba los busca.
 
@@ -79,5 +79,5 @@ Un mensaje lleva unos 2,000 tokens de entrada y unos cientos de salida. Con Haik
 
 ## Lo que falta comprobar con una llave
 - Que la API acepta este formulario, y cuánto tarda la primera llamada.
-- Cuántos mensajes entiende bien, cuánto tarda y cuánto cuesta cada uno. Las [523 frases](../packages/assistant/test/phrases) con su respuesta correcta están ahí para medirlo.
+- Cuántos mensajes entiende bien, cuánto tarda y cuánto cuesta cada uno. Las [818 frases](../packages/assistant/test/phrases) con su respuesta correcta están ahí para medirlo.
 - Que `effort` y `format` funcionan juntos: cada página de la documentación muestra solo lo suyo.

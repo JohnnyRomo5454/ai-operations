@@ -24,13 +24,19 @@ Qué se promete, cómo se prueba y qué no se ha probado. `npm run check` corre 
 - una factura por algo que nadie aceptó o terminó, o con otro monto
 - un mensaje a alguien que pidió silencio
 - un trabajo que terminó mientras un cliente esperaba la respuesta de una persona
+- una cotización que cambió después de aceptada
+- un mensaje para insistir, después de que alguien dijo que no
 - el mismo número de factura dos veces, un mensaje que llegó dos veces, medio centavo
 
-Cuando todo vuelve a funcionar, nada puede quedar a medias. `RUNS=5000 npx vitest run packages/engine` hace diez veces más.
+Cuando todo vuelve a funcionar, nada puede quedar a medias: nadie espera una respuesta, ningún equipo va a un trabajo que terminó, y ninguna fecha está en el pasado. `RUNS=5000 npx vitest run packages/engine` hace diez veces más.
+
+## A quien escribe se le responde
+
+Un trabajo tiene 18 momentos: a medio preguntar, con la cotización en revisión, agendado, pagado, rechazado hace tres semanas… Y hay 33 clases de mensaje. Las 594 combinaciones se viven una por una en [`answers.test.ts`](../packages/engine/test/answers.test.ts): cada una tiene que recibir respuesta, y ninguna puede cambiar una cotización aceptada. Las únicas sin respuesta son las de quien pidió silencio y escribe “ok”.
 
 ## Entiende lo que escribe la gente
 
-Las reglas de la demo, con 523 frases en inglés y español y la lectura exacta de cada una, en [`phrases`](../packages/assistant/test/phrases).
+Las reglas de la demo, con 818 frases en inglés y español y la lectura exacta de cada una, en [`phrases`](../packages/assistant/test/phrases).
 
 Cómo les fue con frases que nunca habían visto, antes de corregir nada:
 
@@ -38,8 +44,17 @@ Cómo les fue con frases que nunca habían visto, antes de corregir nada:
 |---|---|---|
 | El primer grupo, 153 frases | 113 | 74% |
 | El segundo, más difícil, 99 frases | 50 | 51% |
+| El tercero, solo respuestas a una cotización o a una fecha, 102 frases | 75 | 74% |
+| El cuarto, de quien solo vino a mirar, 122 frases | 93 | 76% |
+| El quinto, con varias oraciones en cada mensaje, 71 frases | 47 | 66% |
 
-Ahora todas están bien, porque las reglas se corrigieron con ellas. Eso no dice cómo les iría con las próximas: probablemente, en algún punto entre esos dos números. Por eso una empresa usaría [un modelo real](ai.es.md), y por eso todo lo que no se entiende va a una persona.
+Ahora todas están bien, porque las reglas se corrigieron con ellas. Eso no dice cómo les iría con las próximas: probablemente, dos de cada tres. Por eso una empresa usaría [un modelo real](ai.es.md), y por eso todo lo que no se entiende va a una persona.
+
+Las frases sirven también para hacer otras, que nadie escribe a mano:
+
+- cada una con un saludo, un “ok”, una carita, un “por favor” y las comillas curvas de un teléfono, que no pueden cambiar lo que dice
+- una respuesta y una pregunta en dos mensajes cortos, en cualquier orden: unos 20,000 pares, y las dos cosas se tienen que entender
+- 6,000 pedidos con los cuartos en cualquier orden, con números o palabras, comas o renglones, que se tienen que contar bien
 
 Escriban lo que escriban, hay tres cosas que siempre se prueban: que solo un sí acepta, y solo con una cotización delante; que ningún texto lo hace fallar ni tarda; y que las órdenes escritas en un mensaje no hacen nada.
 

@@ -13,7 +13,8 @@ export type Services = {
     /** Days when a crew is free to start, from `from` on. The first ones, or the first ones of that day of the week. */
     free(search: { days: number; from: Ms; weekday?: number }): Promise<Slot[]>;
     book(visit: { key: string; slot: Slot; title: string; address: string }): Promise<Receipt | { taken: true }>;
-    cancel(visit: { key: string; ref: string }): Promise<void>;
+    /** With its reference, or with the name that `book` got when its answer never arrived: then it may be there or not. */
+    cancel(visit: { key: string } & ({ ref: string } | { booking: string })): Promise<void>;
   };
   payments: { invoice(invoice: { key: string; number: number; to: string; lines: QuoteLine[]; off: number; total: Cents }): Promise<Receipt> };
   alerts: { tell(alert: Alert): Promise<Receipt> };

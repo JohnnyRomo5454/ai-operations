@@ -28,6 +28,8 @@ There is no list of pending tasks. One function, [`next(job, state, now)`](../pa
 
 The engine takes the step, writes what happened, and asks again.
 
+A job that ended is not a wall. If its customer asks something, it is opened only to answer, and ends again as it had ended: nobody insists to who already said no. A yes, another date or more work put it back in motion.
+
 ```
 heard ─▶ read ─▶ responded ─▶ said ─▶ delivered
               ─▶ quoted ─▶ asked_owner … settled ─▶ said ─▶ delivered

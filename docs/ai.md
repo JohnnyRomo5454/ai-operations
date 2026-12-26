@@ -20,7 +20,7 @@ One function decides it: `question`, in [`claude.ts`](../apps/server/src/claude.
 
 - The new messages, up to 20, and the 8 before them.
 - The price list without its prices, the names of the topics without their answers, and the questions.
-- What was asked last, whether there is a quote, and the days that were offered.
+- What they have asked for so far, what was asked last, whether there is a quote, and the days that were offered.
 
 The phone of the customer is not sent, and neither are the amounts, the limits of the owner or the other jobs. A test looks for them.
 
@@ -79,5 +79,5 @@ A message takes some 2,000 tokens in and a few hundred out. With Haiku, some 2,0
 
 ## Still to be checked with a key
 - That the API accepts this form, and how long the first call takes.
-- How many messages it understands well, how long it takes and what each one costs. The [523 phrases](../packages/assistant/test/phrases) with their right answer are there to measure it.
+- How many messages it understands well, how long it takes and what each one costs. The [818 phrases](../packages/assistant/test/phrases) with their right answer are there to measure it.
 - That `effort` and `format` work together: each page of the documentation shows only its own.

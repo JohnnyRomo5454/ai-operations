@@ -91,7 +91,7 @@ export function respond(job: Job, state: State, now: Ms): Answer {
     if (unknown.length === 0) facts.push(...aside);
   }
 
-  const early = visit?.ref !== undefined && visit.slot.start - now > LATE;
+  const early = visit !== undefined && visit.slot.start - now > LATE;
   const signed = quote?.accepted !== undefined;
   const finished = job.done !== undefined;
   /** A date is only told as such when the calendar has it. */
@@ -122,7 +122,7 @@ export function respond(job: Job, state: State, now: Ms): Answer {
     const when = find('when');
     if (visit) facts.push({ type: 'leave', why: 'move' });
     facts.push(...back, { type: 'other_times', from: when?.from, weekday: when?.weekday, exact: when?.exact });
-  } else if (find('move') || (find('when') && visit?.ref)) {
+  } else if (find('move') || (find('when') && visit)) {
     if (visit && !early) return person('late_change');
     if (visit) {
       const when = find('when');

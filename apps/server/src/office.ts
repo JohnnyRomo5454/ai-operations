@@ -14,7 +14,7 @@ export function calendar(db: Database, company: Company): Services['calendar'] {
   const active = db.prepare('SELECT crew, starts, ends FROM bookings WHERE cancelled IS NULL AND ends > ?');
   const last = db.prepare('SELECT count(*) AS n FROM bookings');
   const add = db.prepare('INSERT INTO bookings (key, ref, crew, starts, ends, title, address) VALUES (?, ?, ?, ?, ?, ?, ?)');
-  const remove = db.prepare('UPDATE bookings SET cancelled = ? WHERE ref = ? AND cancelled IS NULL');
+  const remove = db.prepare('UPDATE bookings SET cancelled = ? WHERE (ref = ? OR key = ?) AND cancelled IS NULL');
   const booked = (since: Ms): Booked[] => (active.all(since) as Pick<Row, 'crew' | 'starts' | 'ends'>[]).map(({ crew, starts, ends }) => ({ crew, slot: { start: starts, end: ends } satisfies Slot }));
 
   return {
@@ -29,7 +29,7 @@ export function calendar(db: Database, company: Company): Services['calendar'] {
       add.run(key, ref, crew, slot.start, slot.end, title, address);
       return { ref };
     }),
-    cancel: async ({ ref }) => void remove.run(Date.now(), ref),
+    cancel: async (which) => void remove.run(Date.now(), 'ref' in which ? which.ref : null, 'booking' in which ? which.booking : null),
   };
 }
 

@@ -24,13 +24,19 @@ What is promised, how it is tested, and what has not been tested. `npm run check
 - an invoice for something that nobody accepted or finished, or with another amount
 - a message to somebody who asked for silence
 - a job that ended while a customer was waiting for the answer of a person
+- a quote that changed after it was accepted
+- a message to insist, after somebody said no
 - the same invoice number twice, a message that arrived twice, half a cent
 
-When everything works again, nothing can be left half done. `RUNS=5000 npx vitest run packages/engine` does ten times more.
+When everything works again, nothing can be left half done: nobody waits for an answer, no crew goes to a job that ended, and no date is in the past. `RUNS=5000 npx vitest run packages/engine` does ten times more.
+
+## Whoever writes gets an answer
+
+A job has 18 moments: half asked, with the quote being checked, booked, paid, rejected three weeks ago… And there are 33 kinds of message. The 594 combinations are lived one by one in [`answers.test.ts`](../packages/engine/test/answers.test.ts): each one has to get an answer, and none may change a quote that was accepted. The only ones without an answer are those of somebody who asked for silence and writes “ok”.
 
 ## It understands what people write
 
-The rules of the demo, with 523 phrases in English and Spanish and the exact reading of each one, in [`phrases`](../packages/assistant/test/phrases).
+The rules of the demo, with 818 phrases in English and Spanish and the exact reading of each one, in [`phrases`](../packages/assistant/test/phrases).
 
 How well they did with phrases that they had never seen, before correcting anything:
 
@@ -38,8 +44,17 @@ How well they did with phrases that they had never seen, before correcting anyth
 |---|---|---|
 | The first group, 153 phrases | 113 | 74% |
 | The second one, harder, 99 phrases | 50 | 51% |
+| The third one, only answers to a quote or to a date, 102 phrases | 75 | 74% |
+| The fourth one, of people who only came to look, 122 phrases | 93 | 76% |
+| The fifth one, with several sentences in each message, 71 phrases | 47 | 66% |
 
-Now all of them are right, because the rules were corrected with them. That does not say how well they would do with the next ones: probably, somewhere between those two numbers. That is why a company would use [a real model](ai.md), and why everything that is not understood goes to a person.
+Now all of them are right, because the rules were corrected with them. That does not say how well they would do with the next ones: probably, two of each three. That is why a company would use [a real model](ai.md), and why everything that is not understood goes to a person.
+
+The phrases are also used to make others, that nobody writes by hand:
+
+- each one with a greeting, an “ok”, a smile, a “please” and the curly quotes of a phone, that may not change what it means
+- an answer and a question in two short messages, in any order: some 20,000 pairs, and both things have to be understood
+- 6,000 orders with the rooms in any order, with digits or words, commas or lines, that have to be counted right
 
 Whatever they write, there are three things that are always tested: that only a yes accepts, and only with a quote in front; that no text makes it fail or takes long; and that orders written in a message do nothing.
 
