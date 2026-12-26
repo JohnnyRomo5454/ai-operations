@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DAY, dayAt, HOUR, local } from '@operations/engine';
-import { asks, booked, pending, quoted, says, WHO, want, world, ZONE } from './world.ts';
+import { asks, booked, pending, quoted, says, WHO, want, world, ZONE, type World } from './world.ts';
 
 describe('from the first message to the payment', () => {
   it('goes through every step, and stops where a person has to decide', async () => {
@@ -74,6 +74,82 @@ describe('from the first message to the payment', () => {
     expect(w.heard()).toEqual([]);
     await w.pass(2_000);
     expect(w.heard()).toEqual(['hello + topic:hours + ask:ceilings']);
+  });
+});
+
+describe('somebody who already paid and writes again', () => {
+  const paid = async (): Promise<World> => {
+    const w = await booked();
+    await w.until((w.job().visit?.slot.end ?? 0) + HOUR);
+    await w.engine.settle(pending(w), { how: 'done' });
+    await w.engine.run();
+    await w.engine.pay({ external: 'p-1', number: 2001, amount: 168_000 });
+    await w.engine.run();
+    expect(w.heard().at(-1)).toBe('paid');
+    return w;
+  };
+  const thanks = (w: World): number => w.heard().filter((text) => text === 'paid').length;
+
+  it('with a complaint: a person sees it, and nobody thanks them again for the payment', async () => {
+    const w = await paid();
+    await w.write(asks({ k: 'person', why: 'damage' }));
+    expect(w.job().open).toMatchObject([{ kind: 'person', why: 'damage' }]);
+    await w.engine.settle(pending(w), { how: 'let' });
+    await w.engine.run();
+    expect(w.job().closed?.as).toBe('paid');
+    expect(thanks(w)).toBe(1);
+  });
+
+  it('with a question that nobody knows: they get the answer of the owner, and that is all', async () => {
+    const w = await paid();
+    await w.write(asks({ k: 'unknown', text: 'Do you paint murals?' }));
+    await w.engine.settle(pending(w), { how: 'answer', text: 'Yes, we do.', keep: false });
+    await w.engine.run();
+    expect(w.heard().at(-1)).toBe('Yes, we do.');
+    expect(w.job().closed?.as).toBe('paid');
+    expect(thanks(w)).toBe(1);
+  });
+
+  it('and one who pays while a question of theirs is waiting gets the thanks now, and the answer later', async () => {
+    const w = await booked();
+    await w.until((w.job().visit?.slot.end ?? 0) + HOUR);
+    await w.engine.settle(pending(w), { how: 'done' });
+    await w.engine.run();
+    await w.write(asks({ k: 'unknown', text: 'Do you paint murals?' }));
+    await w.engine.pay({ external: 'p-1', number: 2001, amount: 168_000 });
+    await w.engine.run();
+    expect(w.heard().at(-1)).toBe('paid');
+    expect(w.job().closed).toBeUndefined();
+    await w.pass(3 * DAY);
+    expect(thanks(w)).toBe(1);
+    await w.engine.settle(pending(w), { how: 'answer', text: 'Yes, we do.', keep: false });
+    await w.engine.run();
+    expect(w.heard().at(-1)).toBe('Yes, we do.');
+    expect(w.job().closed?.as).toBe('paid');
+  });
+
+  it('and the owner writes to them and hands the conversation back', async () => {
+    const w = await paid();
+    await w.write(asks({ k: 'person', why: 'asked' }));
+    await w.engine.settle(pending(w), { how: 'take' });
+    await w.engine.write(w.job().id, 'I will call you.');
+    await w.engine.giveBack(w.job().id);
+    await w.engine.run();
+    expect(w.heard().at(-1)).toBe('I will call you.');
+    expect(w.job().closed?.as).toBe('paid');
+  });
+
+  it('for more work: it is another job, with its own thanks', async () => {
+    const w = await paid();
+    await w.write(says({ want: want({ bathroom: 1 }, { ceilings: false }) }));
+    await w.tap({ k: 'accept', version: w.job().quote?.version ?? 0 });
+    await w.tap({ k: 'slot', start: w.job().slots[1]?.start ?? 0 });
+    await w.until((w.job().visit?.slot.end ?? 0) + HOUR);
+    await w.engine.settle(pending(w), { how: 'done' });
+    await w.engine.run();
+    await w.engine.pay({ external: 'p-2', number: 2002, amount: 29_000 });
+    await w.engine.run();
+    expect(thanks(w)).toBe(2);
   });
 });
 

@@ -1,5 +1,5 @@
 import { norm } from '@operations/assistant';
-import type { Event, Store } from '@operations/engine';
+import { invoicesOf, type Event, type Store } from '@operations/engine';
 import { allOrNothing, type Database } from './database.ts';
 
 /** The most jobs that one search brings. */
@@ -10,9 +10,9 @@ export function sqliteStore(db: Database): Required<Store> & { find: (text: stri
   const all = db.prepare('SELECT body FROM events WHERE job IS NULL OR job NOT IN (SELECT job FROM resting) ORDER BY seq');
   const add = db.prepare('INSERT INTO events (seq, at, job, who, type, body) VALUES (?, ?, ?, ?, ?, ?)');
   const ofJob = db.prepare('SELECT body FROM events WHERE job = ? ORDER BY seq');
-  const rest = db.prepare('INSERT INTO resting (job, phone, invoice, words, at) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING');
+  const rest = db.prepare('INSERT INTO resting (job, phone, invoices, words, at) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING');
   const byPhone = db.prepare('SELECT job FROM resting WHERE phone = ?');
-  const byInvoice = db.prepare('SELECT job FROM resting WHERE invoice = ?');
+  const byInvoice = db.prepare("SELECT job FROM resting WHERE invoices LIKE '% ' || ? || ' %'");
   const wake = db.prepare('DELETE FROM resting WHERE job = ?');
   const read = (rows: unknown[]): Event[] => (rows as { body: string }[]).map(({ body }) => JSON.parse(body) as Event);
   return {
@@ -21,7 +21,7 @@ export function sqliteStore(db: Database): Required<Store> & { find: (text: stri
       for (const event of events) add.run(event.seq, event.at, event.job, event.by, event.type, JSON.stringify(event));
     }),
     rest: async (jobs) => allOrNothing(db, () => {
-      for (const { id, phone, invoice, name = '', address = '', changed } of jobs) rest.run(id, phone, invoice?.number ?? null, norm(`${id} ${phone} ${name} ${address}`), changed);
+      for (const job of jobs) rest.run(job.id, job.phone, ` ${invoicesOf(job).join(' ')} `, norm([job.id, job.phone, job.name, job.address].filter(Boolean).join(' ')), job.changed);
     }),
     wake: async (who) => {
       const found = ('phone' in who ? byPhone.get(who.phone) : byInvoice.get(who.invoice)) as { job: string } | undefined;

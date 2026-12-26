@@ -21,9 +21,8 @@ CREATE TRIGGER IF NOT EXISTS events_stay BEFORE UPDATE ON events BEGIN SELECT RA
 CREATE TRIGGER IF NOT EXISTS events_remain BEFORE DELETE ON events BEGIN SELECT RAISE(ABORT, 'What is written is not deleted'); END;
 
 -- Jobs that ended long ago. They are not loaded when the server opens, and they come back if their customer writes.
-CREATE TABLE IF NOT EXISTS resting (job TEXT PRIMARY KEY, phone TEXT NOT NULL, invoice INTEGER, words TEXT NOT NULL, at INTEGER NOT NULL) STRICT;
+CREATE TABLE IF NOT EXISTS resting (job TEXT PRIMARY KEY, phone TEXT NOT NULL, invoices TEXT NOT NULL, words TEXT NOT NULL, at INTEGER NOT NULL) STRICT;
 CREATE INDEX IF NOT EXISTS resting_phone ON resting (phone);
-CREATE INDEX IF NOT EXISTS resting_invoice ON resting (invoice);
 
 -- Everything that was done outside, by its key: the same key is never done again.
 CREATE TABLE IF NOT EXISTS done (

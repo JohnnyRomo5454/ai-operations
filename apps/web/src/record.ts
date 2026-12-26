@@ -84,6 +84,7 @@ export function turnsOf(job: Job): Turn[] {
         if (turn.causes.at(-1)?.at !== at || turn.causes.at(-1)?.kind !== 'owner') open({ kind: 'owner', at, key, event });
         break;
       case 'paid':
+      case 'odd_payment':
         open({ kind: 'paid', at, key, amount: event.amount, owner: event.by === 'owner' });
         break;
       case 'closed':
@@ -107,7 +108,7 @@ export function turnsOf(job: Job): Turn[] {
 /** From the first message to the payment. */
 export const PHASES = ['request', 'quote', 'booking', 'work', 'payment'] as const;
 export function phaseOf(job: Job): number {
-  if (job.closed?.as === 'paid') return 5;
+  if (job.paid !== undefined) return 5;
   if (job.done !== undefined) return 4;
   if (job.visit?.ref) return 3;
   if (job.quote?.accepted !== undefined) return 2;

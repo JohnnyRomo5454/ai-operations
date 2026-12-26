@@ -70,6 +70,20 @@ describe('jobs that ended long ago', () => {
     expect(w.store.events.map(({ seq }) => seq)).toEqual(w.store.events.map((_one, n) => n + 1));
   });
 
+  it('never give the number of an invoice again, although its customer asked for more work and said no', async () => {
+    const w = await world();
+    await paid(w, PHONE);
+    // With more work, the job forgets the invoice that was already paid. Its number was used all the same.
+    await w.write(says({ want: want({ bedroom: 1 }, { ceilings: false }) }), PHONE);
+    await w.write(says({ asks: [{ k: 'decline' }] }), PHONE);
+    await w.write(says({ asks: [{ k: 'decline' }] }), OTHER);
+    await w.pass(60 * DAY);
+    await w.engine.rest(w.now - 30 * DAY);
+    await w.restart();
+    await paid(w, '555-3');
+    expect(w.store.events.flatMap((event) => (event.type === 'invoiced' ? [event.number] : []))).toEqual([2001, 2002]);
+  });
+
   it('take a payment that arrives very late', async () => {
     const w = await world();
     await w.write(says({ want: want({ bathroom: 1 }, { ceilings: false }), ...WHO }));

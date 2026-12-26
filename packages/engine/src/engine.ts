@@ -110,10 +110,19 @@ export class Engine {
   async pay(payment: { external: string; number: number; amount: Cents; by?: 'customer' | 'owner' }): Promise<boolean> {
     return this.#commit(() => {
       const job = this.state.jobs.get(this.#invoices.get(payment.number) ?? '');
-      if (!job?.invoice) return [];
-      if (this.state.seen.has(payment.external) || job.paid !== undefined) return [{ job: job.id, by: 'system', fact: { type: 'paid_again', external: payment.external } }];
-      if (payment.amount !== job.invoice.total) return [this.#ask(job.id, { kind: 'person', by: 'billing', why: 'amount' })];
-      return [{ job: job.id, by: payment.by ?? 'customer', fact: { type: 'paid', external: payment.external, amount: payment.amount } }];
+      if (!job) return [];
+      const { external, number, amount, by = 'customer' } = payment;
+      // The owner saw the money and marked it by hand, and now the bank tells the same thing.
+      const byHand = job.log.some((event) => event.type === 'paid' && event.by === 'owner' && event.external === `owner-${number}` && event.amount === amount);
+      if (this.state.seen.has(external) || byHand) return [{ job: job.id, by: 'system', fact: { type: 'paid_again', external } }];
+      const twice = job.paid !== undefined || job.invoice?.number !== number;
+      if (!twice && amount === job.invoice?.total) return [{ job: job.id, by, fact: { type: 'paid', external, amount } }];
+      // It is money of somebody, and no agent decides what to do with it.
+      return [
+        { job: job.id, by, fact: { type: 'odd_payment', external, number, amount } },
+        ...(job.closed ? [{ job: job.id, by: 'system', fact: { type: 'reopened' } } satisfies Draft] : []),
+        this.#ask(job.id, { kind: 'person', by: 'billing', why: twice ? 'twice' : 'amount', amount }),
+      ];
     }, () => (this.#invoices.has(payment.number) ? undefined : this.#wakeUp({ invoice: payment.number })));
   }
 
@@ -197,7 +206,7 @@ export class Engine {
       const old = [...state.jobs.values()].filter((job) => {
         if (!job.closed || job.changed >= before || this.busy.has(job.id)) return false;
         // The next numbers are counted from the last ones, so whoever has them stays: the last job, invoice and event.
-        if (job.n === state.nextJob - 1 || job.invoice?.number === state.nextInvoice - 1 || job.log.at(-1)?.seq === state.seq) return false;
+        if (job.n === state.nextJob - 1 || invoicesOf(job).includes(state.nextInvoice - 1) || job.log.at(-1)?.seq === state.seq) return false;
         const step = next(job, state, now());
         return !('act' in step) && step.wait === 'nobody';
       });
@@ -206,11 +215,11 @@ export class Engine {
       for (const job of old) {
         state.jobs.delete(job.id);
         this.#phones.delete(job.phone);
-        if (job.invoice) this.#invoices.delete(job.invoice.number);
+        for (const number of invoicesOf(job)) this.#invoices.delete(number);
         this.#wake.delete(job.id);
         this.#dirty.delete(job.id);
         for (const event of job.log) {
-          if (event.type === 'heard' || event.type === 'paid') state.seen.delete(event.external);
+          if (event.type === 'heard' || event.type === 'paid' || event.type === 'odd_payment') state.seen.delete(event.external);
           if (event.type === 'alerted') state.alerted.delete(event.key);
         }
       }
@@ -457,7 +466,7 @@ export class Engine {
         );
       }
       case 'receipt':
-        return void (await save((now) => [this.#said(now, by, [{ say: 'paid', total: now.invoice?.total ?? 0 }]), { type: 'closed', as: 'paid' }]));
+        return void (await save((now) => [...(now.thanked ? [] : [this.#said(now, by, [{ say: 'paid', total: now.invoice?.total ?? 0 }])]), ...(now.open.length > 0 ? [] : [{ type: 'closed', as: 'paid' } as const])]));
       case 'ask_unpaid':
         return void (await save((now) => [this.#ask(now.id, { kind: 'person', by, why: 'unpaid' })]));
       case 'nudge':
@@ -667,6 +676,9 @@ export class Engine {
     for (const listener of this.#listeners) listener(events);
   }
 }
+
+/** All the invoices that this customer has had. When they ask for more work, the job only keeps the last one. */
+export const invoicesOf = (job: Job): number[] => job.log.flatMap((event) => (event.type === 'invoiced' ? [event.number] : []));
 
 /** What happened between two moments, counted from the events. */
 export function summarize(state: State, from: Ms, to: Ms): Summary {

@@ -17,15 +17,16 @@ Qué se promete, cómo se prueba y qué no se ha probado. `npm run check` corre 
 
 ## Ningún agente pasa de los límites del dueño
 
-300 historias al azar, de hasta 40 movimientos cada una: clientes que escriben cualquier cosa, decisiones, pagos, servicios que se caen, agentes en pausa, reinicios y trabajos que descansan. Después de cada una se leen todos los eventos, uno por uno, buscando:
+500 historias al azar, de hasta 40 movimientos cada una, que empiezan en distintos puntos de un trabajo: clientes que escriben cualquier cosa, decisiones, pagos, servicios que se caen, agentes en pausa, reinicios y trabajos que descansan. Después de cada una se leen todos los eventos, uno por uno, buscando:
 
 - una cotización sobre el límite que salió sin el dueño, o una sin precio
 - un agente que escribió estando en pausa, o en una conversación que había tomado una persona
 - una factura por algo que nadie aceptó o terminó, o con otro monto
 - un mensaje a alguien que pidió silencio
+- un trabajo que terminó mientras un cliente esperaba la respuesta de una persona
 - el mismo número de factura dos veces, un mensaje que llegó dos veces, medio centavo
 
-Cuando todo vuelve a funcionar, nada puede quedar a medias. `RUNS=3000 npx vitest run packages/engine` hace diez veces más.
+Cuando todo vuelve a funcionar, nada puede quedar a medias. `RUNS=5000 npx vitest run packages/engine` hace diez veces más.
 
 ## Entiende lo que escribe la gente
 

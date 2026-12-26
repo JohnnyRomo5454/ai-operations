@@ -1,4 +1,4 @@
-import { Engine, moment, type Ask, type Event, type Job, type Line, type Ms, type Options, type Reading, type Want } from '@operations/engine';
+import { Engine, invoicesOf, moment, type Ask, type Event, type Job, type Line, type Ms, type Options, type Reading, type Want } from '@operations/engine';
 import { MemoryStore, Sandbox, type Saved } from '@operations/sandbox';
 import { larkmere } from '../../../companies/larkmere.ts';
 
@@ -14,12 +14,12 @@ export const asks = (...list: Ask[]): string => says({ asks: list });
 
 /** A store that also knows how to let a job rest, as the one of the server. */
 export class LongStore extends MemoryStore {
-  resting = new Map<string, { phone: string; invoice?: number }>();
+  resting = new Map<string, { phone: string; invoices: number[] }>();
   override async load(): Promise<Event[]> { return (await super.load()).filter(({ job }) => job === null || !this.resting.has(job)); }
-  async rest(jobs: readonly Job[]): Promise<void> { for (const { id, phone, invoice } of jobs) this.resting.set(id, { phone, invoice: invoice?.number }); }
+  async rest(jobs: readonly Job[]): Promise<void> { for (const job of jobs) this.resting.set(job.id, { phone: job.phone, invoices: invoicesOf(job) }); }
   async wake(who: { phone: string } | { invoice: number }): Promise<Event[] | null> {
     for (const [id, known] of this.resting) {
-      if ('phone' in who ? known.phone !== who.phone : known.invoice !== who.invoice) continue;
+      if ('phone' in who ? known.phone !== who.phone : !known.invoices.includes(who.invoice)) continue;
       this.resting.delete(id);
       return (await super.load()).filter(({ job }) => job === id);
     }

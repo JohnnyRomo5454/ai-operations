@@ -48,7 +48,7 @@ export function apply(state: State, event: Event): void {
   const before = state.jobs.get(event.job);
   if (!before) return;
   if (event.type === 'heard') state.seen.add(event.external);
-  if (event.type === 'paid') state.seen.add(event.external);
+  if (event.type === 'paid' || event.type === 'odd_payment') state.seen.add(event.external);
   if (event.type === 'invoiced') state.nextInvoice = Math.max(state.nextInvoice, event.number + 1);
   if (event.type === 'alerted') state.alerted.add(event.key);
   const after = change({ ...before, log: [...before.log, event] }, event, state);
@@ -137,6 +137,7 @@ function change(job: Job, event: Event, state: State): Job {
       for (const line of event.lines) {
         if (line.say === 'ask') job.asked = line.what;
         if (line.say === 'how_can_i_help') job.asked = 'work';
+        if (line.say === 'paid') job.thanked = true;
         if (line.say === 'later') job.turn = event.at + LATER;
         if (line.say === 'visit_soon' && job.visit) job.visit = { ...job.visit, reminded: event.at };
       }
@@ -312,7 +313,7 @@ function replaceQuote(job: Job, event: Event): Job {
 /** The same customer and the same conversation, with nothing of the job that ended. */
 const again = (job: Job): Job => ({
   ...job, want: nothing(), quote: undefined, slots: [], after: undefined, visit: undefined, leaving: undefined, done: undefined, askDoneAt: undefined,
-  invoice: undefined, paid: undefined, closed: undefined, asked: null, nudges: 0, misses: 0,
+  invoice: undefined, paid: undefined, thanked: undefined, closed: undefined, asked: null, nudges: 0, misses: 0,
 });
 
 function settle(job: Job, kind: string, { how }: Settlement): Job {

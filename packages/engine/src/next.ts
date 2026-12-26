@@ -100,6 +100,8 @@ export function next(job: Job, state: State, now: Ms): Step {
   if (!invoice) return step('make_invoice', 'billing');
   if (!invoice.ref) return step('create_invoice', 'billing', 'payments');
   if (job.paid === undefined) return waiting('billing', INVOICE_WAIT);
+  // The thanks go at once. The job does not end while the customer waits for an answer of the owner.
+  if (job.thanked && job.open.length > 0) return { wait: 'owner' };
   return step('receipt', 'billing');
 }
 

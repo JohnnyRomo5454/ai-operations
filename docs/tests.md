@@ -17,15 +17,16 @@ What is promised, how it is tested, and what has not been tested. `npm run check
 
 ## No agent passes the limits of the owner
 
-300 random stories, of up to 40 moves each: customers who write anything, decisions, payments, services that fall, agents that are paused, restarts and jobs that rest. After each one, all the events are read one by one looking for:
+500 random stories, of up to 40 moves each, that begin at different points of a job: customers who write anything, decisions, payments, services that fall, agents that are paused, restarts and jobs that rest. After each one, all the events are read one by one looking for:
 
 - a quote above the limit that left without the owner, or one without a price
 - an agent that wrote while it was paused, or in a conversation that a person had taken
 - an invoice for something that nobody accepted or finished, or with another amount
 - a message to somebody who asked for silence
+- a job that ended while a customer was waiting for the answer of a person
 - the same invoice number twice, a message that arrived twice, half a cent
 
-When everything works again, nothing can be left half done. `RUNS=3000 npx vitest run packages/engine` does ten times more.
+When everything works again, nothing can be left half done. `RUNS=5000 npx vitest run packages/engine` does ten times more.
 
 ## It understands what people write
 

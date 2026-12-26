@@ -92,7 +92,7 @@ export type Want = {
 };
 
 /** Why a person has to look at a conversation. */
-export type PersonWhy = 'asked' | 'complaint' | 'damage' | 'refund' | 'legal' | 'unclear' | 'says_paid' | 'late_change' | 'unpaid' | 'amount' | 'refused' | 'more_work' | 'no_times';
+export type PersonWhy = 'asked' | 'complaint' | 'damage' | 'refund' | 'legal' | 'unclear' | 'says_paid' | 'late_change' | 'unpaid' | 'amount' | 'twice' | 'refused' | 'more_work' | 'no_times';
 
 /** One thing that the customer asks for in a message. */
 export type Ask =
@@ -288,6 +288,8 @@ export type Job = {
   askDoneAt?: Ms;
   invoice?: Invoice;
   paid?: Ms;
+  /** They already got the thanks for the payment. It is said once, although they come back later. */
+  thanked?: boolean;
   /** A person writes in this conversation, and the agents wait. */
   hold: boolean;
   nudges: number;
@@ -328,6 +330,8 @@ export type Fact =
   | { type: 'invoice_ready'; ref: string; repeated?: boolean }
   | { type: 'paid'; external: string; amount: Cents }
   | { type: 'paid_again'; external: string }
+  /** Money that does not fit: another amount, or for an invoice that was already paid. */
+  | { type: 'odd_payment'; external: string; number: number; amount: Cents }
   | { type: 'nudged' }
   | { type: 'closed'; as: Closed }
   | { type: 'reopened' }

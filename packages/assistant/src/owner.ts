@@ -33,6 +33,7 @@ export const PERSON: Record<PersonWhy, [string, string, string, string]> = {
   late_change: ['wants to change a visit that is less than a day away', 'quiere cambiar una fecha que es en menos de un día', 'Agents can only do it up to 24 hours before.', 'Los agentes solo pueden hacerlo hasta 24 horas antes.'],
   unpaid: ['hasn’t paid the invoice', 'no ha pagado la factura', 'The reminders went out, and nobody answered.', 'Los recordatorios salieron, sin respuesta.'],
   amount: ['paid a different amount', 'pagó otro monto', 'It doesn’t match the invoice.', 'No coincide con la factura.'],
+  twice: ['paid twice', 'pagó dos veces', 'That invoice was already paid.', 'Esa factura ya estaba pagada.'],
   refused: ['could not be reached', 'no se pudo contactar', 'The service said it can’t be done, so it isn’t tried again.', 'El servicio respondió que no se puede, así que no se vuelve a intentar.'],
   more_work: ['wants to add work', 'quiere agregar trabajo', 'The quote was already accepted, and an accepted quote never changes.', 'La cotización ya está aceptada, y una cotización aceptada no cambia.'],
   no_times: ['couldn’t get a date', 'no consiguió una fecha', 'No crew is free in the next three months.', 'Ningún equipo está libre en los próximos tres meses.'],
@@ -55,6 +56,9 @@ export function decisionText(decision: Decision, job: Job, state: State, lang: L
     case 'answer': return { title: l(`${who} asks something the assistant doesn’t know`, `${who} pregunta algo que el asistente no sabe`), why: l('It isn’t among its topics, so it didn’t guess.', 'No está entre sus temas, así que no adivinó.') };
     case 'person': {
       const [en, es, whyEn, whyEs] = PERSON[decision.why ?? 'asked'];
+      const { amount } = decision;
+      if (decision.why === 'amount' && amount !== undefined && job.invoice) return { title: l(`${who} paid ${money(amount)}`, `${who} pagó ${money(amount)}`), why: l(`The invoice is for ${money(job.invoice.total)}.`, `La factura es de ${money(job.invoice.total)}.`) };
+      if (decision.why === 'twice' && amount !== undefined) return { title: l(`${who} ${en}`, `${who} ${es}`), why: l(`Another ${money(amount)} arrived for an invoice that was already paid.`, `Llegaron otros ${money(amount)} por una factura que ya estaba pagada.`) };
       return { title: l(`${who} ${en}`, `${who} ${es}`), why: l(whyEn, whyEs) };
     }
     case 'done': return { title: l('Is the work done?', '¿El trabajo está terminado?'), why: l('Billing never sends an invoice until you say so.', 'Cobros nunca envía una factura hasta que tú lo digas.') };

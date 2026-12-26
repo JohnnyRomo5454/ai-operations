@@ -210,20 +210,72 @@ describe('what arrives twice', () => {
     expect(w.job().messages.filter(({ from }) => from === 'customer')).toHaveLength(1);
   });
 
-  it('a payment is counted once, and another amount goes to a person', async () => {
+  /** A job with its invoice sent, for $1,680. */
+  const billed = async (): Promise<World> => {
     const w = await booked();
     await w.until((w.job().visit?.slot.end ?? 0) + HOUR);
     await w.engine.settle(pending(w), { how: 'done' });
     await w.engine.run();
-    await w.engine.pay({ external: 'p-0', number: 2001, amount: 100 });
-    expect(w.job().open).toMatchObject([{ kind: 'person', why: 'amount' }]);
-    await w.engine.settle(pending(w), { how: 'let' });
-    await w.engine.pay({ external: 'p-1', number: 2001, amount: 168_000 });
-    await w.engine.pay({ external: 'p-1', number: 2001, amount: 168_000 });
-    await w.engine.pay({ external: 'p-2', number: 2001, amount: 168_000 });
-    await w.engine.run();
+    return w;
+  };
+  const pay = async (w: World, external: string, amount: number, number = 2001, by?: 'owner'): Promise<void> => { await w.engine.pay({ external, number, amount, ...(by ? { by } : {}) }); await w.engine.run(); };
+  const thanks = (w: World): number => w.heard().filter((text) => text === 'paid').length;
+
+  it('a payment is counted once', async () => {
+    const w = await billed();
+    for (let n = 0; n < 3; n++) await pay(w, 'p-1', 168_000);
     expect(w.facts().filter((type) => type === 'paid')).toHaveLength(1);
-    expect(w.heard().filter((text) => text === 'paid')).toHaveLength(1);
+    expect(thanks(w)).toBe(1);
+    expect(w.job().closed?.as).toBe('paid');
+  });
+
+  it('another amount goes to the owner, once, with the amount', async () => {
+    const w = await billed();
+    for (let n = 0; n < 3; n++) await pay(w, 'p-0', 100_000);
+    expect(w.job().open).toMatchObject([{ kind: 'person', why: 'amount', amount: 100_000 }]);
+    expect(thanks(w)).toBe(0);
+    await w.engine.settle(pending(w), { how: 'let' });
+    await pay(w, 'p-1', 168_000);
+    expect(thanks(w)).toBe(1);
+  });
+
+  it('other money for an invoice that was already paid goes to the owner too', async () => {
+    const w = await billed();
+    await pay(w, 'p-1', 168_000);
+    for (let n = 0; n < 2; n++) await pay(w, 'p-2', 168_000);
+    expect(w.job().open).toMatchObject([{ kind: 'person', why: 'twice', amount: 168_000 }]);
+    await w.engine.settle(pending(w), { how: 'let' });
+    await w.engine.run();
+    expect(w.job().closed?.as).toBe('paid');
+    expect(thanks(w)).toBe(1);
+  });
+
+  it('when the owner marked it by hand and then the bank tells it, it is the same money', async () => {
+    const w = await billed();
+    await pay(w, 'owner-2001', 168_000, 2001, 'owner');
+    await pay(w, 'bank-77', 168_000);
+    expect(w.job().open).toEqual([]);
+    expect(w.job().closed?.as).toBe('paid');
+    // Another amount is not the same money.
+    await pay(w, 'bank-78', 5_000);
+    expect(w.job().open).toMatchObject([{ why: 'twice' }]);
+  });
+
+  it('money for an old invoice does not pay the new one, although it is the same amount', async () => {
+    const w = await billed();
+    await pay(w, 'p-1', 168_000);
+    await w.write(says({ want: want({ bedroom: 3 }, { ceilings: true }) }));
+    await w.engine.settle(pending(w), { how: 'approve' });
+    await w.engine.run();
+    await w.tap({ k: 'accept', version: w.job().quote?.version ?? 0 });
+    await w.tap({ k: 'slot', start: w.job().slots[1]?.start ?? 0 });
+    await w.until((w.job().visit?.slot.end ?? 0) + HOUR);
+    await w.engine.settle(pending(w), { how: 'done' });
+    await w.engine.run();
+    expect(w.job().invoice).toMatchObject({ number: 2002, total: 168_000 });
+    await pay(w, 'p-2', 168_000, 2001);
+    expect(w.job().paid).toBeUndefined();
+    expect(w.job().open).toMatchObject([{ why: 'twice' }]);
   });
 
   it('a touch on an old quote does not accept the new one', async () => {
@@ -272,8 +324,10 @@ describe('many at once', () => {
 /* ---------- any order of things ---------- */
 
 const anAsk: fc.Arbitrary<Ask> = fc.oneof(
-  fc.constantFrom<Ask>({ k: 'accept' }, { k: 'decline' }, { k: 'move' }, { k: 'cancel' }, { k: 'stop' }, { k: 'later' }, { k: 'paid' }, { k: 'hello' }, { k: 'thanks' }, { k: 'robot' }, { k: 'trick' }, { k: 'not_ours' }, { k: 'unclear' }, { k: 'person', why: 'asked' }, { k: 'topic', id: 'hours' }, { k: 'unknown', text: 'Murals?' }, { k: 'when', weekday: 4 }, { k: 'when' }),
-  fc.record({ k: fc.constant('discount' as const), percent: fc.integer({ min: 1, max: 100 }) }),
+  // What needs a person goes more often: that is where two things can cross.
+  { weight: 2, arbitrary: fc.constantFrom<Ask>({ k: 'unknown', text: 'Murals?' }, { k: 'person', why: 'damage' }) },
+  { weight: 4, arbitrary: fc.constantFrom<Ask>({ k: 'accept' }, { k: 'decline' }, { k: 'move' }, { k: 'cancel' }, { k: 'stop' }, { k: 'later' }, { k: 'paid' }, { k: 'hello' }, { k: 'thanks' }, { k: 'robot' }, { k: 'trick' }, { k: 'not_ours' }, { k: 'unclear' }, { k: 'person', why: 'asked' }, { k: 'topic', id: 'hours' }, { k: 'unknown', text: 'Murals?' }, { k: 'when', weekday: 4 }, { k: 'when' }) },
+  { weight: 1, arbitrary: fc.record({ k: fc.constant('discount' as const), percent: fc.integer({ min: 1, max: 100 }) }) },
 );
 const aReading = fc.record({
   asks: fc.array(anAsk, { maxLength: 2 }),
@@ -285,7 +339,8 @@ type Move =
   | { do: 'write'; reading: object; phone: number } | { do: 'accept' | 'slot' | 'pay' | 'take' | 'give' | 'restart'; phone: number }
   | { do: 'settle'; how: Settlement; phone: number } | { do: 'pass'; hours: number } | { do: 'rest' } | { do: 'break' | 'mend'; service: 'ai' | 'messages' | 'calendar' | 'payments' | 'alerts' }
   | { do: 'pause' | 'resume'; agent: 'desk' | 'sales' | 'scheduling' | 'billing' };
-const phone = fc.integer({ min: 0, max: 2 });
+/** Mostly the first one, that is the one that has a story. */
+const phone = fc.oneof({ weight: 4, arbitrary: fc.constant(0) }, { weight: 1, arbitrary: fc.integer({ min: 1, max: 2 }) });
 const aMove: fc.Arbitrary<Move> = fc.oneof(
   { weight: 5, arbitrary: fc.record({ do: fc.constant('write' as const), reading: aReading, phone }) },
   { weight: 4, arbitrary: fc.record({ do: fc.constantFrom('accept' as const, 'slot' as const, 'pay' as const), phone }) },
@@ -296,6 +351,17 @@ const aMove: fc.Arbitrary<Move> = fc.oneof(
   { weight: 1, arbitrary: fc.record({ do: fc.constantFrom('break' as const, 'mend' as const), service: fc.constantFrom('ai' as const, 'messages' as const, 'calendar' as const, 'payments' as const, 'alerts' as const) }) },
   { weight: 1, arbitrary: fc.record({ do: fc.constantFrom('pause' as const, 'resume' as const), agent: fc.constantFrom('desk' as const, 'sales' as const, 'scheduling' as const, 'billing' as const) }) },
 );
+
+/** By chance, almost no story gets to the end. So each one begins at a different point of the first job. */
+const POINTS: ((w: World) => Promise<unknown>)[] = [
+  (w) => w.write(says({ want: want({ bedroom: 3 }, { ceilings: true }), ...WHO }), '555-0'),
+  (w) => w.engine.settle(pending(w, '555-0'), { how: 'approve' }).then(() => w.engine.run()),
+  (w) => w.tap({ k: 'accept', version: 1 }, '555-0'),
+  (w) => w.tap({ k: 'slot', start: w.job('555-0').slots[1]?.start ?? 0 }, '555-0'),
+  (w) => w.until((w.job('555-0').visit?.slot.end ?? 0) + HOUR),
+  (w) => w.engine.settle(pending(w, '555-0'), { how: 'done' }).then(() => w.engine.run()),
+  (w) => w.engine.pay({ external: 'p-0', number: 2001, amount: 168_000 }).then(() => w.engine.run()),
+];
 
 /** Reads the events one by one and says if one of them breaks a rule. */
 function broken(events: Event[], bubbles: Map<string, { key: string; mine: boolean }[]>): string[] {
@@ -316,6 +382,9 @@ function broken(events: Event[], bubbles: Map<string, { key: string; mine: boole
       }
     }
     if (before && event.type === 'invoiced' && (before.done === undefined || event.total !== before.quote?.total || before.quote.accepted === undefined)) found.push('an invoice for something that nobody accepted or finished');
+    // They were told that a person would answer. A job does not end by itself with that promise in the air.
+    if (before && event.type === 'closed' && (event.as === 'paid' || event.as === 'no_answer') && before.open.length > 0) found.push(`the job ended as ${event.as} while the owner had something to decide`);
+    if (event.type === 'said' && before?.thanked && event.lines.some(({ say }) => say === 'paid')) found.push('thanked twice for the same payment');
     if (event.type === 'quoted' && event.total !== null && !Number.isSafeInteger(event.total)) found.push('half a cent');
     if (before?.closed?.as === 'stopped' && event.type === 'said' && before.unread.length === 0 && !before.log.slice(before.log.findLastIndex(({ type }) => type === 'closed') + 1).some(({ type }) => type === 'heard') && !event.lines.some(({ say }) => say === 'stopped')) found.push('wrote to somebody who asked for silence');
     apply(state, event);
@@ -333,8 +402,9 @@ function broken(events: Event[], bubbles: Map<string, { key: string; mine: boole
 describe('anything, in any order', () => {
   it('never breaks a rule of the owner, and never stops moving', async () => {
     await fc.assert(
-      fc.asyncProperty(fc.array(aMove, { minLength: 5, maxLength: 40 }), async (moves) => {
+      fc.asyncProperty(fc.integer({ min: 0, max: POINTS.length }), fc.array(aMove, { minLength: 5, maxLength: 40 }), async (point, moves) => {
         const w = await world();
+        for (const step of POINTS.slice(0, point)) await step(w);
         let n = 0;
         for (const move of moves) {
           const from = 'phone' in move ? `555-${move.phone}` : '';
@@ -364,7 +434,7 @@ describe('anything, in any order', () => {
         const again = await Engine.open({ company: larkmere, store: w.store, services: w.box.services, voice: () => '', now: () => w.now, id: () => 'z' });
         expect(again.state).toEqual(w.engine.state);
       }),
-      { numRuns: Number(process.env['RUNS'] ?? 300) },
+      { numRuns: Number(process.env['RUNS'] ?? 500) },
     );
   });
 });

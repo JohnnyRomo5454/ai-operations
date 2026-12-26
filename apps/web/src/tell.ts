@@ -74,6 +74,8 @@ export function ballName(ball: Ball, state: State, job: Job, zone: string, lang:
 export function stageName(job: Job, lang: Lang): string {
   const l = pick(lang);
   if (job.closed) return ({ paid: l('Paid', 'Pagado'), no_answer: l('No answer', 'Sin respuesta'), declined: l('Said no', 'Dijo que no'), cancelled: l('Cancelled', 'Cancelado'), stopped: l('Opted out', 'Pidió no recibir más'), by_owner: l('Closed by you', 'Lo cerraste tú') })[job.closed.as];
+  // Somebody who paid can write again, with a complaint or with more work.
+  if (job.paid !== undefined) return l('Paid', 'Pagado');
   if (job.invoice) return l('Invoice sent', 'Factura enviada');
   if (job.done !== undefined) return l('Work done', 'Trabajo terminado');
   if (job.visit?.ref) return l('Booked', 'Agendado');
