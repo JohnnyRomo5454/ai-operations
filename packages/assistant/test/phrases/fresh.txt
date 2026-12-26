@@ -129,7 +129,7 @@ days | Let's do Friday | slot:2
 days | the last one | slot:3
 days | do you have anything next month? | when>02-01
 days | sooner is better | slot:1
-days | none of these work, maybe the week after | when
+days | none of these work, maybe the week after | when>01-11
 days | can it be Thursday? | when:4
 days | miércoles está perfecto | slot:1
 days | puede ser el sábado? | slot:3

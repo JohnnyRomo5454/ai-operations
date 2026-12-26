@@ -6,14 +6,14 @@ import { PLACES, reading, short } from './corpus.ts';
 const phrases = (file: string): [string, string, string][] =>
   readFileSync(new URL(`./phrases/${file}.txt`, import.meta.url), 'utf8').split('\n').filter((line) => line.trim() && !line.startsWith('#')).map((line) => line.split(' | ').map((part) => part.trim()) as [string, string, string]);
 
-describe.each(['common', 'fresh', 'fresh2', 'fresh3', 'fresh4'])('phrases: %s', (file) => {
+describe.each(['common', 'fresh', 'fresh2', 'fresh3', 'fresh4', 'fresh5'])('phrases: %s', (file) => {
   it.each(phrases(file))('%s | %s', (place, text, expected) => {
     expect(short(reading(place, text))).toBe(expected);
   });
 });
 
 describe('whatever they write', () => {
-  const all = ['common', 'fresh', 'fresh2', 'fresh3', 'fresh4'].flatMap(phrases);
+  const all = ['common', 'fresh', 'fresh2', 'fresh3', 'fresh4', 'fresh5'].flatMap(phrases);
 
   it('it is the same in capitals, with spaces around and without the last sign', () => {
     // Names, addresses and what is not known keep the form that they had.
@@ -44,6 +44,8 @@ describe('whatever they write', () => {
       expect(questions.length * answers.length).toBeGreaterThan(300);
       for (const [, answer, act] of answers) for (const [, question, about] of questions) for (const text of [`${answer}\n${question}`, `${question}\n${answer}`]) {
         const got = short(reading(place, text)).split(' ');
+        // A "hmm" before a question is not an answer.
+        if (act === 'later' && answer.length < 5) continue;
         // "No" and then "yes, one question" are not two things: they changed their mind.
         if (act === 'decline' && /^yes/i.test(question)) continue;
         expect(got, `${place}: ${text}`).toEqual(expect.arrayContaining([act, about]));

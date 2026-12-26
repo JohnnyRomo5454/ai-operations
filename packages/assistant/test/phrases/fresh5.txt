@@ -1,0 +1,72 @@
+# The fifth time: longer messages, with several sentences, as people write when they are not in a hurry. Also written before running them.
+new | Hi! We're moving in next month and want the whole place painted. It's a 3 bedroom, 2 bath with a living room and kitchen. Ceilings too. Can you give me a ballpark? | bedroom:3 living:1 kitchen:1 bathroom:2 ceilings+
+new | Hello, my name is Grace Obi. I need 2 bedrooms painted at 310 Cedar Ave. No ceilings. | bedroom:2 ceilings- name=Grace Obi at=310 Cedar Ave
+new | Good morning. I have a small office downtown, about 4 rooms. Do you work evenings? We're open during the day. | room:4 ?hours
+new | My kitchen cabinets are 20 years old and look terrible. How much to paint them? There are 18 doors. | cabinet:18
+new | I got your number from a friend. She said you did a great job. I need my living room and hallway done. | living:1 hallway:1
+new | Buenos días, estoy buscando quien me pinte la casa. Son 3 cuartos y 2 baños. ¿Cuándo podrían venir? | bedroom:3 bathroom:2 ?dates
+new | Hola, me mudé hace poco y las paredes están horribles. Quiero pintar la sala, el comedor y el pasillo. | living:1 dining:1 hallway:1
+new | Necesito una cotización para pintar 2 cuartos. Soy Andrés Mora y vivo en Calle Roble 45. Los techos también. | bedroom:2 ceilings+ name=Andrés Mora at=Calle Roble 45
+new | Do you do exteriors? My house is two stories and the siding is peeling. | (Outside of the house)
+new | I'm selling my condo and my realtor says I should repaint. Two bedrooms, living room. How long would that take? | bedroom:2 living:1 ?duration
+new | Can you paint over wallpaper? It's in the dining room. | dining:1 (Remove the wallpaper)
+new | We have a toddler. Is your paint safe? It's for the nursery. | bedroom:1 ?pets
+new | Last painter left a mess. I want someone serious. 4 bedrooms. | bedroom:4
+new | Is there a discount if I do the whole house? | whole discount
+new | Quiero pintar mi departamento pero no sé cuánto cuesta. Tiene 2 cuartos, 1 baño, sala y cocina. | bedroom:2 living:1 kitchen:1 bathroom:1
+new | Hi there, just wondering if you paint fences. Mine is about 120 feet long. | fence:120
+new | The deck is 12x20 and needs stain. Also the front door. | door:1 deck:240
+new | Hi. Not sure if you're the right person. I need a hole in the wall fixed and the room painted. | room:1 (Repair of the walls)
+new | How's it going? Need a price. Bedroom and bath. | bedroom:1 bathroom:1
+new | I'd like to talk to someone about painting my restaurant. | person:asked
+new | No rush, but I'd like a quote for the stairs and the hallway. | hallway:1 (Stairs)
+new | Is it just you or a team? And do you have insurance? | ?crew ?insured
+new | Hola, buenas tardes. ¿Atienden los sábados? Quiero pintar un baño. | bathroom:1 ?hours
+new | Vi su anuncio. ¿Cuánto sale un cuarto con techo? | bedroom:1 ceilings+
+ceilings | Yes. And how long will it take? | ceilings+ ?duration
+ceilings | No. They're fine. Can you add the hallway? | hallway:1 ceilings-
+ceilings | Sí. ¿Cuánto más cuesta? | ceilings+ ?prices
+ceilings | I think we'll skip the ceilings. We painted them last year. | ceilings-
+ceilings | Hmm, what do most people do? | ?advice
+ceilings | Mejor no. Están nuevos. | ceilings-
+ceilings | Not this time. Thanks! | ceilings-
+ceilings | Yes please. And the trim too. | trim+ ceilings+
+ceilings | What color would the ceilings be? | ?paint
+contact | Sure! Laura Chen. 88 Willow Crescent. | name=Laura Chen at=88 Willow Crescent
+contact | It's Ben. The address is 5 Harbour St, unit 9. The buzzer is broken so call me. | name=Ben at=5 Harbour St, Unit 9
+contact | Soy Carmen. Vivo en la calle Olmo 12. ¿Cuándo llega la cotización? | name=Carmen at=Calle Olmo 12 news
+contact | I'm Omar, I live at 19 Pine Rd. When would I get the quote? | name=Omar at=19 Pine Rd news
+contact | Can I give you my email instead? | ?unknown
+quoted | Looks good. When can you start? | accept ?dates
+quoted | Thanks for the quote. It's more than I expected. Is there any way to bring it down? | discount
+quoted | Ok I talked to my husband. He wants to add the garage. | (Garage)
+quoted | Great price! Let's do it. Do I need to move my furniture? | accept ?furniture
+quoted | Hmm. I got another quote for $1,100. Can you match it? | discount:$1100
+quoted | Gracias por la cotización. La reviso con mi esposa y te aviso. | later
+quoted | Perfecto. ¿Qué días tienen libres? | accept ?dates
+quoted | No gracias. Ya encontré a alguien. | decline
+quoted | Does this include two coats? If so, yes. | accept ?paint
+quoted | Está bien. Pero quita los techos. | ceilings-
+quoted | We're ready. My neighbor may want a quote too. | accept
+quoted | not yet. waiting on my landlord | later
+quoted | Can I pay half now and half later? | ?payment
+quoted | I don't need the ceilings. The rest is fine. | ceilings-
+quoted | Sounds great, thank you! I'll wait for the dates. | accept
+quoted | Let me check with my bank. I should know by Thursday. | later
+quoted | Me parece bien. ¿Cómo seguimos? | accept
+days | The 9th is perfect. Thank you so much! | slot:3
+days | El viernes. ¿Tengo que estar en casa? | slot:2 ?home
+days | I work during the week. Saturday? | slot:3
+days | Wednesday is too soon. What about the week after? | when>01-11
+days | Ninguno me sirve. ¿Tienen algo en febrero? | when>02-01
+days | Thanks. Let me ask my wife which day is better. | later
+days | Any day is fine. The sooner the better. | slot:1
+booked | Hi, it's Dana. Something came up. Can we do another day? | name=Dana move
+booked | Perfect, thank you! Do I need to buy the paint? | ?paint
+booked | Is it ok if I'm not home? My son will be there. | ?home
+booked | Se me complicó el viernes. ¿Puede ser el lunes? | move when:1
+done | Hi! Everything looks great. One question: how do I pay? | ?payment
+done | The bedroom looks amazing but they missed a spot in the closet. | person:complaint
+done | Paid! Thanks so much, we love it. | paid
+done | Todo quedó muy bien. Ya les transferí. | paid
+done | Thanks! Could you also quote my sister's house? | whole

@@ -74,7 +74,7 @@ export function dateIn(plain: string, now: Ms, zone: string): { at?: Ms; weekday
 
   const weekday = DAY_WORDS.findIndex((rule) => rule.test(text));
   const nextMonday = ((8 - today.weekday) % 7) || 7;
-  if (/\bnext week\b|\b(?:la )?(?:proxima|otra|siguiente) semana\b|\bsemana (?:que viene|proxima|siguiente)\b/.test(text)) return { at: after(nextMonday), ...(weekday < 0 ? {} : { weekday }) };
+  if (/\bnext week\b|\b(?:the )?(?:week after|following week)\b|\b(?:la )?(?:proxima|otra|siguiente) semana\b|\bsemana (?:que viene|proxima|siguiente)\b/.test(text)) return { at: after(nextMonday), ...(weekday < 0 ? {} : { weekday }) };
   const weeks = /\bin (?:about )?(two|three|four|2|3|4|a couple of) weeks\b|\ben (dos|tres|cuatro|2|3|4) semanas\b/.exec(text);
   if (weeks) return { at: after({ two: 2, dos: 2, '2': 2, 'a couple of': 2, three: 3, tres: 3, '3': 3 }[weeks[1] ?? weeks[2] ?? ''] === 3 ? 21 : (weeks[1] ?? weeks[2] ?? '').match(/four|cuatro|4/) ? 28 : 14) };
   if (/\bnext month\b|\b(?:el )?(?:proximo|siguiente|otro) mes\b|\bmes que viene\b/.test(text)) return { at: moment(zone, today.y, today.m + 1, 1) };
