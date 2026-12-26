@@ -32,6 +32,8 @@ const WORDS = {
   last: ['Last change', 'Último cambio'],
   noJobs: ['No job here', 'Aquí no hay trabajos'],
   noJobsHint: ['Try another word, or look at all of them.', 'Prueba con otra palabra, o mira todos.'],
+  firstJob: ['No jobs yet', 'Todavía no hay trabajos'],
+  firstJobHint: ['When a customer writes, the job appears here.', 'Cuando un cliente escriba, el trabajo aparece aquí.'],
   seeAll: ['See all the jobs', 'Ver todos los trabajos'],
   newCustomerName: ['New customer', 'Cliente nuevo'],
   more: ['Show more', 'Mostrar más'],
@@ -114,6 +116,7 @@ const WORDS = {
   bringBack: ['Bring it back', 'Restablecer'],
   tryNow: ['Try it now', 'Probar ahora'],
   leave: ['Leave', 'Salir'],
+  loading: ['Opening the company', 'Abriendo la empresa'],
   noLine: ['No connection with the server. What you see may be old. It tries again on its own.', 'Sin conexión con el servidor. Lo que ves puede ser viejo. Se vuelve a intentar solo.'],
 
   // Log

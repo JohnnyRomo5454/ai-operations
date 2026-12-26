@@ -9,7 +9,7 @@ import { usageOf } from './usage.ts';
 
 const ORDER: ServiceId[] = ['messages', 'ai', 'calendar', 'payments', 'alerts'];
 
-/** The services of other companies that the agents need. Any of them can fail, and here it is seen what happens then. */
+/** The services that the agents need. Any of them can fail, and here it is seen what happens then. */
 export function Connections(): ReactNode {
   const desk = useDesk();
   const demo = useDemo();
@@ -25,9 +25,10 @@ export function Connections(): ReactNode {
   const waiting = (service: ServiceId): number => [...desk.state.jobs.values()].filter((job) => { const ball = ballOf(job, desk.state, desk.now()); return ball.with === 'service' && ball.service === service; }).length;
 
   return (
-    <div className="screen connections">
+    // With everything working there is nothing to press here, and with a keyboard it also has to move.
+    <div className="screen connections" {...(demo ? {} : { tabIndex: 0, role: 'region', 'aria-label': t('connections') })}>
       <header className="title"><h1>{t('connections')}</h1></header>
-      <p className="lead">{L('These services belong to other companies, and one day they fail. The agents try three times, then wait, tell the customer the truth, and carry on by themselves when the service is back.', 'Estos servicios son de otras empresas, y algún día fallan. Los agentes intentan tres veces, luego esperan, le dicen la verdad al cliente y siguen solos cuando el servicio vuelve.')}{demo && ` ${L('Cut one off and see.', 'Corta uno y míralo.')}`}</p>
+      <p className="lead">{L('The agents need these services, and one day one of them fails. They try three times, then wait, tell the customer the truth, and carry on by themselves when it’s back.', 'Los agentes necesitan estos servicios, y algún día uno falla. Intentan tres veces, luego esperan, le dicen la verdad al cliente y siguen solos cuando vuelve.')}{demo && ` ${L('Cut one off and see.', 'Corta uno y míralo.')}`}</p>
       <table className="list services">
         <thead><tr><th scope="col">{t('usedFor')}</th><th scope="col">{t('state')}</th><th scope="col" className="number">{t('callsToday')}</th><th scope="col" className="number">{t('failed')}</th><th scope="col" className="number">{t('repeated')}</th><th scope="col"><span className="hidden">{t(demo ? 'cutOff' : 'tryNow')}</span></th></tr></thead>
         <tbody>

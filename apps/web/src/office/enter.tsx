@@ -24,7 +24,7 @@ export function Enter({ lang, onEnter }: { lang: Lang; onEnter: () => void }): R
       <form onSubmit={(event) => void enter(event)}>
         <h1>{L('AI operations center', 'Centro de operaciones con IA')}</h1>
         <label className="field" htmlFor={id}>{L('Password', 'Contraseña')}</label>
-        <input id={id} type="password" autoComplete="current-password" value={password} aria-invalid={problem ? true : undefined} aria-describedby={`${id}-problem`} onChange={(event) => { setPassword(event.target.value); setProblem(''); }} />
+        <input id={id} type="password" autoFocus autoComplete="current-password" value={password} aria-invalid={problem ? true : undefined} aria-describedby={`${id}-problem`} onChange={(event) => { setPassword(event.target.value); setProblem(''); }} />
         <p className="error" role="alert" id={`${id}-problem`}>{problem}</p>
         <Button kind="main" type="submit" disabled={busy || !password}>{L('Enter', 'Entrar')}</Button>
       </form>

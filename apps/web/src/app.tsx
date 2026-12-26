@@ -64,12 +64,16 @@ export function App({ office }: { office?: Office }): ReactNode {
         <div className="app">
           <Nav lang={lang} at={place.screen} waiting={waiting} />
           <main ref={main} id="main" tabIndex={-1}>
-            {place.screen === 'jobs' && <Jobs />}
-            {place.screen === 'job' && <JobScreen id={place.id} />}
-            {place.screen === 'needs' && <Needs />}
-            {place.screen === 'agents' && <Agents />}
-            {place.screen === 'connections' && <Connections />}
-            {place.screen === 'log' && <Log />}
+            {office && !office.ready ? <p className="screen" role="status"><Dots />{word('loading', lang)}</p> : (
+              <>
+                {place.screen === 'jobs' && <Jobs />}
+                {place.screen === 'job' && <JobScreen id={place.id} />}
+                {place.screen === 'needs' && <Needs />}
+                {place.screen === 'agents' && <Agents />}
+                {place.screen === 'connections' && <Connections />}
+                {place.screen === 'log' && <Log />}
+              </>
+            )}
           </main>
           {demo?.off && <div className="blackout" role="alert"><div><h2>{word('machineOff', lang)}</h2><p>{word('machineOffHint', lang)}</p></div></div>}
         </div>
@@ -104,7 +108,7 @@ function Top({ lang, office }: { lang: Lang; office?: Office }): ReactNode {
   const { place } = useRoute();
   const t = (key: Parameters<typeof word>[0]): string => word(key, lang);
   return (
-    <header className="top">
+    <header className={`top ${office ? 'own' : ''}`}>
       <p className="brand"><b>{t('product')}</b>{demo && <><a href={`${HOME}#${lang}`}>{t('by')}</a><span>{t('invented')}</span></>}</p>
       {demo && <DemoClock demo={demo} lang={lang} />}
       <div className="langs" role="group" aria-label={t('language')}>

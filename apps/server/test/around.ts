@@ -9,9 +9,10 @@ import { larkmereWords } from '../../../companies/larkmere.words.ts';
 import { signature } from '../src/messages.ts';
 import { openOffice, type Around, type Office } from '../src/open.ts';
 import type { Settings } from '../src/settings.ts';
+import { PASSWORD, SECRET } from './machine.ts';
 
-export const PASSWORD = 'correct-horse-battery';
-export const SECRET = 'a-secret-of-forty-characters-for-tests-1';
+export { PASSWORD, SECRET };
+
 export const TOKEN = '123456:a-false-token-of-telegram';
 export const OWNER = '7001';
 /** Tuesday, January 5, 2027, 10:00 in the morning of the company. */

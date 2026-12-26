@@ -47,7 +47,7 @@ export function Jobs(): ReactNode {
           </button>
         ))}
       </div>
-      {shown.length === 0 ? (
+      {list.length === 0 ? <Empty title={t('firstJob')}><p>{t('firstJobHint')}</p></Empty> : shown.length === 0 ? (
         <Empty title={t('noJobs')}><p>{t('noJobsHint')}</p><Button onClick={() => { setQuery(''); setGroup('all'); }}>{t('seeAll')}</Button></Empty>
       ) : (
         <table className="list">
