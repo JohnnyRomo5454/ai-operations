@@ -3,7 +3,7 @@ import { copyFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { gateway, machine, PASSWORD, type Gateway, type Machine } from '../apps/server/test/machine.ts';
-import { barriers, listen, outside } from './story.ts';
+import { barriers, listen, outside, touching } from './story.ts';
 
 /* The real server, in its own process, and a browser in front of it. Each test has its own company. */
 
@@ -158,13 +158,14 @@ office('every screen of the server, on a computer and on a phone', async ({ page
   await company.server.hears(DANA, 'Can you paint 3 bedrooms, ceilings too? Dana Whitfield, 48 Alder Street', 'a');
   await company.server.hears('+15550143', 'Do you paint metal roofs?', 'b');
   await expect(page.getByRole('link', { name: 'Dana Whitfield' })).toBeVisible();
-  for (const [width, height] of [[1440, 900], [390, 844], [320, 568], [844, 390], [2560, 1440]] as const) {
+  for (const [width, height] of [[1440, 900], [390, 844], [320, 568], [600, 960], [640, 360], [721, 900], [844, 390], [1140, 800], [2560, 1440]] as const) {
     await page.setViewportSize({ width, height });
     for (const hash of ['#en', '#es/needs', '#es/agents', '#en/connections', '#es/log', '#es/job/J-1001']) {
       await page.goto(`${company.server.base}/${hash}`);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       await page.waitForTimeout(400);
       expect(await outside(page), `${hash} ${width}`).toEqual([]);
+      expect(await touching(page), `${hash} ${width}`).toEqual([]);
       if (width === 1440 || width === 390) expect(await barriers(page), `${hash} ${width}`).toEqual([]);
     }
   }
