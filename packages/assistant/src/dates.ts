@@ -44,8 +44,8 @@ const DAY_WORDS: readonly RegExp[] = [/\bsun(?:day)?s?\b|\bdomingos?\b/, /\bmon(
 const MONTH_WORDS = /\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|enero|febrero|marzo|abril|mayo|junio|julio|agosto|sep?tiembre|octubre|noviembre|diciembre)\b/;
 const MONTH_KEYS = ['jan|ene', 'feb', 'mar', 'apr|abr', 'may', 'jun', 'jul', 'aug|ago', 'sep|set', 'oct', 'nov', 'dec|dic'];
 
-/** A day in what they wrote. `at` is the start of that day; with only a weekday, any week is good. */
-export function dateIn(plain: string, now: Ms, zone: string): { at?: Ms; weekday?: number } | null {
+/** A day in what they wrote. `at` is the start of that day, `exact` if they named it; with only a weekday, any week is good. */
+export function dateIn(plain: string, now: Ms, zone: string): { at?: Ms; weekday?: number; exact?: boolean } | null {
   const today = local(now, zone);
   const text = plain.replace(/\b(?:por|en|de|a) la manana\b/g, ' ').replace(/\bmar\b(?! \d)/g, ' ');
   const after = (days: number): Ms => dayAt(now, zone, days, 0);
@@ -55,15 +55,16 @@ export function dateIn(plain: string, now: Ms, zone: string): { at?: Ms; weekday
   if (month && (month[0] !== 'may' || /\bmay \d|\d(?:st|nd|rd|th)? (?:of )?may\b|\bin may\b/.test(text))) {
     const m = MONTH_KEYS.findIndex((keys) => new RegExp(`^(?:${keys})`).test(month[0])) + 1;
     const near = text.slice(Math.max(0, month.index - 12), month.index + month[0].length + 8);
-    const day = Number(/\b(\d{1,2})(?:st|nd|rd|th)?\b/.exec(near)?.[1] ?? 1);
+    const said = /\b(\d{1,2})(?:st|nd|rd|th)?\b/.exec(near)?.[1];
+    const day = Number(said ?? 1);
     if (m > 0 && day >= 1 && day <= 31) {
       const at = moment(zone, today.y, m, day);
-      return { at: at < now - DAY ? moment(zone, today.y + 1, m, day) : at };
+      return { at: at < now - DAY ? moment(zone, today.y + 1, m, day) : at, exact: said !== undefined };
     }
   }
-  if (/\bday after tomorrow\b|\bpasado manana\b/.test(text)) return { at: after(2) };
-  if (/\btomorrow\b|\bmanana\b/.test(text)) return { at: after(1) };
-  if (/\btoday\b|\bhoy\b/.test(text)) return { at: after(0) };
+  if (/\bday after tomorrow\b|\bpasado manana\b/.test(text)) return { at: after(2), exact: true };
+  if (/\btomorrow\b|\bmanana\b/.test(text)) return { at: after(1), exact: true };
+  if (/\btoday\b|\bhoy\b/.test(text)) return { at: after(0), exact: true };
 
   const weekday = DAY_WORDS.findIndex((rule) => rule.test(text));
   const nextMonday = ((8 - today.weekday) % 7) || 7;
@@ -78,7 +79,7 @@ export function dateIn(plain: string, now: Ms, zone: string): { at?: Ms; weekday
   const n = Number(day?.[1] ?? day?.[2]);
   if (n >= 1 && n <= 31) {
     const at = moment(zone, today.y, today.m, n);
-    return { at: at < now - DAY ? moment(zone, today.y, today.m + 1, n) : at };
+    return { at: at < now - DAY ? moment(zone, today.y, today.m + 1, n) : at, exact: true };
   }
   return null;
 }

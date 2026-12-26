@@ -28,6 +28,8 @@ export type World = {
   /** What the customer has received, as the codes of its lines. */
   heard(from?: string): string[];
   facts(from?: string): string[];
+  /** Everything that the agents said, before it had words. */
+  lines(from?: string): Line[];
   /** The machine is turned off and on again. */
   restart(): Promise<void>;
 };
@@ -46,6 +48,7 @@ export async function world(change: Partial<Options> = {}, start: Ms = TUESDAY, 
   w.job = (from = PHONE) => [...w.engine.state.jobs.values()].find(({ phone }) => phone === from) ?? fail(`No job of ${from}`);
   w.heard = (from = PHONE) => (w.box.phones.get(from) ?? []).filter(({ mine }) => !mine).map(({ text }) => text);
   w.facts = (from = PHONE) => w.job(from).log.map(({ type }) => type);
+  w.lines = (from = PHONE) => w.job(from).log.flatMap((event) => (event.type === 'said' ? event.lines : []));
   w.write = async (text, from = PHONE) => {
     await w.engine.receive({ from, text, external: `in-${++external}`, lang: 'en' });
     w.now += 1_500;

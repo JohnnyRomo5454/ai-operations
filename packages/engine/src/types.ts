@@ -105,7 +105,7 @@ export type Ask =
   | { k: 'decline' }
   | { k: 'slot'; start: Ms }
   /** Another moment than the ones they were given. */
-  | { k: 'when'; from?: Ms; weekday?: number }
+  | { k: 'when'; from?: Ms; weekday?: number; /** They named that day, and not only from when. */ exact?: boolean }
   | { k: 'move' }
   | { k: 'cancel' }
   | { k: 'stop' }
@@ -151,7 +151,7 @@ export type Line =
   | { say: 'still_checking' }
   | { say: 'quote'; version: number; total: Cents; want: Want; until: Ms; changed?: boolean }
   | { say: 'quote_again'; version: number }
-  | { say: 'times'; days: number; slots: Slot[]; full?: boolean; first?: boolean }
+  | { say: 'times'; days: number; slots: Slot[]; full?: boolean; first?: boolean; /** The day that they named is free, and it is the only one. */ yes?: boolean }
   | { say: 'booked'; slot: Slot }
   | { say: 'taken'; slots: Slot[] }
   | { say: 'moving' }
@@ -279,7 +279,7 @@ export type Job = {
   /** The times that the customer has in front. */
   slots: Slot[];
   /** They do not want those: look from here on. */
-  after?: { from?: Ms; weekday?: number };
+  after?: { from?: Ms; weekday?: number; exact?: boolean };
   visit?: Visit;
   /** The visit has to leave the calendar, to find another day or to end. */
   leaving?: 'move' | 'cancel';
@@ -316,7 +316,7 @@ export type Fact =
   | { type: 'settled'; decision: string; settlement: Settlement }
   | { type: 'accepted'; version: number }
   | { type: 'times'; slots: Slot[] }
-  | { type: 'other_times'; from?: Ms; weekday?: number }
+  | { type: 'other_times'; from?: Ms; weekday?: number; exact?: boolean }
   | { type: 'chose'; slot: Slot }
   | { type: 'booked'; ref: string; repeated?: boolean }
   | { type: 'taken'; slot: Slot }

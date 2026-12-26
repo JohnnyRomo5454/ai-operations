@@ -184,7 +184,7 @@ function change(job: Job, event: Event, state: State): Job {
 
     case 'other_times':
       job.slots = [];
-      job.after = { from: event.from, weekday: event.weekday };
+      job.after = { from: event.from, weekday: event.weekday, exact: event.exact };
       return job;
 
     case 'chose':

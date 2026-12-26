@@ -1,4 +1,4 @@
-import { dayAt, local, ServiceError, type Alert, type Card, type Company, type Event, type Lang, type Ms, type ReadInput, type Reading, type ServiceId, type Services, type Slot, type Store } from '@operations/engine';
+import { freeCrew, freeSlots, ServiceError, type Alert, type Card, type Company, type Event, type Lang, type Ms, type ReadInput, type Reading, type ServiceId, type Services, type Slot, type Store } from '@operations/engine';
 
 export type Bubble = { key: string; at: Ms; mine: boolean; text: string; alt?: Partial<Record<Lang, string>>; card?: Card };
 export type Meter = { calls: number; failed: number; repeated: number; last?: Ms };
@@ -75,11 +75,11 @@ export class Sandbox {
       }),
     },
     calendar: {
-      free: (search) => this.#ask('calendar', () => this.#free(search)),
+      free: (search) => this.#ask('calendar', () => freeSlots(this.#options.company, [...this.bookings.values()], search)),
       book: ({ key, slot }) => this.#once('calendar', key, () => {
         const known = this.bookings.get(key);
         if (known) return { ref: known.ref, repeated: true };
-        const crew = this.#crew(slot);
+        const crew = freeCrew(slot, [...this.bookings.values()], this.#options.company.crews);
         if (crew === null) return { taken: true };
         const ref = `CAL-${this.#ref++}`;
         this.bookings.set(key, { ref, slot, crew });
@@ -125,41 +125,6 @@ export class Sandbox {
     if (result && typeof result === 'object' && 'repeated' in result && result.repeated) this.meters[service].repeated += 1;
     await this.afterDoing?.(service, key);
     return result;
-  }
-
-  /** The crew that has all those days free. */
-  #crew(slot: Slot): number | null {
-    for (let crew = 0; crew < this.#options.company.crews; crew++) if (![...this.bookings.values()].some((booking) => booking.crew === crew && booking.slot.start < slot.end && slot.start < booking.slot.end)) return crew;
-    return null;
-  }
-
-  #free({ days, from, weekday }: { days: number; from: Ms; weekday?: number }): Slot[] {
-    const { company } = this.#options;
-    const zone = company.timeZone;
-    const found: Slot[] = [];
-    const other: Slot[] = [];
-    // Always from the next day on, and at most in the next three months.
-    for (let day = 1; day <= 90 && found.length < 3; day++) {
-      const start = dayAt(from, zone, day, company.open);
-      if (!company.days.includes(local(start, zone).weekday)) continue;
-      const slot = { start, end: this.#end(start, days) };
-      if (this.#crew(slot) === null) continue;
-      if (weekday === undefined || local(start, zone).weekday === weekday) found.push(slot);
-      else if (other.length < 3) other.push(slot);
-    }
-    return found.length > 0 ? found : other;
-  }
-
-  /** The work skips the days when nobody works. */
-  #end(start: Ms, days: number): Ms {
-    const { company } = this.#options;
-    let left = days - 1;
-    let day = 0;
-    while (left > 0) {
-      day += 1;
-      if (company.days.includes(local(dayAt(start, company.timeZone, day, 12), company.timeZone).weekday)) left -= 1;
-    }
-    return dayAt(start, company.timeZone, day, company.close);
   }
 }
 

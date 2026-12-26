@@ -10,6 +10,7 @@ export type Services = {
   ai: { read(input: ReadInput): Promise<Reading> };
   messages: { send(message: { key: string; to: string; text: string; lang: Lang; job: Job; message: Message }): Promise<Receipt> };
   calendar: {
+    /** Days when a crew is free to start, from `from` on. The first ones, or the first ones of that day of the week. */
     free(search: { days: number; from: Ms; weekday?: number }): Promise<Slot[]>;
     book(visit: { key: string; slot: Slot; title: string; address: string }): Promise<Receipt | { taken: true }>;
     cancel(visit: { key: string; ref: string }): Promise<void>;

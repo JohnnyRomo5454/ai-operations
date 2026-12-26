@@ -3,14 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "The same operations center for a real company: a database, sign-in, incoming messages and alerts.",
+  "description": "The same engine on a server: a database, the owner's sign-in, messages in and out, alerts on Telegram and a real model.",
   "license": "UNLICENSED",
   "scripts": {
-    "start": "node src/main.ts"
+    "start": "node --disable-warning=ExperimentalWarning --env-file-if-exists=../../.env src/main.ts"
   },
   "dependencies": {
     "@operations/assistant": "*",
-    "@operations/engine": "*",
-    "@operations/sandbox": "*"
+    "@operations/engine": "*"
   }
 }

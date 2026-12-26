@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DAY, HOUR, local } from '@operations/engine';
+import { DAY, dayAt, HOUR, local } from '@operations/engine';
 import { asks, booked, pending, quoted, says, WHO, want, world, ZONE } from './world.ts';
 
 describe('from the first message to the payment', () => {
@@ -267,6 +267,28 @@ describe('what a customer can ask for at any time', () => {
     expect(w.box.bookings.size).toBe(1);
   });
 
+  it('a day of the calendar: that one if it is free, and the closest ones if it is not', async () => {
+    const w = await quoted();
+    await w.engine.settle(pending(w), { how: 'approve' });
+    await w.engine.run();
+    await w.tap({ k: 'accept', version: 1 });
+    const zone = w.engine.state.company.timeZone;
+    // A Tuesday, two weeks ahead.
+    let day = dayAt(w.now, zone, 12, 0);
+    while (local(day, zone).weekday !== 2) day = dayAt(day, zone, 1, 0);
+    await w.write(asks({ k: 'when', from: day, exact: true }));
+    expect(w.job().slots.map(({ start }) => start)).toEqual([dayAt(day, zone, 0, 8)]);
+    expect(w.lines().at(-1)).toMatchObject({ say: 'times', yes: true, full: false });
+    // The Sunday before it: nobody works, so the next ones are offered, and it says so.
+    const sunday = dayAt(day, zone, -2, 0);
+    await w.write(asks({ k: 'when', from: sunday, exact: true }));
+    expect(w.job().slots[0]?.start).toBe(dayAt(sunday, zone, 1, 8));
+    expect(w.job().slots.length).toBe(3);
+    expect(w.lines().at(-1)).toMatchObject({ say: 'times', full: true });
+    // "In the week of the 12th" is not a day: it begins to look there, without saying that something is not free.
+    await w.write(asks({ k: 'when', from: sunday }));
+    expect(w.lines().at(-1)).toMatchObject({ say: 'times', full: false });
+  });
   it('to cancel: by themselves until the day before, and then with a person', async () => {
     const early = await booked();
     await early.write(asks({ k: 'cancel' }));

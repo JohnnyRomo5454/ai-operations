@@ -4,7 +4,7 @@ import { AGENTS, awake, hours, PROBE, REMINDERS, RETRY, type Act } from './rules
 import { ServiceError, type Alert, type Services, type Store, type Summary } from './services.ts';
 import { apply, emptyState } from './state.ts';
 import { workDays } from './trade.ts';
-import { dayAt } from './zone.ts';
+import { dayAt, daysBetween, local } from './zone.ts';
 import type { AgentId, Ask, Both, Card, Cents, Closed, Company, Decision, Event, Fact, Job, Lang, Line, Message, Ms, Rules, ServiceId, Settlement, State, Tap, Topic, Who } from './types.ts';
 
 /** Puts words to what has to be said. */
@@ -106,14 +106,14 @@ export class Engine {
     return result;
   }
 
-  /** A payment that the bank confirmed. */
-  async pay(payment: { external: string; number: number; amount: Cents }): Promise<boolean> {
+  /** A payment that the bank confirmed, or that the owner saw arrive. */
+  async pay(payment: { external: string; number: number; amount: Cents; by?: 'customer' | 'owner' }): Promise<boolean> {
     return this.#commit(() => {
       const job = this.state.jobs.get(this.#invoices.get(payment.number) ?? '');
       if (!job?.invoice) return [];
       if (this.state.seen.has(payment.external) || job.paid !== undefined) return [{ job: job.id, by: 'system', fact: { type: 'paid_again', external: payment.external } }];
       if (payment.amount !== job.invoice.total) return [this.#ask(job.id, { kind: 'person', by: 'billing', why: 'amount' })];
-      return [{ job: job.id, by: 'customer', fact: { type: 'paid', external: payment.external, amount: payment.amount } }];
+      return [{ job: job.id, by: payment.by ?? 'customer', fact: { type: 'paid', external: payment.external, amount: payment.amount } }];
     });
   }
 
@@ -339,13 +339,17 @@ export class Engine {
         const days = workDays(job.want, company);
         const { after } = job;
         return call(
-          () => services.calendar.free({ days, from: Math.max(this.#options.now(), after?.from ?? 0), weekday: after?.weekday }),
-          (slots, now) => {
+          // Nobody starts today: the crews leave early in the morning.
+          () => services.calendar.free({ days, from: Math.max(dayAt(this.#options.now(), company.timeZone, 1, 0), after?.from ?? 0), weekday: after?.weekday }),
+          (free, now) => {
+            let slots = free;
             if (slots.length === 0) return [this.#ask(now.id, { kind: 'person', by, why: 'no_times' }), this.#said(now, by, [{ say: 'person', why: 'no_times' }])];
             const lost = now.log.findLast(({ type }) => type === 'times' || type === 'taken')?.type === 'taken';
             const first = !now.log.some(({ type }) => type === 'times');
-            const full = after?.weekday !== undefined && !slots.some(({ start }) => new Date(dayAt(start, company.timeZone, 0, 12)).getUTCDay() === after.weekday);
-            return [{ type: 'times', slots }, this.#said(now, by, [lost ? { say: 'taken', slots } : { say: 'times', days, slots, full, first }], { kind: 'times', slots })];
+            const named = after?.exact && after.from !== undefined ? slots.find(({ start }) => daysBetween(after.from ?? 0, start, company.timeZone) === 0) : undefined;
+            if (named) slots = [named];
+            const full = !named && (after?.exact === true || (after?.weekday !== undefined && !slots.some(({ start }) => local(start, company.timeZone).weekday === after.weekday)));
+            return [{ type: 'times', slots }, this.#said(now, by, [lost ? { say: 'taken', slots } : { say: 'times', days, slots, full, first, yes: named !== undefined }], { kind: 'times', slots })];
           },
         );
       }

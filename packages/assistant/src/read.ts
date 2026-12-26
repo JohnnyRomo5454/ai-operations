@@ -158,6 +158,7 @@ export function makeReader(words: Words): (input: ReadInput) => Reading {
       const slot = /\b(?:do|does|are|can|could|trabajan|abren|pueden)\b/.test(bare) && ASKING.test(bare) && topicOf(plain, words, false) === 'hours' ? null : slotIn(plain, bare, job.slots, now, company.timeZone);
       if (slot) add(slot);
       else if (OTHER_TIME.test(plain) || MOVE.test(plain)) add({ k: 'when' });
+      else if (yes && job.slots.length === 1 && job.slots[0]) add({ k: 'slot', start: job.slots[0].start });
       else if (yes && !THANKS.test(plain)) add({ k: 'when' });
     } else if (job.visit && !job.done && !person) {
       if (CANCEL.test(plain)) add({ k: 'cancel' });
@@ -165,7 +166,7 @@ export function makeReader(words: Words): (input: ReadInput) => Reading {
       else if (MOVE.test(plain) || OTHER_TIME.test(plain)) {
         const when = dateIn(plain, now, company.timeZone);
         add({ k: 'move' });
-        if (when) add({ k: 'when', ...(when.weekday === undefined ? { from: when.at } : { weekday: when.weekday, from: when.at }) });
+        if (when) add({ k: 'when', ...(when.weekday === undefined ? { from: when.at, exact: when.exact } : { weekday: when.weekday, from: when.at }) });
       }
     } else if (CANCEL.test(plain) && !/\bpolicy\b|\bpolitica\b|\bif i\b|\bsi cancelo\b/.test(plain)) add({ k: 'cancel' });
 
@@ -394,7 +395,7 @@ function slotIn(plain: string, bare: string, slots: readonly Slot[], now: Ms, zo
   if (when) {
     const same = slots.find(({ start }) => (when.at !== undefined && daysBetween(when.at, start, zone) === 0) || (when.at === undefined && when.weekday !== undefined && local(start, zone).weekday === when.weekday));
     if (same) return { k: 'slot', start: same.start };
-    return { k: 'when', ...(when.weekday === undefined ? {} : { weekday: when.weekday }), ...(when.at === undefined ? {} : { from: when.at }) };
+    return { k: 'when', ...(when.weekday === undefined ? {} : { weekday: when.weekday }), ...(when.at === undefined ? {} : { from: when.at }), ...(when.exact ? { exact: true } : {}) };
   }
   if (OTHER_TIME.test(plain)) return { k: 'when' };
   for (const [index, rule] of ORDINAL.entries()) {

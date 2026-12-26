@@ -74,13 +74,13 @@ export function respond(job: Job, state: State, now: Ms): Answer {
     if (visit && !early) return person('late_change');
     if (visit) {
       const when = find('when');
-      facts.push({ type: 'leave', why: 'move' }, { type: 'other_times', from: when?.from, weekday: when?.weekday });
+      facts.push({ type: 'leave', why: 'move' }, { type: 'other_times', from: when?.from, weekday: when?.weekday, exact: when?.exact });
       lines.push({ say: 'moving' });
     } else if (signed) facts.push({ type: 'other_times' });
   } else if (find('when') && signed && !visit) {
     const when = find('when');
     if (when?.from === undefined && when?.weekday === undefined && slots.length > 0) lines.push({ say: 'which_day' });
-    else facts.push({ type: 'other_times', from: when?.from, weekday: when?.weekday });
+    else facts.push({ type: 'other_times', from: when?.from, weekday: when?.weekday, exact: when?.exact });
   }
 
   const slot = find('slot');

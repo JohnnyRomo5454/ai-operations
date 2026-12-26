@@ -2,6 +2,7 @@ export * from './types.ts';
 export * from './money.ts';
 export * from './zone.ts';
 export * from './trade.ts';
+export * from './crews.ts';
 export { AGENTS, GIVE_UP, may, needsOwner, REMINDERS, RETRY, awake, type Act } from './rules.ts';
 export { contact, next, question, type Step } from './next.ts';
 export { CHOICES, settleReading } from './respond.ts';
