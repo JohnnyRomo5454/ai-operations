@@ -1,4 +1,5 @@
-export { makeReader, type Words } from './read.ts';
+export { makeReader } from './read.ts';
+export { type Words } from './work.ts';
 export { atHour, clock, dateIn, dayAndMonth, longDate, oldDate, shortDate, weekdayName } from './dates.ts';
 export { addressIn, nameIn } from './contact.ts';
 export { corrected, languageOf, norm, number } from './text.ts';
