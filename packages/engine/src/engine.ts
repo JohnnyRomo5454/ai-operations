@@ -158,7 +158,8 @@ export class Engine {
         const drafts: Draft[] = [{ job: job.id, by: 'owner', fact: { type: 'settled', decision: id, settlement } }];
         for (const fact of facts) drafts.push({ job: job.id, by: 'owner', fact });
         if (own) drafts.push({ job: job.id, by: 'owner', fact: { type: 'said', id: this.#options.id(), text: own.trim().slice(0, 2_000), lines: [] } });
-        if (lines.length > 0) drafts.push(this.#said(job, decision.by, lines));
+        // With the conversation in the hands of a person, it is that person who says it.
+        if (lines.length > 0 && !job.hold) drafts.push(this.#said(job, decision.by, lines));
         if (settlement.how === 'answer' && settlement.keep && decision.question) {
           const text = settlement.text.trim();
           const name = decision.question;

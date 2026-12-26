@@ -168,7 +168,7 @@ address | 48 Alder | at=48 Alder
 address | Calle 5 #12-34 | at=Calle 5 #12-34
 address | Oak Bay | unclear
 address | I'll tell you later | later
-checking | ok thanks | accept
+checking | ok thanks | thanks
 checking | how long will it take? | ?duration
 checking | yes go ahead | accept
 checking | also add the kitchen | kitchen:1

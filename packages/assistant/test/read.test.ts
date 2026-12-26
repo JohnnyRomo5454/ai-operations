@@ -6,14 +6,14 @@ import { PLACES, reading, short } from './corpus.ts';
 const phrases = (file: string): [string, string, string][] =>
   readFileSync(new URL(`./phrases/${file}.txt`, import.meta.url), 'utf8').split('\n').filter((line) => line.trim() && !line.startsWith('#')).map((line) => line.split(' | ').map((part) => part.trim()) as [string, string, string]);
 
-describe.each(['common', 'fresh', 'fresh2'])('phrases: %s', (file) => {
+describe.each(['common', 'fresh', 'fresh2', 'fresh3'])('phrases: %s', (file) => {
   it.each(phrases(file))('%s | %s', (place, text, expected) => {
     expect(short(reading(place, text))).toBe(expected);
   });
 });
 
 describe('whatever they write', () => {
-  const all = [...phrases('common'), ...phrases('fresh'), ...phrases('fresh2')];
+  const all = ['common', 'fresh', 'fresh2', 'fresh3'].flatMap(phrases);
 
   it('it is the same in capitals, with spaces around and without the last sign', () => {
     // Names, addresses and what is not known keep the form that they had.

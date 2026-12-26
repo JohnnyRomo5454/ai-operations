@@ -1,0 +1,104 @@
+# The third time: only the second half of a conversation, that is where a mistake costs more. Also written before running them.
+# place | what they write | what it should understand
+quoted | ya pagué | paid
+quoted | ya no quiero | decline
+quoted | ya tengo pintor | decline
+quoted | ya lo hicieron otros | decline
+quoted | ya veremos | later
+quoted | ya te aviso | later
+quoted | ya, dale | accept
+quoted | ya no, gracias | decline
+quoted | ya | accept
+quoted | ya la vi, está muy caro | discount
+quoted | perdón, estaba de viaje. Sí, hagámoslo | accept
+quoted | sorry, I was out of town. Yes, let's go ahead | accept
+quoted | sorry for the late reply! yes please | accept
+quoted | hey, just saw this. let's do it | accept
+quoted | my wife says yes | accept
+quoted | mi esposa dice que sí | accept
+quoted | we talked about it and we want to go ahead | accept
+quoted | lo hablamos y queremos seguir | accept
+quoted | va, hagámoslo | accept
+quoted | adelante | accept
+quoted | go for it | accept
+quoted | book it | accept
+quoted | agéndalo | accept
+quoted | we're good to go | accept
+quoted | does that include taxes? | ?unknown
+quoted | ¿eso incluye impuestos? | ?unknown
+quoted | how many days will it take? | ?duration
+quoted | can you send me that by email? | ?unknown
+quoted | me la puedes mandar por correo? | ?unknown
+quoted | I'm still waiting for another quote | later
+quoted | estoy esperando otra cotización | later
+quoted | another company gave me $1,200 | discount:$1200
+quoted | otro pintor me cobra 1200 | discount:$1200
+quoted | can you match $1,300? | discount:$1300
+quoted | what if I only do two bedrooms? | bedroom:2
+quoted | y si solo son dos cuartos? | bedroom:2
+quoted | no, I meant four bedrooms | bedroom:4
+quoted | no, son cuatro cuartos | bedroom:4
+quoted | stop | stop
+quoted | no me escriban más | stop
+quoted | leave me alone | stop
+quoted | I changed my mind, I don't need it | decline
+quoted | ya no lo necesito | decline
+quoted | we decided to wait until summer | later
+quoted | vamos a esperar hasta el verano | later
+days | the friday one | slot:2
+days | el del viernes | slot:2
+days | mejor el sábado | slot:3
+days | saturday's perfect | slot:3
+days | can't do wednesday, friday works | slot:2
+days | el miércoles no puedo, el viernes sí | slot:2
+days | the last one | slot:3
+days | el último | slot:3
+days | cualquiera | slot:1
+days | any of those is fine | slot:1
+days | whichever is sooner | slot:1
+days | lo antes posible | slot:1
+days | none of those work | when
+days | ninguno me sirve | when
+days | do you have anything on thursday? | when:4
+days | tienen algo el jueves? | when:4
+days | what about next week? | when>01-11
+days | la próxima semana? | when>01-11
+days | I can only do mondays | when:1
+days | solo puedo los lunes | when:1
+days | the 6th | slot:1
+days | el 8 | slot:2
+days | friday morning | slot:2
+days | el viernes en la mañana | slot:2
+booked | what day was it? | visit
+booked | qué día era? | visit
+booked | I need to move it to friday | move when:5
+booked | puedo cambiarlo para el viernes? | move when:5
+booked | something came up, can we do another day? | move
+booked | me surgió algo, podemos otro día? | move
+booked | cancel please | cancel
+booked | tengo que cancelar | cancel
+booked | do I need to move the furniture? | ?furniture
+booked | tengo que mover los muebles? | ?furniture
+booked | can you also do the kitchen? | kitchen:1
+booked | también quiero la cocina | kitchen:1
+booked | nos vemos | fine
+booked | is it still on for tuesday? | visit
+booked | sigue en pie lo del martes? | visit
+booked | my dog will be home, is that ok? | ?pets
+booked | voy a tener a mi perro en casa, hay problema? | ?pets
+done | I just paid | paid
+done | acabo de pagar | paid
+done | ya pagué | paid
+done | ya les transferí | paid
+done | how can I pay? | ?payment
+done | a dónde transfiero? | ?payment
+done | te pago el viernes | later
+done | I'll pay tomorrow | later
+done | there's paint on my floor | person:damage
+done | dejaron pintura en el piso | person:damage
+done | one wall is missing a coat | person:complaint
+done | les faltó una pared | person:complaint
+done | great job, thank you! | thanks
+done | quedó hermoso, gracias! | thanks
+done | could you also paint my fence? it's 60 feet | fence:60
+done | quiero pintar otro cuarto | bedroom:1

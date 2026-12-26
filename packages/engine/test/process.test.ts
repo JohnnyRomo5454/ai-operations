@@ -77,6 +77,27 @@ describe('from the first message to the payment', () => {
   });
 });
 
+describe('two decisions of the same conversation', () => {
+  it('after taking the conversation with one, no agent writes because of the other', async () => {
+    const w = await quoted();
+    await w.engine.settle(pending(w), { how: 'approve' });
+    await w.engine.run();
+    await w.write(asks({ k: 'unknown', text: 'Do you paint murals?' }));
+    await w.write(asks({ k: 'discount', percent: 10 }));
+    const [question, discount] = w.job().open;
+    const before = w.heard().length;
+    await w.engine.settle(question?.id ?? '', { how: 'take' });
+    await w.engine.settle(discount?.id ?? '', { how: 'refuse' });
+    await w.engine.run();
+    expect(w.heard()).toHaveLength(before);
+    expect(w.job().open).toEqual([]);
+    await w.engine.write(w.job().id, 'We don’t paint murals, and that is our best price.');
+    await w.engine.giveBack(w.job().id);
+    await w.engine.run();
+    expect(w.heard()).toHaveLength(before + 1);
+  });
+});
+
 describe('somebody who already paid and writes again', () => {
   const paid = async (): Promise<World> => {
     const w = await booked();
