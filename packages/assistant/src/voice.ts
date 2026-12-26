@@ -60,11 +60,13 @@ const EN: Phrases = {
   times: ({ days: n, slots, full, first: isFirst, yes }, about) => yes ? `Yes, ${days(slots, about)} is free, ${hour(slots, about)}. Shall I book it?` : `${full ? 'That day isn’t free. The closest ones are' : isFirst ? `Great${named(about.job)}! It takes ${n === 1 ? 'one day' : `${n} days`} of work. The crew can start on` : 'The crew can also start on'} ${days(slots, about)}, ${hour(slots, about)}. Which day works for you?`,
   taken: ({ slots }, about) => `Somebody just took that day, sorry. The crew can start on ${days(slots, about)}, ${hour(slots, about)}. Which one works for you?`,
   booked: ({ slot }, { job, company, now }) => `You’re booked${named(job)}: ${longDate(slot.start, company.timeZone, 'en')}, ${atHour(slot.start, company.timeZone, 'en')}${job.address ? `, at ${job.address}` : ''}.${slot.start - now > 30 * HOUR ? ' I’ll write to you the day before.' : ''}`,
+  visit: ({ slot }, { job, company }) => `The crew comes on ${longDate(slot.start, company.timeZone, 'en')}, ${atHour(slot.start, company.timeZone, 'en')}${job.address ? `, to ${job.address}` : ''}.`,
   moving: () => 'Of course, let’s find another day.',
   which_day: () => 'Which day would you like? Tell me a day of the week, or a date, and I’ll look.',
   visit_soon: ({ slot }, { job, company }) => `${hi('Hi', job)}. A reminder: the crew arrives tomorrow, ${weekdayName(slot.start, company.timeZone, 'en')}, ${atHour(slot.start, company.timeZone, 'en')}. If something changes, tell me here.`,
   invoice: ({ number, total }, { job }) => `The work is done${named(job)}. This is invoice ${invoiceName(number)}, for ${money(total)}. You can pay it right here.`,
   paid: ({ total }, { job }) => `We got your payment of ${money(total)}. Thank you${named(job)}!`,
+  pay: ({ number, total }) => `You can pay invoice ${invoiceName(number)}, for ${money(total)}, right here.`,
   nudge: ({ about, last, number }, context) => {
     const { job, company } = context;
     const dear = hi('Hi', job);
@@ -95,11 +97,12 @@ const EN: Phrases = {
   not_ours: (_line, { company }) => company.notOurs.en,
   welcome: (_line, { job }) => `You’re welcome${named(job)}!`,
   how_can_i_help: (_line, about) => questionText('work', about),
-  later: ({ until }, { job, company }) => `Take your time${named(job)}.${until ? ` The quote is good until ${dayAndMonth(until, company.timeZone, 'en')}.` : ''} I’m here when you’re ready.`,
+  later: ({ until, pay }, { job, company }) => pay ? `No problem${named(job)}. You can pay it right here whenever you’re ready.` : `Take your time${named(job)}.${until ? ` The quote is good until ${dayAndMonth(until, company.timeZone, 'en')}.` : ''} I’m here when you’re ready.`,
   declined: () => 'No problem, and thanks for telling me. If you ever need us, just write here.',
   cancelled: () => 'Done, it’s cancelled. If you ever need us, just write here.',
   stopped: () => 'Done. You won’t get any more messages from us.',
   unclear: () => 'Sorry, I didn’t understand that.',
+  go_ahead: () => 'Would you like to go ahead with the quote, or change something?',
   service_down: ({ service }, { job }) => (service === 'ai' ? 'We got your message. We have a technical problem right now, so the answer will take a little longer.' : `Our calendar isn’t answering right now. ${job.visit ? 'I’ll confirm your day' : 'I’ll send you the free days'} as soon as it’s back.`),
 };
 
@@ -122,11 +125,13 @@ const ES: Phrases = {
   times: ({ days: n, slots, full, first: isFirst, yes }, about) => yes ? `Sí, ${days(slots, about)} está libre, ${hour(slots, about)} ¿Te lo agendo?` : `${full ? 'Ese día no está libre. Los más cercanos son' : isFirst ? `¡Perfecto${named(about.job)}! ${n === 1 ? 'Es un día' : `Son ${n} días`} de trabajo. El equipo puede empezar` : 'El equipo también puede empezar'} ${days(slots, about)}, ${hour(slots, about)} ¿Qué día te queda bien?`,
   taken: ({ slots }, about) => `Ese día se acaba de ocupar, disculpa. El equipo puede empezar ${days(slots, about)}, ${hour(slots, about)} ¿Cuál te queda bien?`,
   booked: ({ slot }, { job, company, now }) => `Quedó agendado${named(job)}: ${longDate(slot.start, company.timeZone, 'es')} ${atHour(slot.start, company.timeZone, 'es')}${job.address ? `, en ${job.address}.` : ''}${slot.start - now > 30 * HOUR ? ' Te escribo el día antes.' : ''}`,
+  visit: ({ slot }, { job, company }) => `El equipo va el ${longDate(slot.start, company.timeZone, 'es')} ${atHour(slot.start, company.timeZone, 'es')}${job.address ? `, a ${job.address}.` : ''}`,
   moving: () => 'Claro, busquemos otro día.',
   which_day: () => '¿Qué día te gustaría? Dime un día de la semana o una fecha, y lo busco.',
   visit_soon: ({ slot }, { job, company }) => `${hi('Hola', job)}. Te recuerdo que el equipo llega mañana, ${weekdayName(slot.start, company.timeZone, 'es')}, ${atHour(slot.start, company.timeZone, 'es')} Si algo cambia, dímelo por aquí.`,
   invoice: ({ number, total }, { job }) => `El trabajo está terminado${named(job)}. Esta es la factura ${invoiceName(number)}, por ${money(total)}. La puedes pagar aquí mismo.`,
   paid: ({ total }, { job }) => `Recibimos tu pago de ${money(total)}. ¡Gracias${named(job)}!`,
+  pay: ({ number, total }) => `La factura ${invoiceName(number)}, por ${money(total)}, la puedes pagar aquí mismo.`,
   nudge: ({ about, last, number }, context) => {
     const { job, company } = context;
     const dear = hi('Hola', job);
@@ -157,11 +162,12 @@ const ES: Phrases = {
   not_ours: (_line, { company }) => company.notOurs.es,
   welcome: (_line, { job }) => `¡Con gusto${named(job)}!`,
   how_can_i_help: (_line, about) => questionText('work', about),
-  later: ({ until }, { job, company }) => `Con calma${named(job)}.${until ? ` La cotización vale hasta el ${dayAndMonth(until, company.timeZone, 'es')}.` : ''} Aquí estoy cuando quieras seguir.`,
+  later: ({ until, pay }, { job, company }) => pay ? `No hay problema${named(job)}. La puedes pagar aquí mismo cuando quieras.` : `Con calma${named(job)}.${until ? ` La cotización vale hasta el ${dayAndMonth(until, company.timeZone, 'es')}.` : ''} Aquí estoy cuando quieras seguir.`,
   declined: () => 'No hay problema, y gracias por avisarme. Si un día nos necesitas, escribe por aquí.',
   cancelled: () => 'Listo, quedó cancelado. Si un día nos necesitas, escribe por aquí.',
   stopped: () => 'Listo. No te vamos a escribir más.',
   unclear: () => 'Disculpa, no te entendí.',
+  go_ahead: () => '¿Quieres seguir con la cotización, o cambiar algo?',
   service_down: ({ service }, { job }) => (service === 'ai' ? 'Recibimos tu mensaje. Ahora tenemos un problema técnico, así que la respuesta va a tardar un poco más.' : `Nuestra agenda no responde en este momento. ${job.visit ? 'Te confirmo tu día' : 'Te mando los días libres'} en cuanto vuelva.`),
 };
 

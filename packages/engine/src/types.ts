@@ -153,6 +153,8 @@ export type Line =
   | { say: 'quote_again'; version: number }
   | { say: 'times'; days: number; slots: Slot[]; full?: boolean; first?: boolean; /** The day that they named is free, and it is the only one. */ yes?: boolean }
   | { say: 'booked'; slot: Slot }
+  /** The date that they already have, when they ask for it. */
+  | { say: 'visit'; slot: Slot }
   | { say: 'taken'; slots: Slot[] }
   | { say: 'moving' }
   | { say: 'which_day' }
@@ -160,6 +162,8 @@ export type Line =
   | { say: 'visit_soon'; slot: Slot }
   | { say: 'invoice'; number: number; total: Cents }
   | { say: 'paid'; total: Cents }
+  /** How to pay, when they have an invoice. */
+  | { say: 'pay'; number: number; total: Cents }
   | { say: 'nudge'; about: 'question' | 'quote' | 'times' | 'invoice'; n: number; last: boolean; number?: number }
   | { say: 'person'; why: PersonWhy }
   | { say: 'finding_out' }
@@ -174,11 +178,13 @@ export type Line =
   | { say: 'not_ours' }
   | { say: 'welcome' }
   | { say: 'how_can_i_help' }
-  | { say: 'later'; until?: Ms }
+  | { say: 'later'; until?: Ms; /** What they leave for later is an invoice. */ pay?: boolean }
   | { say: 'declined' }
   | { say: 'cancelled' }
   | { say: 'stopped' }
   | { say: 'unclear' }
+  /** After not understanding them with a quote in front: what they can do with it. */
+  | { say: 'go_ahead' }
   | { say: 'service_down'; service: ServiceId };
 
 export type Message = {

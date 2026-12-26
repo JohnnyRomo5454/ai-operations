@@ -84,7 +84,7 @@ contact | Name's Rita and I live at 890 Cedar Hill Road | name=Rita at=890 Cedar
 contact | 221 Mill St. - Omar Haddad | name=Omar Haddad at=221 Mill St
 contact | sure! Grace Kim. 17 Willow Crescent, unit 3 | name=Grace Kim at=17 Willow Crescent, Unit 3
 contact | the house is on 34 Juniper Way | at=34 Juniper Way
-contact | what happens with my data? | ?unknown
+contact | what happens with my data? | ?why
 contact | Lucía Herrera, Av. del Mar 230 | name=Lucía Herrera at=Av. del Mar 230
 contact | soy pablo, la dirección es calle 8 número 15 | name=Pablo at=Calle 8 Número 15
 contact | a nombre de Rosa Molina, pasaje San Luis 44 | name=Rosa Molina at=Pasaje San Luis 44

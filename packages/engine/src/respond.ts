@@ -42,7 +42,12 @@ export function respond(job: Job, state: State, now: Ms): Answer {
   // Who asks for silence gets silence, whatever else the message says.
   if (find('stop')) return { facts: [{ type: 'closed', as: 'stopped' }], decisions, lines: [{ say: 'stopped' }] };
 
-  for (const ask of asks) if (ask.k === 'topic' && !lines.some((line) => line.say === 'topic' && line.id === ask.id)) lines.push({ say: 'topic', id: ask.id });
+  const owed = job.invoice?.sent !== undefined && job.paid === undefined ? job.invoice : undefined;
+  for (const ask of asks) {
+    if (ask.k !== 'topic' || lines.some((line) => line.say === 'topic' && line.id === ask.id)) continue;
+    // With an invoice in front, "how do I pay?" is about that invoice.
+    lines.push(ask.id === 'payment' && owed ? { say: 'pay', number: owed.number, total: owed.total } : { say: 'topic', id: ask.id });
+  }
   if (find('robot')) lines.push({ say: 'robot' });
   if (find('trick')) lines.push({ say: 'trick' });
   if (find('not_ours')) lines.push({ say: 'not_ours' });
@@ -60,6 +65,8 @@ export function respond(job: Job, state: State, now: Ms): Answer {
 
   const early = visit?.ref !== undefined && visit.slot.start - now > LATE && job.done === undefined;
   const signed = quote?.accepted !== undefined;
+  /** A date is only told as such when the calendar has it. */
+  const theirDate = (): Line => (visit?.ref === undefined ? { say: 'service_down', service: 'calendar' } : { say: 'visit', slot: visit.slot });
   let ends = false;
 
   if (find('cancel')) {
@@ -86,7 +93,7 @@ export function respond(job: Job, state: State, now: Ms): Answer {
   const slot = find('slot');
   if (slot && signed) {
     const chosen = slots.find(({ start }) => start === slot.start);
-    if (visit) lines.push({ say: 'booked', slot: visit.slot });
+    if (visit) lines.push(theirDate());
     else if (chosen) facts.push({ type: 'chose', slot: chosen });
   }
 
@@ -135,13 +142,13 @@ export function respond(job: Job, state: State, now: Ms): Answer {
       card = { kind: 'quote', version: quote.version };
     }
   }
-  if (find('visit')) lines.push(visit ? { say: 'booked', slot: visit.slot } : { say: 'topic', id: 'hours' });
+  if (find('visit')) lines.push(visit ? theirDate() : { say: 'topic', id: 'hours' });
   if (find('news')) lines.push(quote && quote.sent === undefined ? { say: 'still_checking' } : job.open.length > 0 ? { say: 'still_asking' } : { say: 'fine' });
   if (find('paid')) {
     if (job.invoice && job.paid === undefined) return person('says_paid');
     if (!lines.length) lines.push({ say: 'welcome' });
   }
-  if (find('later')) lines.push({ say: 'later', until: quote?.sent !== undefined && !signed ? quote.until : undefined });
+  if (find('later')) lines.push({ say: 'later', until: quote?.sent !== undefined && !signed ? quote.until : undefined, pay: owed ? true : undefined });
 
   if (ends || job.closed) {
     if (lines.length === 0 && find('thanks')) lines.push({ say: 'welcome' });
@@ -156,8 +163,11 @@ export function respond(job: Job, state: State, now: Ms): Answer {
   if (what) {
     const first = isEmpty(job.want) && !asks.some(({ k }) => k === 'topic' || k === 'unclear');
     lines.push(first && what === 'work' ? { say: 'how_can_i_help' } : { say: 'ask', what, want: job.want, again: job.asked === what });
-  } else if (find('unclear') && slots.length > 0) lines.push({ say: 'which_day' });
-  if (lines.length === 0 && facts.length === 0 && find('thanks')) lines.push({ say: 'welcome' });
+  }
+  // What they still have to answer. "Ok, thanks" may be a yes or only good manners, so it is asked again and never guessed.
+  const pending: Line[] = what ? [] : slots.length > 0 ? [{ say: 'which_day' }] : quote?.sent !== undefined && !signed ? [{ say: 'go_ahead' }] : [];
+  if (find('unclear')) lines.push(...pending);
+  if (lines.length === 0 && facts.length === 0 && find('thanks')) lines.push({ say: 'welcome' }, ...pending);
   if (lines.length === 0 && facts.length === 0 && find('hello')) lines.push(quote ? { say: 'fine' } : { say: 'how_can_i_help' });
   if (lines.length === 0 && facts.length === 0 && find('fine')) lines.push({ say: 'fine' });
   return { facts, decisions, lines, card };

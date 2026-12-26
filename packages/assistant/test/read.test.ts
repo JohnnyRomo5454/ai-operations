@@ -6,20 +6,32 @@ import { PLACES, reading, short } from './corpus.ts';
 const phrases = (file: string): [string, string, string][] =>
   readFileSync(new URL(`./phrases/${file}.txt`, import.meta.url), 'utf8').split('\n').filter((line) => line.trim() && !line.startsWith('#')).map((line) => line.split(' | ').map((part) => part.trim()) as [string, string, string]);
 
-describe.each(['common', 'fresh', 'fresh2', 'fresh3'])('phrases: %s', (file) => {
+describe.each(['common', 'fresh', 'fresh2', 'fresh3', 'fresh4'])('phrases: %s', (file) => {
   it.each(phrases(file))('%s | %s', (place, text, expected) => {
     expect(short(reading(place, text))).toBe(expected);
   });
 });
 
 describe('whatever they write', () => {
-  const all = ['common', 'fresh', 'fresh2', 'fresh3'].flatMap(phrases);
+  const all = ['common', 'fresh', 'fresh2', 'fresh3', 'fresh4'].flatMap(phrases);
 
   it('it is the same in capitals, with spaces around and without the last sign', () => {
     // Names, addresses and what is not known keep the form that they had.
     for (const [place, text, expected] of all.filter(([, , want]) => !/name=|at=|unknown|thanks|\?$/.test(want))) {
       if (/[👍]/u.test(text)) continue;
       expect(short(reading(place, `  ${text.toUpperCase()}  `)), text.toUpperCase()).toBe(expected);
+    }
+  });
+
+  it('it is the same with the quotes of a phone, a smile, a greeting or good manners around it', () => {
+    const acts = (result: string): string => result.split(' ').filter((part) => /^(?:accept|decline|cancel|stop|slot|when|move|paid|discount|person)/.test(part)).join(' ');
+    for (const [place, text, expected] of all) {
+      const now = short(reading(place, text));
+      for (const same of [text.replaceAll("'", '’'), `${text} 🙂`]) expect(short(reading(place, same)), `${place}: ${same}`).toBe(now);
+      // "Ok, when do you start?" is a yes, and "ok, thanks" is not.
+      if (/thanks|\?dates/.test(expected)) continue;
+      const spanish = languageOf(text) === 'es';
+      for (const around of [`${spanish ? 'Hola,' : 'Hi,'} ${text}`, `${spanish ? 'Buenas tardes' : 'Good afternoon'}\n${text}`, `${text} ${spanish ? 'por favor' : 'please'}`, `Ok, ${text}`, `Ok ${text}`]) expect(acts(short(reading(place, around))), `${place}: ${around}`).toBe(acts(now));
     }
   });
 
@@ -34,6 +46,16 @@ describe('whatever they write', () => {
 
   it('only a yes accepts, and only with a quote in front', () => {
     for (const [, text] of all) for (const place of ['new', 'work', 'ceilings', 'contact']) expect(reading(place, text).asks.some(({ k }) => k === 'accept'), `${place}: ${text}`).toBe(false);
+  });
+});
+
+describe('one room less', () => {
+  // The quote in front of them has three bedrooms.
+  it.each([
+    ['take out one bedroom', 2], ['remove one of the bedrooms', 2], ['without two of the bedrooms', 1], ['one bedroom less', 2], ['two fewer bedrooms', 1], ['one less bedroom please', 2], ['remove the bedroom', 2], ['skip the bedrooms', 0], ['only 2 bedrooms', 2], ['one more bedroom', 4], ['make it 2 bedrooms', 2],
+    ['y si quito un cuarto?', 2], ['quítale un cuarto', 2], ['un cuarto menos', 2], ['sin uno de los cuartos', 2], ['dos cuartos menos', 1], ['quita el cuarto', 2], ['quita los cuartos', 0], ['mejor solo 2 cuartos', 2], ['un cuarto más', 4], ['agrega otro cuarto', 4], ['quita 5 cuartos', 0],
+  ])('%s', (text, qty) => {
+    expect(reading('quoted', text).want?.items).toEqual([{ id: 'bedroom', qty }]);
   });
 });
 

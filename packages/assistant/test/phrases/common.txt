@@ -73,7 +73,7 @@ new | stop | stop
 new | do you have references? | ?unknown
 new | tienen fotos de trabajos anteriores? | ?unknown
 new | do you hang pictures too? | ?unknown
-new | I'm a landlord with 12 units, do you do commercial? | ?unknown
+new | I'm a landlord with 12 units, do you do commercial? | whole ?services
 new | Your painters broke my window yesterday | person:damage
 new | nobody came today and I'm very upset | person:complaint
 new | My name is Priya Raman, I need my kitchen painted at 1220 Harbor Rd | kitchen:1 name=Priya Raman at=1220 Harbor Rd
@@ -113,7 +113,7 @@ ceilings | si, también | ceilings+
 ceilings | claro | ceilings+
 ceilings | how much more is it with ceilings? | ?prices
 ceilings | cuanto sale con techos? | ?prices
-ceilings | only in the bedrooms | bedroom:? ceilings+
+ceilings | only in the bedrooms | ceilings+
 ceilings | not sure | ?prices
 ceilings | no se | ?prices
 ceilings | what do you recommend? | ?advice

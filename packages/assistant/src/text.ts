@@ -1,8 +1,13 @@
 import type { Lang } from '@operations/engine';
 
-/** Lower case, without accents and with one kind of quote. Every rule reads this, and never the original. */
+/** Phones write curly quotes by themselves. */
+export const straight = (text: string): string => text.replace(/[’‘`´]/g, "'").replace(/[“”«»]/g, '"');
+/** Every little picture, with the invisible signs that join them. */
+export const faceless = (text: string): string => text.replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}\u{1F1E6}-\u{1F1FF}\u200d\ufe0f\u20e3]/gu, ' ');
+
+/** Lower case, without accents and with one kind of quote. Every rule reads this, and never the original. A picture that says something becomes its word. */
 export const norm = (text: string): string =>
-  text.replace(/[👍👌✅🙌💯🆗]/gu, ' ok ').replace(/[👎❌🚫]/gu, ' no ').replace(/[🙏❤😊🤗]/gu, ' thanks ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘`´]/g, "'").replace(/[“”«»]/g, '"').replace(/\s+/g, ' ').trim();
+  straight(faceless(text.replace(/[👍👌✅🙌💯🆗]/gu, ' ok ').replace(/[👎❌🚫]/gu, ' no ').replace(/[🙏❤😊🤗]/gu, ' thanks ')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')).replace(/\s+/g, ' ').trim();
 
 const NUMBERS: Record<string, number> = {
   a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20,

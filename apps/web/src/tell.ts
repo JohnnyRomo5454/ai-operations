@@ -212,11 +212,13 @@ function lineText(line: Line, state: State, zone: string, lang: Lang): string | 
     case 'lines': return l('showed the quote again', 'mostró otra vez la cotización');
     case 'times': case 'taken': return l('offered the free days', 'ofreció los días libres');
     case 'booked': return l(`confirmed ${longDate(line.slot.start, zone, 'en')}`, `confirmó el ${longDate(line.slot.start, zone, 'es')}`);
+    case 'visit': return l(`told them the date: ${longDate(line.slot.start, zone, 'en')}`, `le dijo la fecha: ${longDate(line.slot.start, zone, 'es')}`);
     case 'moving': case 'which_day': return l('is looking for another day', 'busca otro día');
     case 'expired': return l('said the quote expired', 'avisó que la cotización venció');
     case 'visit_soon': return l('sent a reminder', 'envió un recordatorio');
     case 'invoice': return l(`sent invoice ${invoiceName(line.number)}, ${money(line.total)}`, `envió la factura ${invoiceName(line.number)}, ${money(line.total)}`);
     case 'paid': return l('said thank you for the payment', 'agradeció el pago');
+    case 'pay': return l(`explained how to pay invoice ${invoiceName(line.number)}`, `explicó cómo pagar la factura ${invoiceName(line.number)}`);
     case 'nudge': return line.last ? l('wrote again, for the last time', 'volvió a escribir, por última vez') : l('wrote again', 'volvió a escribir');
     case 'person': return l('passed the conversation to a person', 'pasó la conversación a una persona');
     case 'finding_out': return l('said it doesn’t know, and asked you', 'dijo que no lo sabe, y te preguntó');
@@ -233,6 +235,7 @@ function lineText(line: Line, state: State, zone: string, lang: Lang): string | 
     case 'cancelled': return l('confirmed the cancellation', 'confirmó la cancelación');
     case 'stopped': return l('confirmed there will be no more messages', 'confirmó que no habrá más mensajes');
     case 'unclear': return l('said it didn’t understand', 'dijo que no entendió');
+    case 'go_ahead': return l('asked if they want to go ahead', 'preguntó si quiere seguir');
     case 'service_down': return l('explained the delay to the customer', 'le explicó la demora al cliente');
   }
 }

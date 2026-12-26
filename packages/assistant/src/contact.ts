@@ -50,7 +50,7 @@ export function nameIn(text: string, asked: boolean, beside = false): string | u
   if (!asked && !beside) return undefined;
   for (const part of text.split(/[\n,;.!?()]+|\s[-–—]\s|\b(?:at|en|address(?: is)?|direcci[oó]n(?: es)?)\b/iu)) {
     if (!asked && !/^\s*(?:\p{Lu}[\p{L}'’-]+\s*){2,4}$/u.test(part)) continue;
-    const found = nameFrom(part.replace(/^\s*(?:hi|hello|hola|yes|sure|ok|okay|sí|si|claro|and|y|it's|name is|nombre es)\b[\s,:]*/iu, ''), true);
+    const found = nameFrom(part.replace(/^\s*(?:hi|hello|hola|yes|sure|ok|okay|sí|si|claro|and|y|it's|name is|nombre es)\b[\s,:]*/iu, '').replace(/[\s,]+(?:please|pls|thanks|thank you|por favor|porfa|gracias)\s*$/iu, ''), true);
     if (found) return found;
   }
   return undefined;

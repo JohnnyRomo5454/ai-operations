@@ -351,6 +351,53 @@ describe('what a customer can ask for at any time', () => {
     expect(w.job().open).toMatchObject([{ kind: 'person', why: 'unclear' }]);
   });
 
+  it('to be understood with a quote in front: it says what they can do with it', async () => {
+    const w = await quoted();
+    await w.engine.settle(pending(w), { how: 'approve' });
+    await w.engine.run();
+    await w.write(says({}));
+    expect(w.heard().at(-1)).toBe('unclear + go_ahead');
+    // "Ok, thanks" may be a yes or only good manners: it asks.
+    await w.write(asks({ k: 'thanks' }));
+    expect(w.heard().at(-1)).toBe('welcome + go_ahead');
+    expect(w.job().quote?.accepted).toBeUndefined();
+    await w.write(asks({ k: 'accept' }));
+    await w.write(asks({ k: 'thanks' }));
+    expect(w.heard().at(-1)).toBe('welcome + which_day');
+  });
+
+  it('their date: when the calendar has it, and not before', async () => {
+    const w = await quoted();
+    await w.engine.settle(pending(w), { how: 'approve' });
+    await w.engine.run();
+    await w.tap({ k: 'accept', version: 1 });
+    const start = w.job().slots[1]?.start ?? 0;
+    w.box.off.add('calendar');
+    await w.tap({ k: 'slot', start });
+    await w.pass(60_000);
+    await w.write(asks({ k: 'visit' }));
+    expect(w.heard().filter((text) => /booked|visit/.test(text))).toEqual([]);
+    expect(w.heard().at(-1)).toBe('down:calendar');
+    w.box.off.delete('calendar');
+    await w.engine.tryAgain('calendar');
+    await w.engine.run();
+    expect(w.heard().at(-1)).toBe('booked');
+    await w.write(asks({ k: 'visit' }));
+    expect(w.heard().at(-1)).toBe('visit');
+  });
+
+  it('how to pay: before the invoice it is a question like any other, and with it, that invoice', async () => {
+    const w = await booked();
+    await w.write(asks({ k: 'topic', id: 'payment' }));
+    expect(w.heard().at(-1)).toBe('topic:payment');
+    await w.until((w.job().visit?.slot.end ?? 0) + HOUR);
+    await w.engine.settle(pending(w), { how: 'done' });
+    await w.engine.run();
+    await w.write(asks({ k: 'topic', id: 'payment' }, { k: 'later' }));
+    expect(w.heard().at(-1)).toBe('pay + later');
+    expect(w.lines().slice(-2)).toMatchObject([{ say: 'pay', number: 2001, total: 168_000 }, { say: 'later', pay: true }]);
+  });
+
   it('another day, and the first one is free again', async () => {
     const w = await booked();
     const first = w.job().visit?.slot.start ?? 0;

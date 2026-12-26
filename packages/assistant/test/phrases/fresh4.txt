@@ -1,0 +1,123 @@
+# The fourth time: what somebody writes who only came to look. Also written before running them.
+new | I'd like to get my bedroom painted, how much would that be | bedroom:1
+new | Quick question, do you guys paint on Sundays? | ?hours
+new | We just bought a house and need the inside painted before we move in | whole
+new | master bedroom, 2 kids rooms, and the hallway please | bedroom:3 hallway:1
+new | how much for a bathroom and a closet | bathroom:1 (Closets)
+new | hey can someone come give me an estimate this week | ?estimate
+new | Hello! I need painting for 2 bedrooms and a living room, ceilings included | bedroom:2 living:1 ceilings+
+new | do you also do kitchen cabinets? I have 22 doors | cabinet:22
+new | just the front door | door:1
+new | 200 square foot deck needs staining | deck:200
+new | 80 ft of fence | fence:80
+new | I'm a property manager with 12 units to repaint | whole
+new | is this an AI? | robot
+new | what services do you offer | ?services
+new | Are you open right now? | ?hours
+new | what colors do you have | ?paint
+new | how long have you been in business? | ?unknown
+new | Can I see pictures of your work? | ?unknown
+new | do you have good reviews | ?unknown
+new | My landlord wants quotes for a 2 bedroom apartment | whole
+new | bedroom | bedroom:1
+new | 4 | unclear
+new | I need a painter asap | hello
+new | the kitchen ceiling only | (Ceilings only)
+new | Do you do commercial work? We have an office with 6 rooms | room:6 ?services
+new | hi, price for painting 3 bedrooms 2 baths living kitchen, walls + ceilings + trim | bedroom:3 living:1 kitchen:1 bathroom:2 ceilings+ trim+
+new | Need someone to paint my garage door | (Garage)
+new | hello? anyone? | hello
+new | hola, quisiera saber el precio de pintar un departamento de 2 cuartos | whole
+new | pintan por fuera también? | (Outside of the house)
+new | cuánto me sale pintar 4 puertas | door:4
+new | quiero pintar mi cuarto y el de mi hijo | bedroom:2
+new | buenas, trabajan los domingos? | ?hours
+new | me puede dar un estimado para la cocina y el comedor | dining:1 kitchen:1
+new | qué servicios ofrecen? | ?services
+new | necesito que me pinten la casa completa, son 3 cuartos, 2 baños, sala y cocina | bedroom:3 living:1 kitchen:1 bathroom:2
+new | solo quiero los techos de 3 cuartos | (Ceilings only)
+new | hacen trabajos en Harrow Bay? | ?area
+new | una consulta | hello
+new | tienen fotos de trabajos anteriores? | ?unknown
+new | cuánto cuesta el metro cuadrado? | ?prices
+new | eres un robot? | robot
+new | pinten mi cuarto de azul | bedroom:1
+new | quiero cotizar 2 oficinas | office:2
+ceilings | yes to all | ceilings+
+ceilings | no ceilings | ceilings-
+ceilings | not the ceilings, just walls | ceilings-
+ceilings | what would that cost? | ?prices
+ceilings | skip them | ceilings-
+ceilings | add them | ceilings+
+ceilings | include them please | ceilings+
+ceilings | sí pero solo en los cuartos | ceilings+
+ceilings | inclúyelos | ceilings+
+ceilings | mejor no | ceilings-
+ceilings | déjalos así | ceilings-
+ceilings | también el pasillo | hallway:1
+ceilings | y el baño también | bathroom:1
+ceilings | maybe, how much more is it? | ?prices
+ceilings | whatever you recommend | ?advice
+ceilings | lo que me recomiendes | ?advice
+ceilings | walls and ceilings | ceilings+
+contact | My name is Priya Raman, address 77 Harbor View Rd | name=Priya Raman at=77 Harbor View Rd
+contact | it's for my mom, Rosa Vega, 19 Linden Ct | name=Rosa Vega at=19 Linden Ct
+contact | Tom | name=Tom
+contact | 45 Main | at=45 Main
+contact | do you need my address? | ?why
+contact | Carlos Mena, calle Los Pinos 230 | name=Carlos Mena at=Calle Los Pinos 230
+contact | mi nombre es Lucía, vivo en Av. Central 1200 | name=Lucía at=Av. Central 1200
+contact | Smith | name=Smith
+contact | what do you do with my data | ?why
+contact | Jen O'Neill - 8 Pine Ave, Unit 3 | name=Jen O'Neill at=8 Pine Ave, Unit 3
+contact | soy Mateo | name=Mateo
+contact | add the kitchen too | kitchen:1
+quoted | That works | accept
+quoted | Perfect, let's schedule | accept
+quoted | too much | discount
+quoted | can you do $1500? | discount:$1500
+quoted | 10% off and we have a deal | discount:10%
+quoted | let me sleep on it | later
+quoted | what if I only do two bedrooms? | bedroom:2
+quoted | add the hallway | hallway:1
+quoted | remove the ceilings | ceilings-
+quoted | how long is this quote good for? | later
+quoted | is the price final? | ?unknown
+quoted | I'll get back to you tomorrow | later
+quoted | listo, agenden | accept
+quoted | está bien, cuándo empiezan? | accept ?dates
+quoted | quiero agregar un baño | bathroom:1
+quoted | otra empresa me cobra 1200 | discount:$1200
+quoted | puedo pagar con tarjeta? | ?payment
+quoted | a ver, lo pienso y te digo | later
+quoted | who will be doing the work? | ?crew
+days | Friday morning | slot:2
+days | the 8th works | slot:2
+days | first one | slot:1
+days | do you have anything next week? | when>01-11
+days | none of those work for me | when
+days | Saturday please | slot:3
+days | el viernes por la tarde | slot:2
+days | la primera opción | slot:1
+days | el más cercano | slot:1
+days | mañana | slot:1
+days | in two weeks | when>01-19
+days | what about Monday? | when:1
+booked | what day are you coming again? | visit
+booked | can we move it to Thursday? | move when:4
+booked | I need to cancel, sorry | cancel
+booked | will they bring the paint? | ?paint
+booked | can I leave the keys under the mat? | ?home
+booked | nadie llegó | person:complaint
+booked | a qué hora llegan? | visit
+booked | quiero cambiar la fecha | move
+booked | también quiero pintar la cocina | kitchen:1
+booked | I have a dog, is that ok? | ?pets
+done | looks amazing, thank you! | thanks
+done | how do I pay? | ?payment
+done | the paint is peeling already | person:complaint
+done | quedó hermoso | fine
+done | I want to paint my fence too, 60 feet | fence:60
+done | already sent the transfer | paid
+done | can I get a receipt? | ?unknown
+done | me pueden mandar la factura otra vez? | ?unknown
